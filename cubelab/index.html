@@ -215,7 +215,7 @@ body.dark .note{background:#202b3b}
   <button class="btn" id="solveCurrent">✦ Tìm lời giải tự động</button>
   <div class="solver-status" id="solverStatus" aria-live="polite">Sẵn sàng. Lần đầu khởi tạo có thể mất vài giây.</div>
   <div class="solver-result" id="solverResult"></div>
-  <div class="actions"><button class="btn secondary" id="stepSolutionBack" disabled>← Lùi một bước</button><button class="btn" id="stepSolution" disabled>→ Bước tiếp theo</button><button class="btn secondary" id="playSolution" disabled>▶ Tự chạy toàn bộ</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
+  <div class="actions"><button class="btn secondary" id="rewindSolution" disabled>↶ Về đầu lời giải</button><button class="btn secondary" id="stepSolutionBack" disabled>← Lùi một bước</button><button class="btn" id="stepSolution" disabled>→ Bước tiếp theo</button><button class="btn secondary" id="playSolution" disabled>▶ Tự chạy toàn bộ</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
   <div class="solver-status" id="solutionProgress" aria-live="polite">Sau khi tìm lời giải, bạn có thể tự chuyển từng nước đi.</div>
 </div>
 <div class="progress"><span id="progressBar"></span></div>
@@ -250,6 +250,8 @@ body.dark .note{background:#202b3b}
         <div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div>
       </div>
       <p class="status" id="scanCount">Đã quét 0 / 6 mặt.</p>
+      <p class="status" id="scanColorCounts" aria-live="polite">Số ô mỗi màu sẽ hiển thị tại đây.</p>
+      <p class="status" id="scanQuality" aria-live="polite">Mẹo: dùng ánh sáng đều, tránh bóng và phản chiếu.</p>
       <p class="sub">Chạm vào ô màu để chỉnh lại nếu camera nhận diện sai.</p>
       <div class="scan-palette" id="scanPalette" aria-label="Bảng chỉnh màu"></div>
       <div class="scan-actions"><button class="btn" id="validateScan">Kiểm tra 6 mặt</button><button class="btn secondary" id="copyScan">Sao chép dữ liệu</button><button class="btn secondary" id="clearScan">Xóa dữ liệu quét</button></div>
@@ -259,7 +261,7 @@ body.dark .note{background:#202b3b}
 </section>
 <section class="card timer-card" id="timer">
   <h2>Speed Timer</h2>
-  <p class="sub">Luyện tốc độ giải. Nhấn Bắt đầu rồi nhấn Dừng khi hoàn thành, hoặc dùng phím Space.</p>
+  <p class="sub">Luyện tốc độ giải. Space: bắt đầu/dừng · I: kiểm tra 15 giây · Esc: hủy kiểm tra.</p>
   <div class="timer-display" id="timerDisplay">00:00.00</div>
   <p class="timer-hint" id="timerHint" aria-live="polite">Sẵn sàng khi bạn sẵn sàng.</p>
   <div class="timer-actions">
@@ -300,6 +302,7 @@ const $=id=>document.getElementById(id);
 // Camera Scan beta: sample nine color patches from the live video frame.
 let scanStream=null;
 const scannedFaces={};
+const scanQuality={};
 const scanColors=[
  {name:'Trắng',hex:'#f4f3e8',rgb:[244,243,232]},
  {name:'Vàng',hex:'#f2d52e',rgb:[242,213,46]},
@@ -336,8 +339,11 @@ function renderScanGrid(values=[]){
   });
   grid.appendChild(cell);
  }
- const count=Object.keys(scannedFaces).length;
+ const count=Object.keys(scannedFaces).filter(key=>scannedFaces[key]?.length===9&&scannedFaces[key].every(Boolean)).length;
  $('scanCount').textContent='Đã quét '+count+' / 6 mặt.';
+ const totals=Object.fromEntries(scanColors.map(color=>[color.name,0]));
+ Object.values(scannedFaces).forEach(faceValues=>(faceValues||[]).forEach(color=>{if(color&&totals[color.name]!==undefined)totals[color.name]++}));
+ $('scanColorCounts').textContent='Số ô theo màu: '+scanColors.map(color=>color.name+' '+totals[color.name]+'/9').join(' · ');
 }
 function closestScanColor(rgb){
  let best=scanColors[0],distance=Infinity;
@@ -369,22 +375,28 @@ $('captureFace').addEventListener('click',()=>{
  if(!scanStream||!scanVideo.videoWidth){$('scanStatus').textContent='Camera chưa sẵn sàng. Hãy đợi hình ảnh xuất hiện.';return}
  const w=scanVideo.videoWidth,h=scanVideo.videoHeight;scanCanvas.width=w;scanCanvas.height=h;
  scanCtx.drawImage(scanVideo,0,0,w,h);
- const face=$('scanFace').value,values=[];
+ const face=$('scanFace').value,values=[],lightSamples=[];
  // Average a small patch around each sticker center to reduce pixel noise.
  for(const y of [.2,.5,.8])for(const x of [.2,.5,.8]){
   const px=Math.max(3,Math.min(w-4,Math.round(w*x))),py=Math.max(3,Math.min(h-4,Math.round(h*y)));
   const patch=scanCtx.getImageData(px-3,py-3,7,7).data;let r=0,g=0,b=0,n=0;
   for(let p=0;p<patch.length;p+=4){r+=patch[p];g+=patch[p+1];b+=patch[p+2];n++}
-  values.push(closestScanColor([Math.round(r/n),Math.round(g/n),Math.round(b/n)]));
+  const avg=[Math.round(r/n),Math.round(g/n),Math.round(b/n)];
+  lightSamples.push(avg[0]*.2126+avg[1]*.7152+avg[2]*.0722);
+  values.push(closestScanColor(avg));
  }
- scannedFaces[face]=values;renderScanGrid(values);
+ scannedFaces[face]=values;
+ const meanLight=lightSamples.reduce((sum,value)=>sum+value,0)/lightSamples.length;
+ scanQuality[face]=meanLight<45?'Thiếu sáng':meanLight>220?'Quá sáng':'Ánh sáng ổn';
+ $('scanQuality').textContent='Mặt '+face+': '+scanQuality[face]+'. '+(meanLight<45?'Tăng ánh sáng và quét lại.':meanLight>220?'Giảm phản chiếu/ánh sáng gắt rồi quét lại.':'Nếu màu có vẻ sai, hãy chạm ô để chỉnh thủ công.');
+ renderScanGrid(values);
  const nextFace=['U','D','F','B','R','L'].find(key=>!scannedFaces[key]);
  if(nextFace)$('scanFace').value=nextFace;
  renderScanGrid(scannedFaces[nextFace]||[]);
  $('scanStatus').textContent='Đã quét mặt '+face+'. '+(nextFace?'Đã tự chuyển sang mặt '+nextFace+' tiếp theo.':'Đã quét đủ 6 mặt. Hãy kiểm tra và chỉnh màu nếu cần.');
 });
 $('scanFace').addEventListener('change',()=>renderScanGrid(scannedFaces[$('scanFace').value]||[]));
-$('clearCurrentFace').addEventListener('click',()=>{const face=$('scanFace').value;delete scannedFaces[face];renderScanGrid([]);$('scanStatus').textContent='Đã xóa dữ liệu mặt '+face+'. Bật camera và quét lại mặt này.';$('scanValidation').textContent='Mặt '+face+' đang chờ quét lại.';});
+$('clearCurrentFace').addEventListener('click',()=>{const face=$('scanFace').value;delete scannedFaces[face];delete scanQuality[face];renderScanGrid([]);$('scanStatus').textContent='Đã xóa dữ liệu mặt '+face+'. Bật camera và quét lại mặt này.';$('scanValidation').textContent='Mặt '+face+' đang chờ quét lại.';});
 $('validateScan').addEventListener('click',()=>{
  const faces=['U','D','F','B','R','L'];
  const missing=faces.filter(face=>!scannedFaces[face]||scannedFaces[face].length!==9||scannedFaces[face].some(color=>!color));
@@ -412,7 +424,7 @@ $('copyScan').addEventListener('click',()=>{
  GenUI.copy(JSON.stringify(payload,null,2));
  $('scanValidation').textContent='Đã sao chép dữ liệu 6 mặt dạng JSON. Dữ liệu này chưa phải mã trạng thái để bộ giải sử dụng.';
 });
-$('clearScan').addEventListener('click',()=>{for(const key of Object.keys(scannedFaces))delete scannedFaces[key];$('scanFace').value='U';renderScanGrid();$('scanStatus').textContent='Đã xóa dữ liệu quét.';$('scanValidation').textContent='Cần quét đủ 6 mặt trước khi kiểm tra.'});
+$('clearScan').addEventListener('click',()=>{for(const key of Object.keys(scannedFaces))delete scannedFaces[key];for(const key of Object.keys(scanQuality))delete scanQuality[key];$('scanQuality').textContent='Mẹo: dùng ánh sáng đều, tránh bóng và phản chiếu.';$('scanFace').value='U';renderScanGrid();$('scanStatus').textContent='Đã xóa dữ liệu quét.';$('scanValidation').textContent='Cần quét đủ 6 mặt trước khi kiểm tra.'});
 renderScanPalette();renderScanGrid();
 const canvas=$('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
@@ -698,7 +710,7 @@ $('clear').addEventListener('click',()=>{$('algorithm').value='';algorithmMoves=
 let solverSolution=[],solverStepIndex=0,solverPlayback=false;
 function invalidateSolver(message=''){
  solverSolution=[];solverStepIndex=0;
- $('stepSolution').disabled=true;$('stepSolutionBack').disabled=true;$('playSolution').disabled=true;$('copySolution').disabled=true;
+ $('stepSolution').disabled=true;$('stepSolutionBack').disabled=true;$('rewindSolution').disabled=true;$('playSolution').disabled=true;$('copySolution').disabled=true;
  $('solverResult').textContent='';$('solutionProgress').textContent=message||'Trạng thái đã thay đổi. Hãy tìm lời giải mới.';
 }
 $('solveCurrent').addEventListener('click',async()=>{
@@ -730,7 +742,7 @@ $('solveCurrent').addEventListener('click',async()=>{
    solverStepIndex=0;
    result.textContent=solverSolution.join(' ');
    status.textContent='Đã tìm thấy lời giải gồm '+solverSolution.length+' nước đi. Nút Bước tiếp theo đã sẵn sàng.';
-   step.disabled=false;play.disabled=false;copy.disabled=false;$('stepSolutionBack').disabled=true;
+   step.disabled=false;play.disabled=false;copy.disabled=false;$('stepSolutionBack').disabled=true;$('rewindSolution').disabled=true;
    $('solutionProgress').textContent='Tiến độ: 0 / '+solverSolution.length+' nước đi. Nhấn “Bước tiếp theo” để thực hiện đúng một nước xoay.';
  }catch(error){
    console.error(error);
@@ -771,7 +783,7 @@ $('stepSolution').addEventListener('click',async()=>{
    solverPlayback=false;
    stepButton.disabled=!solverSolution.length||solverStepIndex>=solverSolution.length;
    playButton.disabled=!solverSolution.length||solverStepIndex>=solverSolution.length;
-   $('stepSolutionBack').disabled=!solverSolution.length||solverStepIndex<=0;
+   $('stepSolutionBack').disabled=!solverSolution.length||solverStepIndex<=0;$('rewindSolution').disabled=!solverSolution.length||solverStepIndex<=0;
  }
 });
 $('stepSolutionBack').addEventListener('click',async()=>{
@@ -781,6 +793,15 @@ $('stepSolutionBack').addEventListener('click',async()=>{
  try{ok=await execute([move],{label:'Đã lùi một bước trong lời giải'});}finally{solverPlayback=false;}
  if(ok){solverStepIndex--;const total=solverSolution.length;$('solutionProgress').textContent='Tiến độ: '+solverStepIndex+' / '+total+' nước đi. Đã lùi lại nước '+move+'.';$('solverStatus').textContent='Đã lùi về bước '+solverStepIndex+'.';}
  $('stepSolutionBack').disabled=solverStepIndex<=0;$('stepSolution').disabled=solverStepIndex>=solverSolution.length;$('playSolution').disabled=solverStepIndex>=solverSolution.length;
+});
+$('rewindSolution').addEventListener('click',async()=>{
+ if(busy||!solverSolution.length||solverStepIndex<=0)return;
+ const reverseMoves=solverSolution.slice(0,solverStepIndex).reverse().map(inverseMove);
+ $('rewindSolution').disabled=true;$('stepSolutionBack').disabled=true;$('stepSolution').disabled=true;$('playSolution').disabled=true;
+ solverPlayback=true;let ok=false;
+ try{ok=await execute(reverseMoves,{label:'Đã quay về đầu lời giải'});}finally{solverPlayback=false;}
+ if(ok){solverStepIndex=0;$('solverStatus').textContent='Đã quay về đầu lời giải.';$('solutionProgress').textContent='Tiến độ: 0 / '+solverSolution.length+' nước đi. Có thể bắt đầu lại từng bước.';}
+ $('rewindSolution').disabled=true;$('stepSolutionBack').disabled=true;$('stepSolution').disabled=!solverSolution.length;$('playSolution').disabled=!solverSolution.length;
 });
 $('playSolution').addEventListener('click',async()=>{
  if(busy||solverStepIndex>=solverSolution.length)return;
@@ -800,6 +821,8 @@ window.addEventListener('keydown',event=>{
 if(event.code==='Space' && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement) && !event.altKey && !event.ctrlKey && !event.metaKey){
   event.preventDefault();toggleTimer();return;
 }
+if(event.key==='Escape'&&inspectionRunning){event.preventDefault();startInspection();return;}
+if(event.key.toLowerCase()==='i'&&!(event.target instanceof HTMLInputElement)&&!(event.target instanceof HTMLTextAreaElement)&&!event.altKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();startInspection();return;}
 if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.target?.isContentEditable||event.altKey)return;
 if(event.ctrlKey||event.metaKey){
   const shortcut=event.key.toLowerCase();
