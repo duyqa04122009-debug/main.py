@@ -233,6 +233,7 @@ header>.tag{margin-left:auto}
   <div class="timer-actions">
     <button class="btn" id="timerToggle">▶ Bắt đầu</button>
     <button class="btn secondary" id="timerReset">Đặt lại</button>
+    <button class="btn secondary" id="exportTimes">↓ Xuất CSV</button>
     <button class="btn secondary" id="clearTimes">Xóa lịch sử</button>
   </div>
   <div class="timer-meta">
@@ -550,6 +551,17 @@ $('timerToggle').addEventListener('click',toggleTimer);
 $('timerReset').addEventListener('click',()=>{
   if(timerRunning){timerRunning=false;if(timerInterval!==null)clearInterval(timerInterval);timerInterval=null}
   timerElapsed=0;renderTimer();$('timerHint').textContent='Đã đặt lại đồng hồ.';
+});
+$('exportTimes').addEventListener('click',()=>{
+  if(!solveTimes.length){$('timerHint').textContent='Chưa có thành tích để xuất.';return}
+  const rows=[['Lan giai','Thoi gian (ms)','Thoi gian']];
+  solveTimes.slice().reverse().forEach((time,index)=>rows.push([index+1,time,formatTime(time)]));
+  const csv='\\uFEFF'+rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download='cubelab-thanh-tich.csv';
+  document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);
+  $('timerHint').textContent='Đã xuất '+solveTimes.length+' lượt giải ra tệp CSV.';
 });
 $('clearTimes').addEventListener('click',()=>{
   if(timerRunning)return;
