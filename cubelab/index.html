@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f8fa">
+<title>CubeLab — Khám phá Rubik</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#17202d;background:#f7f8fa;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-width:320px}button,input{font:inherit}button{cursor:pointer}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,5vw);background:#ffffffdf;border-bottom:1px solid #e8ebef;position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}
+.brand{font-size:22px;font-weight:850;letter-spacing:-1px}.brand span{color:#7c8da8;font-weight:500}
+nav{display:flex;gap:22px;color:#687282;font-size:13px;font-weight:650}nav a{color:inherit;text-decoration:none}
+main{max-width:1180px;margin:auto;padding:46px 22px 70px}
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:30px;align-items:center;margin-bottom:32px}
+.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:#718096}
+h1{font-size:clamp(38px,5vw,64px);line-height:1.04;letter-spacing:-.055em;margin:15px 0}
+.lead{color:#748092;line-height:1.8;max-width:440px}
+.tag{display:inline-block;background:#eaf0ff;color:#355cba;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800}
+.card{background:white;border:1px solid #e7ebf0;border-radius:18px;padding:22px;box-shadow:0 8px 30px #1c2b3a08}
+.stage{height:360px;position:relative;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#fff 0,#f1f4f8 62%,#e9edf2 100%)}
+#scene{width:100%;height:100%;display:block;cursor:grab}#scene:active{cursor:grabbing}
+.stage-label{position:absolute;top:17px;left:18px;font-size:10px;letter-spacing:.14em;color:#8993a0;font-weight:800;pointer-events:none}
+.stage-foot{position:absolute;bottom:14px;left:18px;right:18px;display:flex;justify-content:space-between;font-size:10px;color:#8993a0;pointer-events:none}
+.workspace{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+h2{font-size:19px;letter-spacing:-.03em;margin:0 0 5px}.sub{font-size:12px;color:#8b95a3;margin:0 0 18px}
+.moves{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.move{border:1px solid #e4e9ef;background:#f9fafc;border-radius:9px;height:42px;font-weight:800;color:#344054}.move:hover{border-color:#9bb7ef;background:#f0f5ff;color:#2859bd}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{border:0;border-radius:9px;padding:11px 14px;font-size:12px;font-weight:750;background:#202b3b;color:white}.btn.secondary{background:#f0f3f7;color:#344054;border:1px solid #e4e9ef}
+input{width:100%;border:1px solid #e2e7ed;border-radius:9px;padding:12px;color:#243247;outline:none}
+input:focus{border-color:#8ba9e7;box-shadow:0 0 0 3px #2563eb12}
+.status{font-size:11px;color:#8a95a4;min-height:18px;margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.step{background:white;border:1px solid #e7ebf0;border-radius:13px;padding:16px}.step b{font-size:12px}.step p{font-size:11px;line-height:1.6;color:#8792a1;margin-bottom:0}
+footer{text-align:center;padding:24px;color:#98a1ad;font-size:11px}
+@media(max-width:760px){nav{display:none}.hero,.workspace{grid-template-columns:1fr}.hero{gap:18px}.stage{height:300px}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">cube<span>lab</span></div><nav><a href="#cube">Virtual Cube</a><a href="#moves">Move Lab</a><a href="#learn">Beginner guide</a></nav><span class="tag">3D CUBE LAB</span></header>
+<main>
+<section class="hero">
+<div><div class="eyebrow">LEARN · EXPLORE · SOLVE</div><h1>Khám phá thế giới<br><span style="color:#8b96a5">Rubik 3D.</span></h1><p class="lead">Một không gian nhỏ để làm quen với khối Rubik, thử các nước xoay và khám phá công thức theo cách trực quan.</p><span class="tag">GIAI ĐOẠN 1 · VIRTUAL CUBE</span></div>
+<div class="card" id="cube"><div class="stage"><div class="stage-label">VIRTUAL CUBE / 3×3×3</div><canvas id="scene"></canvas><div class="stage-foot"><span>KÉO ĐỂ XOAY GÓC NHÌN</span><span>SCROLL ĐỂ ZOOM</span></div></div></div>
+</section>
+<section class="workspace">
+<div class="card" id="moves"><h2>Move Playground</h2><p class="sub">Chọn một mặt để xoay khối theo ký hiệu Singmaster.</p><div class="moves" id="moveButtons"></div><div class="actions"><button class="btn" id="scramble">Trộn Rubik</button><button class="btn secondary" id="reset">Đặt lại</button></div><p class="status" id="status" aria-live="polite">Sẵn sàng. Hãy thử một nước xoay!</p></div>
+<div class="card"><h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức, ví dụ: R U R' U'.</p><input id="algorithm" value="R U R' U'" aria-label="Công thức Rubik"><div class="actions"><button class="btn" id="play">Phát công thức</button><button class="btn secondary" id="clear">Xóa</button></div><p class="status" id="algoStatus">Hỗ trợ R L U D F B, dấu ' và số 2.</p></div>
+</section>
+<section id="learn" class="steps">
+<div class="step"><span class="tag">01 · FIRST LAYER</span><p><b>Tầng đầu tiên</b></p><p>Bắt đầu bằng cách nhận biết tâm, cạnh và góc của khối Rubik.</p></div>
+<div class="step"><span class="tag">02 · SECOND LAYER</span><p><b>Tầng thứ hai</b></p><p>Quan sát màu cạnh và tìm hiểu cách đưa chúng về đúng vị trí.</p></div>
+<div class="step"><span class="tag">03 · LAST LAYER</span><p><b>Tầng cuối</b></p><p>Làm quen với các công thức cơ bản để hoàn thiện khối lập phương.</p></div>
+</section>
+</main><footer>CubeLab · Minimal Modern · Built for curious cube learners</footer>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const canvas=document.querySelector('#scene');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(5,4.2,6);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.minDistance=4;controls.maxDistance=10;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8792a4,2));
+const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(5,8,7);scene.add(light);
+const colors={R:0xd94343,L:0xff8b24,U:0xf7f7f3,D:0xf0d333,F:0x2fa66b,B:0x3478dc};
+const pieces=[];const geometry=new THREE.BoxGeometry(.96,.96,.96);
+const dark=0x20242c;
+function makeCube(){for(const p of pieces)scene.remove(p);pieces.length=0;
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+const mats=[new THREE.MeshStandardMaterial({color:x===1?colors.R:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:x===-1?colors.L:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:y===1?colors.U:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:y===-1?colors.D:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:z===1?colors.F:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:z===-1?colors.B:dark,roughness:.48})];
+const m=new THREE.Mesh(geometry,mats);m.position.set(x,y,z);scene.add(m);pieces.push(m);
+}}
+makeCube();
+function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas);resize();
+let busy=false,queue=[];
+const defs={R:['x',1,-1],L:['x',-1,1],U:['y',1,-1],D:['y',-1,1],F:['z',1,-1],B:['z',-1,1]};
+function rotate(move){return new Promise(resolve=>{const face=move[0],def=defs[face];if(!def){resolve();return}const prime=move.includes("'"),twice=move.includes('2');const axis=def[0],layer=def[1],base=def[2]*(prime?-1:1),angle=base*(twice?2:1)*Math.PI/2;const selected=pieces.filter(p=>Math.round(p.position[axis])===layer);const pivot=new THREE.Group();scene.add(pivot);selected.forEach(p=>pivot.attach(p));const start=performance.now(),duration=twice?360:220;
+function frame(now){const t=Math.min(1,(now-start)/duration);pivot.rotation[axis]=angle*t;if(t<1){requestAnimationFrame(frame);return}
+pivot.updateMatrixWorld(true);selected.forEach(p=>{scene.attach(p);p.position.set(Math.round(p.position.x),Math.round(p.position.y),Math.round(p.position.z));p.quaternion.setFromRotationMatrix(new THREE.Matrix4().extractRotation(p.matrixWorld));p.quaternion.set(p.quaternion.x,p.quaternion.y,p.quaternion.z,p.quaternion.w).normalize()});scene.remove(pivot);resolve()}
+requestAnimationFrame(frame);
+})}
+async function runMoves(list){if(busy){queue.push(...list);return}busy=true;for(const m of list){await rotate(m)}busy=false;if(queue.length){const q=queue.splice(0);runMoves(q)}}
+function parse(s){const tokens=s.trim().split(/\s+/).filter(Boolean);if(tokens.length>60)throw Error('Tối đa 60 nước đi mỗi lần.');for(const t of tokens)if(!/^[RLUDFB](2|'2|'?)$/.test(t))throw Error('Công thức không hợp lệ tại: '+t);return tokens}
+const btns=document.querySelector('#moveButtons');['R',"R'",'L',"L'",'U',"U'",'D',"D'",'F',"F'",'B',"B'"].forEach(m=>{const b=document.createElement('button');b.className='move';b.textContent=m;b.onclick=()=>runMoves([m]);btns.append(b)});
+document.querySelector('#scramble').onclick=()=>{const faces=Object.keys(defs),seq=Array.from({length:20},()=>faces[Math.floor(Math.random()*6)]+(['',"'","2"][Math.floor(Math.random()*3)]));document.querySelector('#status').textContent='Đang trộn: '+seq.join(' ');runMoves(seq)};
+document.querySelector('#reset').onclick=()=>{if(busy){queue=[];document.querySelector('#status').textContent='Đợi lượt xoay hiện tại hoàn tất rồi đặt lại nhé.';return}makeCube();document.querySelector('#status').textContent='Đã đặt lại khối.'};
+document.querySelector('#play').onclick=()=>{try{const moves=parse(document.querySelector('#algorithm').value);document.querySelector('#algoStatus').textContent='Đang phát '+moves.length+' nước đi.';runMoves(moves)}catch(e){document.querySelector('#algoStatus').textContent=e.message}};
+document.querySelector('#clear').onclick=()=>{document.querySelector('#algorithm').value='';document.querySelector('#algoStatus').textContent='Đã xóa công thức.'};
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>
