@@ -215,7 +215,7 @@ body.dark .note{background:#202b3b}
   <button class="btn" id="solveCurrent">✦ Tìm lời giải tự động</button>
   <div class="solver-status" id="solverStatus" aria-live="polite">Sẵn sàng. Lần đầu khởi tạo có thể mất vài giây.</div>
   <div class="solver-result" id="solverResult"></div>
-  <div class="actions"><button class="btn" id="stepSolution" disabled>→ Bước tiếp theo</button><button class="btn secondary" id="playSolution" disabled>▶ Tự chạy toàn bộ</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
+  <div class="actions"><button class="btn secondary" id="stepSolutionBack" disabled>← Lùi một bước</button><button class="btn" id="stepSolution" disabled>→ Bước tiếp theo</button><button class="btn secondary" id="playSolution" disabled>▶ Tự chạy toàn bộ</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
   <div class="solver-status" id="solutionProgress" aria-live="polite">Sau khi tìm lời giải, bạn có thể tự chuyển từng nước đi.</div>
 </div>
 <div class="progress"><span id="progressBar"></span></div>
@@ -244,6 +244,7 @@ body.dark .note{background:#202b3b}
       <select id="scanFace" style="width:100%;padding:10px;border:1px solid #dfe5ed;border-radius:9px;background:white;color:#263244">
         <option value="U">U · Trên</option><option value="D">D · Dưới</option><option value="F">F · Trước</option><option value="B">B · Sau</option><option value="R">R · Phải</option><option value="L">L · Trái</option>
       </select>
+      <div class="scan-actions"><button class="btn secondary" id="clearCurrentFace" type="button">Xóa mặt đang chọn để quét lại</button></div>
       <p class="sub" style="margin-top:12px">Màu nhận diện gần đúng</p>
       <div class="scan-grid" id="scanGrid" aria-label="Lưới màu đã quét">
         <div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div>
@@ -355,12 +356,15 @@ $('startCamera').addEventListener('click',async()=>{
   $('scanStatus').textContent='Camera đã bật. Đưa một mặt Rubik thẳng vào khung rồi nhấn Quét mặt này.';
  }catch(error){$('scanStatus').textContent='Không bật được camera: '+(error?.message||'Bạn hãy cấp quyền camera.')}
 });
-$('stopCamera').addEventListener('click',()=>{
+function stopScanCamera(message='Camera đã tắt.'){
  if(scanStream)scanStream.getTracks().forEach(track=>track.stop());
  scanStream=null;scanVideo.srcObject=null;scanVideo.style.display='none';$('scanPlaceholder').style.display='block';
  $('captureFace').disabled=true;$('stopCamera').disabled=true;$('startCamera').disabled=false;
- $('scanStatus').textContent='Camera đã tắt.';
-});
+ $('scanStatus').textContent=message;
+}
+$('stopCamera').addEventListener('click',()=>stopScanCamera());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanStream)stopScanCamera('Camera tự tắt khi rời CubeLab để bảo vệ quyền riêng tư.');});
+window.addEventListener('pagehide',()=>{if(scanStream)stopScanCamera('Camera đã tắt.');});
 $('captureFace').addEventListener('click',()=>{
  if(!scanStream||!scanVideo.videoWidth){$('scanStatus').textContent='Camera chưa sẵn sàng. Hãy đợi hình ảnh xuất hiện.';return}
  const w=scanVideo.videoWidth,h=scanVideo.videoHeight;scanCanvas.width=w;scanCanvas.height=h;
@@ -380,6 +384,7 @@ $('captureFace').addEventListener('click',()=>{
  $('scanStatus').textContent='Đã quét mặt '+face+'. '+(nextFace?'Đã tự chuyển sang mặt '+nextFace+' tiếp theo.':'Đã quét đủ 6 mặt. Hãy kiểm tra và chỉnh màu nếu cần.');
 });
 $('scanFace').addEventListener('change',()=>renderScanGrid(scannedFaces[$('scanFace').value]||[]));
+$('clearCurrentFace').addEventListener('click',()=>{const face=$('scanFace').value;delete scannedFaces[face];renderScanGrid([]);$('scanStatus').textContent='Đã xóa dữ liệu mặt '+face+'. Bật camera và quét lại mặt này.';$('scanValidation').textContent='Mặt '+face+' đang chờ quét lại.';});
 $('validateScan').addEventListener('click',()=>{
  const faces=['U','D','F','B','R','L'];
  const missing=faces.filter(face=>!scannedFaces[face]||scannedFaces[face].length!==9||scannedFaces[face].some(color=>!color));
@@ -495,6 +500,7 @@ requestAnimationFrame(frame);
 }
 async function execute(moves,{record=true,label='Đã thực hiện'}={}){
 if(busy)return false;
+if(!solverPlayback&&solverSolution.length)invalidateSolver('Trạng thái Rubik đã thay đổi; hãy tìm lời giải mới.');
 busy=true;updateUI('Đang xoay khối…');
 for(const move of moves){
 await rotateMove(move);moveCount++;
@@ -545,7 +551,7 @@ if(busy||historyIndex>=history.length)return;const move=history[historyIndex];co
 if(ok){historyIndex++;updateUI('Đã làm lại '+move+'.')}
 });
 $('reset').addEventListener('click',()=>{
-if(busy)return;buildCube();history.length=0;historyIndex=0;moveCount=0;algorithmMoves=[];algorithmIndex=0;updateProgress();updateUI('Đã đặt lại khối về trạng thái ban đầu.');
+if(busy)return;buildCube();history.length=0;historyIndex=0;moveCount=0;algorithmMoves=[];algorithmIndex=0;if(typeof invalidateSolver==='function')invalidateSolver('Khối đã được đặt lại.');updateProgress();updateUI('Đã đặt lại khối về trạng thái ban đầu.');
 });
 
 // Speed Timer — stores personal results locally on this device.
@@ -689,11 +695,16 @@ if(ok){algorithmIndex++;updateProgress()}
 });
 $('clear').addEventListener('click',()=>{$('algorithm').value='';algorithmMoves=[];algorithmIndex=0;updateProgress()});
 
-let solverSolution=[],solverStepIndex=0;
+let solverSolution=[],solverStepIndex=0,solverPlayback=false;
+function invalidateSolver(message=''){
+ solverSolution=[];solverStepIndex=0;
+ $('stepSolution').disabled=true;$('stepSolutionBack').disabled=true;$('playSolution').disabled=true;$('copySolution').disabled=true;
+ $('solverResult').textContent='';$('solutionProgress').textContent=message||'Trạng thái đã thay đổi. Hãy tìm lời giải mới.';
+}
 $('solveCurrent').addEventListener('click',async()=>{
  if(busy)return;
  const status=$('solverStatus'),result=$('solverResult'),play=$('playSolution'),step=$('stepSolution'),copy=$('copySolution'),button=$('solveCurrent');
- button.disabled=true;play.disabled=true;step.disabled=true;copy.disabled=true;solverSolution=[];solverStepIndex=0;result.textContent='';
+ button.disabled=true;play.disabled=true;step.disabled=true;copy.disabled=true;$('stepSolutionBack').disabled=true;solverSolution=[];solverStepIndex=0;result.textContent='';
  $('solutionProgress').textContent='Đang chuẩn bị các bước…';
  status.textContent='Đang tải bộ giải Kociemba…';
  try{
@@ -719,7 +730,7 @@ $('solveCurrent').addEventListener('click',async()=>{
    solverStepIndex=0;
    result.textContent=solverSolution.join(' ');
    status.textContent='Đã tìm thấy lời giải gồm '+solverSolution.length+' nước đi. Nút Bước tiếp theo đã sẵn sàng.';
-   step.disabled=false;play.disabled=false;copy.disabled=false;
+   step.disabled=false;play.disabled=false;copy.disabled=false;$('stepSolutionBack').disabled=true;
    $('solutionProgress').textContent='Tiến độ: 0 / '+solverSolution.length+' nước đi. Nhấn “Bước tiếp theo” để thực hiện đúng một nước xoay.';
  }catch(error){
    console.error(error);
@@ -741,9 +752,11 @@ $('stepSolution').addEventListener('click',async()=>{
    return;
  }
  const move=solverSolution[solverStepIndex];
- stepButton.disabled=true;playButton.disabled=true;
+ stepButton.disabled=true;playButton.disabled=true;$('stepSolutionBack').disabled=true;
  try{
+   solverPlayback=true;
    const ok=await execute([move],{label:'Đã thực hiện bước '+(solverStepIndex+1)});
+   solverPlayback=false;
    if(!ok)throw new Error('Khối Rubik đang bận, vui lòng thử lại.');
    solverStepIndex++;
    const total=solverSolution.length;
@@ -755,16 +768,28 @@ $('stepSolution').addEventListener('click',async()=>{
    console.error(error);
    $('solverStatus').textContent='Không thực hiện được bước '+(solverStepIndex+1)+': '+(error?.message||'Lỗi xoay khối.');
  }finally{
+   solverPlayback=false;
    stepButton.disabled=!solverSolution.length||solverStepIndex>=solverSolution.length;
    playButton.disabled=!solverSolution.length||solverStepIndex>=solverSolution.length;
+   $('stepSolutionBack').disabled=!solverSolution.length||solverStepIndex<=0;
  }
+});
+$('stepSolutionBack').addEventListener('click',async()=>{
+ if(busy||!solverSolution.length||solverStepIndex<=0)return;
+ const move=inverseMove(solverSolution[solverStepIndex-1]);$('stepSolutionBack').disabled=true;$('stepSolution').disabled=true;$('playSolution').disabled=true;
+ solverPlayback=true;let ok=false;
+ try{ok=await execute([move],{label:'Đã lùi một bước trong lời giải'});}finally{solverPlayback=false;}
+ if(ok){solverStepIndex--;const total=solverSolution.length;$('solutionProgress').textContent='Tiến độ: '+solverStepIndex+' / '+total+' nước đi. Đã lùi lại nước '+move+'.';$('solverStatus').textContent='Đã lùi về bước '+solverStepIndex+'.';}
+ $('stepSolutionBack').disabled=solverStepIndex<=0;$('stepSolution').disabled=solverStepIndex>=solverSolution.length;$('playSolution').disabled=solverStepIndex>=solverSolution.length;
 });
 $('playSolution').addEventListener('click',async()=>{
  if(busy||solverStepIndex>=solverSolution.length)return;
- const moves=solverSolution.slice(solverStepIndex);$('playSolution').disabled=true;$('stepSolution').disabled=true;
- const ok=await execute(moves,{label:'Đã tự chạy phần lời giải còn lại'});
+ const moves=solverSolution.slice(solverStepIndex);$('playSolution').disabled=true;$('stepSolution').disabled=true;$('stepSolutionBack').disabled=true;
+ solverPlayback=true;let ok=false;
+ try{ok=await execute(moves,{label:'Đã tự chạy phần lời giải còn lại'});}finally{solverPlayback=false;}
  if(ok){solverStepIndex=solverSolution.length;$('solutionProgress').textContent='Hoàn tất! Đã thực hiện '+solverStepIndex+' / '+solverSolution.length+' nước đi.';$('solverStatus').textContent='Đã giải xong Rubik!'}
  else{$('playSolution').disabled=false;$('stepSolution').disabled=false}
+ $('stepSolutionBack').disabled=!solverSolution.length||solverStepIndex<=0;
 });
 $('copySolution').addEventListener('click',()=>{if(solverSolution.length)GenUI.copy(solverSolution.join(' '))});
 
