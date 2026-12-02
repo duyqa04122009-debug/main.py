@@ -792,7 +792,7 @@ $('stepSolutionBack').addEventListener('click',async()=>{
  solverPlayback=true;let ok=false;
  try{ok=await execute([move],{label:'Đã lùi một bước trong lời giải'});}finally{solverPlayback=false;}
  if(ok){solverStepIndex--;const total=solverSolution.length;$('solutionProgress').textContent='Tiến độ: '+solverStepIndex+' / '+total+' nước đi. Đã lùi lại nước '+move+'.';$('solverStatus').textContent='Đã lùi về bước '+solverStepIndex+'.';}
- $('stepSolutionBack').disabled=solverStepIndex<=0;$('stepSolution').disabled=solverStepIndex>=solverSolution.length;$('playSolution').disabled=solverStepIndex>=solverSolution.length;
+ $('stepSolutionBack').disabled=solverStepIndex<=0;$('rewindSolution').disabled=solverStepIndex<=0;$('stepSolution').disabled=solverStepIndex>=solverSolution.length;$('playSolution').disabled=solverStepIndex>=solverSolution.length;
 });
 $('rewindSolution').addEventListener('click',async()=>{
  if(busy||!solverSolution.length||solverStepIndex<=0)return;
@@ -810,7 +810,7 @@ $('playSolution').addEventListener('click',async()=>{
  try{ok=await execute(moves,{label:'Đã tự chạy phần lời giải còn lại'});}finally{solverPlayback=false;}
  if(ok){solverStepIndex=solverSolution.length;$('solutionProgress').textContent='Hoàn tất! Đã thực hiện '+solverStepIndex+' / '+solverSolution.length+' nước đi.';$('solverStatus').textContent='Đã giải xong Rubik!'}
  else{$('playSolution').disabled=false;$('stepSolution').disabled=false}
- $('stepSolutionBack').disabled=!solverSolution.length||solverStepIndex<=0;
+ $('stepSolutionBack').disabled=!solverSolution.length||solverStepIndex<=0;$('rewindSolution').disabled=!solverSolution.length||solverStepIndex<=0;
 });
 $('copySolution').addEventListener('click',()=>{if(solverSolution.length)GenUI.copy(solverSolution.join(' '))});
 
