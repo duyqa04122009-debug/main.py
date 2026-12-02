@@ -236,6 +236,10 @@ header>.tag{margin-left:auto}
     <button class="btn secondary" id="undoSolve">Xóa lượt cuối</button>
     <button class="btn secondary" id="clearTimes">Xóa lịch sử</button>
   </div>
+  <div class="timer-actions" aria-label="Điều chỉnh lượt giải gần nhất">
+    <button class="btn secondary" id="penaltyPlus2" disabled>+2 lượt cuối</button>
+    <button class="btn secondary" id="penaltyDnf" disabled>DNF lượt cuối</button>
+  </div>
   <div class="timer-meta">
     <div class="stat"><small>THÀNH TÍCH TỐT NHẤT</small><strong id="bestTime">—</strong></div>
     <div class="stat"><small>SỐ LẦN GIẢI</small><strong id="solveCount">0</strong></div>
@@ -508,29 +512,45 @@ if(busy)return;buildCube();history.length=0;historyIndex=0;moveCount=0;algorithm
 const TIMER_KEY='cubelab.speedtimer.v1';
 let timerRunning=false,timerStartedAt=0,timerElapsed=0,timerInterval=null;
 let solveTimes=[];
-try{const saved=JSON.parse(localStorage.getItem(TIMER_KEY)||'[]');if(Array.isArray(saved))solveTimes=saved.filter(n=>Number.isFinite(n)&&n>=0).slice(0,100)}catch{}
+try{
+  const saved=JSON.parse(localStorage.getItem(TIMER_KEY)||'[]');
+  if(Array.isArray(saved))solveTimes=saved.map(item=>{
+    if(Number.isFinite(item)&&item>=0)return {ms:item,penalty:'none'};
+    if(item&&Number.isFinite(item.ms)&&item.ms>=0&&['none','plus2','dnf'].includes(item.penalty))return {ms:item.ms,penalty:item.penalty};
+    return null;
+  }).filter(Boolean).slice(0,100);
+}catch{}
 const formatTime=ms=>{
   const centis=Math.floor(ms/10)%100,seconds=Math.floor(ms/1000)%60,minutes=Math.floor(ms/60000);
   return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')+'.'+String(centis).padStart(2,'0');
 };
+const displaySolve=solve=>solve.penalty==='dnf'?'DNF':formatTime(solve.ms+(solve.penalty==='plus2'?2000:0))+(solve.penalty==='plus2'?' (+2)':'');
+const effectiveTime=solve=>solve.penalty==='dnf'?Infinity:solve.ms+(solve.penalty==='plus2'?2000:0);
 function saveTimes(){try{localStorage.setItem(TIMER_KEY,JSON.stringify(solveTimes))}catch{}}
 function trimmedAverage(values,count){
   if(values.length<count)return '—';
-  const sample=values.slice(0,count).slice().sort((a,b)=>a-b);
+  const sample=values.slice(0,count).map(effectiveTime).sort((a,b)=>a-b);
   const middle=sample.slice(1,-1);
+  if(middle.some(value=>!Number.isFinite(value)))return 'DNF';
   const average=Math.round(middle.reduce((sum,value)=>sum+value,0)/middle.length/10)*10;
   return formatTime(average);
 }
 function renderTimer(){
   const current=timerRunning?timerElapsed+(performance.now()-timerStartedAt):timerElapsed;
   $('timerDisplay').textContent=formatTime(current);
-  $('bestTime').textContent=solveTimes.length?formatTime(Math.min(...solveTimes)):'—';
+  const validTimes=solveTimes.map(effectiveTime).filter(Number.isFinite);
+  $('bestTime').textContent=validTimes.length?formatTime(Math.min(...validTimes)):'—';
   $('solveCount').textContent=String(solveTimes.length);
   $('ao5').textContent=trimmedAverage(solveTimes,5);
   $('ao12').textContent=trimmedAverage(solveTimes,12);
   const list=$('recentTimes');list.replaceChildren();
   if(!solveTimes.length){const empty=document.createElement('span');empty.className='time-chip';empty.textContent='Chưa có thành tích';list.append(empty)}
-  else solveTimes.slice(0,5).forEach((time,index)=>{const chip=document.createElement('span');chip.className='time-chip';chip.textContent='#'+(index+1)+' · '+formatTime(time);list.append(chip)});
+  else solveTimes.slice(0,5).forEach((solve,index)=>{const chip=document.createElement('span');chip.className='time-chip';chip.textContent='#'+(index+1)+' · '+displaySolve(solve);list.append(chip)});
+  const latest=solveTimes[0];
+  $('penaltyPlus2').disabled=timerRunning||!latest;
+  $('penaltyDnf').disabled=timerRunning||!latest;
+  $('penaltyPlus2').textContent=latest?.penalty==='plus2'?'Bỏ +2 lượt cuối':'+2 lượt cuối';
+  $('penaltyDnf').textContent=latest?.penalty==='dnf'?'Bỏ DNF lượt cuối':'DNF lượt cuối';
   $('timerToggle').textContent=timerRunning?'■ Dừng':'▶ Bắt đầu';
   $('timerHint').textContent=timerRunning?'Đang tính giờ… nhấn Space hoặc Dừng khi hoàn thành.':'Nhấn Bắt đầu hoặc Space để bắt đầu.';
 }
@@ -538,7 +558,7 @@ function stopTimer(){
   if(!timerRunning)return;
   timerElapsed+=performance.now()-timerStartedAt;timerRunning=false;
   if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null}
-  if(timerElapsed>=100){solveTimes.unshift(Math.round(timerElapsed));solveTimes=solveTimes.slice(0,100);saveTimes()}
+  if(timerElapsed>=100){solveTimes.unshift({ms:Math.round(timerElapsed),penalty:'none'});solveTimes=solveTimes.slice(0,100);saveTimes()}
   renderTimer();
   $('timerHint').textContent='Đã ghi nhận: '+formatTime(timerElapsed);
 }
@@ -556,8 +576,16 @@ $('undoSolve').addEventListener('click',()=>{
   if(timerRunning)return;
   if(!solveTimes.length){$('timerHint').textContent='Chưa có lượt giải để xóa.';return}
   const removed=solveTimes.shift();saveTimes();renderTimer();
-  $('timerHint').textContent='Đã xóa lượt gần nhất: '+formatTime(removed)+'.';
+  $('timerHint').textContent='Đã xóa lượt gần nhất: '+displaySolve(removed)+'.';
 });
+function setLatestPenalty(penalty){
+  if(timerRunning||!solveTimes.length)return;
+  solveTimes[0].penalty=solveTimes[0].penalty===penalty?'none':penalty;
+  saveTimes();renderTimer();
+  $('timerHint').textContent='Đã cập nhật lượt gần nhất: '+displaySolve(solveTimes[0])+'.';
+}
+$('penaltyPlus2').addEventListener('click',()=>setLatestPenalty('plus2'));
+$('penaltyDnf').addEventListener('click',()=>setLatestPenalty('dnf'));
 $('clearTimes').addEventListener('click',()=>{
   if(timerRunning)return;
   solveTimes=[];saveTimes();renderTimer();$('timerHint').textContent='Đã xóa lịch sử thành tích trên thiết bị này.';
