@@ -233,6 +233,7 @@ header>.tag{margin-left:auto}
   <div class="timer-actions">
     <button class="btn" id="timerToggle">▶ Bắt đầu</button>
     <button class="btn secondary" id="timerReset">Đặt lại</button>
+    <button class="btn secondary" id="undoSolve">Xóa lượt cuối</button>
     <button class="btn secondary" id="clearTimes">Xóa lịch sử</button>
   </div>
   <div class="timer-meta">
@@ -550,6 +551,12 @@ $('timerToggle').addEventListener('click',toggleTimer);
 $('timerReset').addEventListener('click',()=>{
   if(timerRunning){timerRunning=false;if(timerInterval!==null)clearInterval(timerInterval);timerInterval=null}
   timerElapsed=0;renderTimer();$('timerHint').textContent='Đã đặt lại đồng hồ.';
+});
+$('undoSolve').addEventListener('click',()=>{
+  if(timerRunning)return;
+  if(!solveTimes.length){$('timerHint').textContent='Chưa có lượt giải để xóa.';return}
+  const removed=solveTimes.shift();saveTimes();renderTimer();
+  $('timerHint').textContent='Đã xóa lượt gần nhất: '+formatTime(removed)+'.';
 });
 $('clearTimes').addEventListener('click',()=>{
   if(timerRunning)return;
