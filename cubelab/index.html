@@ -26,6 +26,8 @@ header{height:70px;display:flex;align-items:center;justify-content:space-between
 .menu-panel a.social-link small{font-size:10px;color:#9aa4b2;font-weight:500}
 .scan-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:16px;align-items:start}
 .scan-video-wrap{position:relative;background:#101722;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.timer-display.inspection-warning{color:#d97706!important;text-shadow:0 0 22px #f59e0b2b}
+body.dark .timer-display.inspection-warning{color:#fbbf24!important}
 #scanVideo{width:100%;height:100%;object-fit:cover;display:none}
 .scan-guide{position:absolute;inset:14% 14%;border:2px dashed #ffffffbd;border-radius:12px;pointer-events:none}
 .scan-guide:after{content:"Căn mặt Rubik vào khung";position:absolute;bottom:-30px;left:0;right:0;text-align:center;color:#fff;font-size:11px;text-shadow:0 1px 4px #000}
@@ -187,7 +189,7 @@ body.dark .note{background:#202b3b}
 </section>
 <section class="workspace">
 <div class="card" id="cube">
-<div class="stage"><div class="stage-label">VIRTUAL CUBE / 3D VIEW</div><canvas id="scene" aria-label="Khối Rubik 3D có thể kéo để xoay góc nhìn"></canvas><div class="stage-foot"><span>KÉO ĐỂ XOAY GÓC NHÌN</span><span>CUỘN ĐỂ ZOOM</span></div></div>
+<div class="stage"><div class="stage-label">VIRTUAL CUBE / 3D VIEW</div><button class="btn secondary" id="resetView" type="button" style="position:absolute;top:10px;right:10px;z-index:2;padding:7px 9px">↺ Góc nhìn mặc định</button><canvas id="scene" aria-label="Khối Rubik 3D có thể kéo để xoay góc nhìn"></canvas><div class="stage-foot"><span>KÉO ĐỂ XOAY GÓC NHÌN</span><span>CUỘN ĐỂ ZOOM</span></div></div>
 </div>
 <div class="card" id="moves">
 <h2>Move Playground</h2><p class="sub">Chọn mặt để xoay. Dấu ' là xoay ngược, số 2 là xoay 180°.</p>
@@ -234,6 +236,7 @@ body.dark .note{background:#202b3b}
       </div>
       <div class="scan-actions">
         <button class="btn" id="startCamera">Bật camera</button>
+        <button class="btn secondary" id="switchCamera" type="button" disabled>Đổi camera trước/sau</button>
         <button class="btn secondary" id="captureFace" disabled>Quét mặt này</button>
         <button class="btn secondary" id="stopCamera" disabled>Tắt camera</button>
       </div>
@@ -245,7 +248,7 @@ body.dark .note{background:#202b3b}
         <option value="U">U · Trên</option><option value="D">D · Dưới</option><option value="F">F · Trước</option><option value="B">B · Sau</option><option value="R">R · Phải</option><option value="L">L · Trái</option>
       </select>
       <div class="scan-actions"><button class="btn secondary" id="clearCurrentFace" type="button">Xóa mặt đang chọn để quét lại</button></div>
-      <p class="sub" style="margin-top:12px">Màu nhận diện gần đúng</p>
+      <p class="sub" style="margin-top:12px">Màu nhận diện gần đúng · Camera Scan chỉ ghi nhận màu để bạn kiểm tra thủ công, chưa tự chuyển dữ liệu vào Auto Solver.</p>
       <div class="scan-grid" id="scanGrid" aria-label="Lưới màu đã quét">
         <div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div>
       </div>
@@ -280,6 +283,8 @@ body.dark .note{background:#202b3b}
     <div class="stat"><small>SỐ LẦN GIẢI</small><strong id="solveCount">0</strong></div>
     <div class="stat"><small>AO5 · 5 LẦN GẦN NHẤT</small><strong id="ao5">—</strong></div>
     <div class="stat"><small>AO12 · 12 LẦN GẦN NHẤT</small><strong id="ao12">—</strong></div>
+    <div class="stat"><small>KỶ LỤC AO5</small><strong id="bestAo5">—</strong></div>
+    <div class="stat"><small>KỶ LỤC AO12</small><strong id="bestAo12">—</strong></div>
     <div class="stat"><small>TRUNG BÌNH ĐƠN · BỎ DNF</small><strong id="sessionAverage">—</strong></div>
     <div class="stat"><small>LƯỢT CHẬM NHẤT</small><strong id="worstTime">—</strong></div>
   </div>
@@ -300,7 +305,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const $=id=>document.getElementById(id);
 // Camera Scan beta: sample nine color patches from the live video frame.
-let scanStream=null;
+let scanStream=null,scanFacingMode='environment';
 const scannedFaces={};
 const scanQuality={};
 const scanColors=[
@@ -356,19 +361,20 @@ function closestScanColor(rgb){
 $('startCamera').addEventListener('click',async()=>{
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Trình duyệt không hỗ trợ camera hoặc trang chưa dùng HTTPS.');
-  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:scanFacingMode}},audio:false});
   scanVideo.srcObject=scanStream;scanVideo.style.display='block';$('scanPlaceholder').style.display='none';
-  $('captureFace').disabled=false;$('stopCamera').disabled=false;$('startCamera').disabled=true;
+  $('captureFace').disabled=false;$('stopCamera').disabled=false;$('startCamera').disabled=true;$('switchCamera').disabled=false;
   $('scanStatus').textContent='Camera đã bật. Đưa một mặt Rubik thẳng vào khung rồi nhấn Quét mặt này.';
  }catch(error){$('scanStatus').textContent='Không bật được camera: '+(error?.message||'Bạn hãy cấp quyền camera.')}
 });
 function stopScanCamera(message='Camera đã tắt.'){
  if(scanStream)scanStream.getTracks().forEach(track=>track.stop());
  scanStream=null;scanVideo.srcObject=null;scanVideo.style.display='none';$('scanPlaceholder').style.display='block';
- $('captureFace').disabled=true;$('stopCamera').disabled=true;$('startCamera').disabled=false;
+ $('captureFace').disabled=true;$('stopCamera').disabled=true;$('startCamera').disabled=false;$('switchCamera').disabled=true;
  $('scanStatus').textContent=message;
 }
 $('stopCamera').addEventListener('click',()=>stopScanCamera());
+$('switchCamera').addEventListener('click',async()=>{if(!scanStream)return;scanFacingMode=scanFacingMode==='environment'?'user':'environment';stopScanCamera('Đang chuyển camera…');await $('startCamera').click();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanStream)stopScanCamera('Camera tự tắt khi rời CubeLab để bảo vệ quyền riêng tư.');});
 window.addEventListener('pagehide',()=>{if(scanStream)stopScanCamera('Camera đã tắt.');});
 $('captureFace').addEventListener('click',()=>{
@@ -433,6 +439,8 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(5,4.2,6);
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.07;controls.minDistance=4;controls.maxDistance=10;
+const defaultCameraPosition=new THREE.Vector3(5,4.2,6);
+$('resetView').addEventListener('click',()=>{camera.position.copy(defaultCameraPosition);controls.target.set(0,0,0);controls.update();});
 scene.add(new THREE.HemisphereLight(0xffffff,0x8792a4,2));
 const keyLight=new THREE.DirectionalLight(0xffffff,2.1);keyLight.position.set(5,8,7);scene.add(keyLight);
 const fillLight=new THREE.DirectionalLight(0xffffff,.65);fillLight.position.set(-5,3,-4);scene.add(fillLight);
@@ -594,9 +602,22 @@ function trimmedAverage(values,count){
   const average=Math.round(middle.reduce((sum,value)=>sum+value,0)/middle.length/10)*10;
   return formatTime(average);
 }
+function bestRollingAverage(count){
+ if(solveTimes.length<count)return '—';
+ const averages=[];
+ for(let i=0;i<=solveTimes.length-count;i++){
+  const value=trimmedAverage(solveTimes.slice(i),count);
+  if(value!=='—'&&value!=='DNF'){
+   const parts=value.split(/[:.]/).map(Number);averages.push(parts[0]*60000+parts[1]*1000+parts[2]*10);
+  }
+ }
+ return averages.length?formatTime(Math.min(...averages)):'—';
+}
 function renderTimer(){
   const current=timerRunning?timerElapsed+(performance.now()-timerStartedAt):timerElapsed;
-  $('timerDisplay').textContent=inspectionRunning?formatTime(Math.max(0,15000-(performance.now()-inspectionStartedAt))):formatTime(current);
+  const inspectionRemaining=15000-(performance.now()-inspectionStartedAt);
+  $('timerDisplay').textContent=inspectionRunning?formatTime(Math.max(0,inspectionRemaining)):formatTime(current);
+  $('timerDisplay').classList.toggle('inspection-warning',inspectionRunning&&inspectionRemaining<=5000);
   const validTimes=solveTimes.map(effectiveTime).filter(Number.isFinite);
   $('bestTime').textContent=validTimes.length?formatTime(Math.min(...validTimes)):'—';
   $('solveCount').textContent=String(solveTimes.length);
@@ -605,6 +626,8 @@ function renderTimer(){
   $('worstTime').textContent=solveTimes.length?(solveTimes.some(solve=>solve.penalty==='dnf')?'DNF':formatTime(Math.max(...averageValues))):'—';
   $('ao5').textContent=trimmedAverage(solveTimes,5);
   $('ao12').textContent=trimmedAverage(solveTimes,12);
+  $('bestAo5').textContent=bestRollingAverage(5);
+  $('bestAo12').textContent=bestRollingAverage(12);
   const list=$('recentTimes');list.replaceChildren();
   if(!solveTimes.length){const empty=document.createElement('span');empty.className='time-chip';empty.textContent='Chưa có thành tích';list.append(empty)}
   else solveTimes.slice(0,5).forEach((solve,index)=>{const chip=document.createElement('span');chip.className='time-chip';chip.textContent='#'+(index+1)+' · '+displaySolve(solve);list.append(chip)});
