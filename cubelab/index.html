@@ -138,9 +138,9 @@ header>.tag{margin-left:auto}
 </div>
 <div class="history" id="history" aria-label="Lịch sử nước đi"><span class="chip">Chưa có nước đi</span></div>
 <div class="scramble-box">
-  <div class="scramble-head"><strong>CÔNG THỨC TRỘN GẦN NHẤT</strong><div class="scramble-tools"><button type="button" class="scramble-copy" id="copyScramble" disabled>Chép công thức</button><button type="button" class="solve-scramble" id="solveScramble" disabled>Giải lại scramble</button></div></div>
+  <div class="scramble-head"><strong>CÔNG THỨC TRỘN GẦN NHẤT</strong><div class="scramble-tools"><button type="button" class="scramble-copy" id="copyScramble" disabled>Chép công thức</button><button type="button" class="solve-scramble" id="solveScramble" disabled>Hoàn tác scramble</button></div></div>
   <div class="scramble-sequence" id="scrambleSequence">Nhấn “Trộn Rubik” để tạo công thức.</div>
-  <p class="solve-note">Chế độ này giải ngược công thức trộn vừa tạo trong CubeLab. Nếu bạn xoay thêm nước khác, hãy trộn lại để dùng chức năng này.</p>
+  <p class="solve-note">Nút này chạy ngược công thức trộn để đưa khối về trạng thái ngay trước khi trộn. Nếu trước đó khối đã được giải, nó sẽ trở lại trạng thái đã giải.</p>
 </div>
 <p class="status" id="status" aria-live="polite">Sẵn sàng. Thử xoay mặt R hoặc trộn khối nhé.</p>
 </div>
@@ -284,7 +284,7 @@ b.addEventListener('click',()=>execute([move],{label:'Đã xoay'}));buttons.appe
 let latestScramble=[];
 $('scramble').addEventListener('click',async()=>{
 const faces=Object.keys(DEFINITIONS);const seq=[];
-for(let i=0;i<20;i++){let face=faces[Math.floor(Math.random()*faces.length)];while(i&&face===seq[i-1][0])face=faces[Math.floor(Math.random()*3)];seq.push(face+['',"'","2"][Math.floor(Math.random()*3)])}
+for(let i=0;i<20;i++){let face=faces[Math.floor(Math.random()*faces.length)];while(i&&face===seq[i-1][0])face=faces[Math.floor(Math.random()*faces.length)];seq.push(face+['',"'","2"][Math.floor(Math.random()*3)])}
 latestScramble=seq.slice();
 $('scrambleSequence').textContent=seq.join(' ');
 $('copyScramble').disabled=false;
@@ -296,7 +296,7 @@ $('solveScramble').addEventListener('click',async()=>{
 if(busy||!latestScramble.length)return;
 const inverse=latestScramble.slice().reverse().map(inverseMove);
 $('solveScramble').disabled=true;
-await execute(inverse,{label:'Đã giải ngược công thức trộn'});
+await execute(inverse,{label:'Đã hoàn tác công thức trộn'});
 latestScramble=[];
 });
 $('copyScramble').addEventListener('click',()=>{
