@@ -2,94 +2,251 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f8fa">
-<title>CubeLab — Khám phá Rubik</title>
+<meta name="description" content="CubeLab — phòng thực hành Rubik 3D trực quan, miễn phí.">
+<title>CubeLab — Virtual Cube</title>
 <style>
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;color:#17202d;background:#f7f8fa;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;min-width:320px}button,input{font:inherit}button{cursor:pointer}
-header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,5vw);background:#ffffffdf;border-bottom:1px solid #e8ebef;position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}
-.brand{font-size:22px;font-weight:850;letter-spacing:-1px}.brand span{color:#7c8da8;font-weight:500}
-nav{display:flex;gap:22px;color:#687282;font-size:13px;font-weight:650}nav a{color:inherit;text-decoration:none}
-main{max-width:1180px;margin:auto;padding:46px 22px 70px}
-.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:30px;align-items:center;margin-bottom:32px}
-.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:#718096}
-h1{font-size:clamp(38px,5vw,64px);line-height:1.04;letter-spacing:-.055em;margin:15px 0}
-.lead{color:#748092;line-height:1.8;max-width:440px}
-.tag{display:inline-block;background:#eaf0ff;color:#355cba;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800}
-.card{background:white;border:1px solid #e7ebf0;border-radius:18px;padding:22px;box-shadow:0 8px 30px #1c2b3a08}
-.stage{height:360px;position:relative;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#fff 0,#f1f4f8 62%,#e9edf2 100%)}
-#scene{width:100%;height:100%;display:block;cursor:grab}#scene:active{cursor:grabbing}
-.stage-label{position:absolute;top:17px;left:18px;font-size:10px;letter-spacing:.14em;color:#8993a0;font-weight:800;pointer-events:none}
-.stage-foot{position:absolute;bottom:14px;left:18px;right:18px;display:flex;justify-content:space-between;font-size:10px;color:#8993a0;pointer-events:none}
-.workspace{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
-h2{font-size:19px;letter-spacing:-.03em;margin:0 0 5px}.sub{font-size:12px;color:#8b95a3;margin:0 0 18px}
-.moves{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.move{border:1px solid #e4e9ef;background:#f9fafc;border-radius:9px;height:42px;font-weight:800;color:#344054}.move:hover{border-color:#9bb7ef;background:#f0f5ff;color:#2859bd}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.btn{border:0;border-radius:9px;padding:11px 14px;font-size:12px;font-weight:750;background:#202b3b;color:white}.btn.secondary{background:#f0f3f7;color:#344054;border:1px solid #e4e9ef}
-input{width:100%;border:1px solid #e2e7ed;border-radius:9px;padding:12px;color:#243247;outline:none}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17202d;background:#f7f8fa;font-synthesis:none;text-rendering:optimizeLegibility}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px}button,input{font:inherit}button{cursor:pointer}
+header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,5vw);background:#ffffffed;border-bottom:1px solid #e8ebef;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font-size:22px;font-weight:850;letter-spacing:-1px;color:#17202d;text-decoration:none}.brand span{color:#8491a3;font-weight:500}
+nav{display:flex;gap:24px;color:#687282;font-size:13px;font-weight:650}nav a{color:inherit;text-decoration:none}nav a:hover{color:#2859bd}
+.tag{display:inline-block;background:#eaf0ff;color:#355cba;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800;letter-spacing:.04em}
+main{max-width:1180px;margin:auto;padding:42px 22px 68px}
+.hero{display:grid;grid-template-columns:.88fr 1.12fr;gap:28px;align-items:center;margin-bottom:22px}
+.eyebrow{font-size:10px;letter-spacing:.17em;font-weight:850;color:#718096}
+h1{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-.055em;margin:15px 0}
+.lead{color:#748092;line-height:1.8;max-width:440px;font-size:14px}
+.card{background:#fff;border:1px solid #e7ebf0;border-radius:17px;padding:21px;box-shadow:0 8px 30px #1c2b3a08}
+.stage{height:355px;position:relative;border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at 50% 47%,#fff 0,#f1f4f8 62%,#e9edf2 100%)}
+#scene{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}#scene:active{cursor:grabbing}
+.stage-label{position:absolute;top:15px;left:17px;font-size:10px;letter-spacing:.14em;color:#8993a0;font-weight:800;pointer-events:none}
+.stage-foot{position:absolute;bottom:13px;left:17px;right:17px;display:flex;justify-content:space-between;font-size:9px;color:#8993a0;pointer-events:none}
+.stats{display:flex;gap:8px;margin-top:13px}.stat{flex:1;border:1px solid #edf0f3;border-radius:9px;padding:9px 11px}.stat small{display:block;color:#929baa;font-size:9px;letter-spacing:.08em;font-weight:800}.stat strong{font-size:17px}
+.workspace{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}
+h2{font-size:18px;letter-spacing:-.03em;margin:0 0 5px}.sub{font-size:11px;color:#8b95a3;margin:0 0 17px;line-height:1.6}
+.moves{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.move{border:1px solid #e4e9ef;background:#f9fafc;border-radius:8px;height:40px;font-weight:800;color:#344054}.move:hover,.move:focus-visible{border-color:#9bb7ef;background:#f0f5ff;color:#2859bd}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{border:0;border-radius:9px;padding:10px 13px;font-size:11px;font-weight:780;background:#202b3b;color:white}.btn:hover{background:#35445a}.btn.secondary{background:#f0f3f7;color:#344054;border:1px solid #e4e9ef}.btn.secondary:hover{background:#e7ecf3}.btn:disabled{opacity:.42;cursor:not-allowed}
+.status{font-size:10px;color:#8a95a4;min-height:16px;margin:12px 0 0;line-height:1.5}
+.input-row{display:flex;gap:7px}input{min-width:0;width:100%;border:1px solid #e2e7ed;border-radius:9px;padding:11px 12px;color:#243247;outline:none;font-size:12px}
 input:focus{border-color:#8ba9e7;box-shadow:0 0 0 3px #2563eb12}
-.status{font-size:11px;color:#8a95a4;min-height:18px;margin-top:12px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
-.step{background:white;border:1px solid #e7ebf0;border-radius:13px;padding:16px}.step b{font-size:12px}.step p{font-size:11px;line-height:1.6;color:#8792a1;margin-bottom:0}
-footer{text-align:center;padding:24px;color:#98a1ad;font-size:11px}
-@media(max-width:760px){nav{display:none}.hero,.workspace{grid-template-columns:1fr}.hero{gap:18px}.stage{height:300px}.steps{grid-template-columns:1fr}}
+.progress{height:5px;background:#edf0f4;border-radius:10px;overflow:hidden;margin-top:14px}.progress>span{display:block;width:0;height:100%;background:#7896d2;transition:width .2s}
+.history{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;min-height:25px}.chip{border:1px solid #e8edf2;background:#fbfcfd;border-radius:6px;padding:4px 7px;font-size:10px;color:#586579}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:17px}
+.step{background:white;border:1px solid #e7ebf0;border-radius:13px;padding:16px}.step p{font-size:11px;line-height:1.6;color:#8792a1;margin:8px 0 0}.step b{font-size:12px}
+.step button{margin-top:11px;border:0;background:#f0f4fb;color:#375a9b;padding:7px 9px;border-radius:7px;font-size:10px;font-weight:750}
+.note{margin-top:15px;padding:12px 14px;border-radius:10px;background:#f0f3f7;color:#748092;font-size:10px;line-height:1.6}
+footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
+@media(max-width:780px){nav{display:none}.hero,.workspace{grid-template-columns:1fr}.hero{gap:17px}.stage{height:300px}.steps{grid-template-columns:1fr}.hero-copy{padding:4px 2px}.stats{margin-bottom:3px}}
+@media(max-width:420px){main{padding:28px 13px 48px}.card{padding:16px}.moves{gap:5px}.move{height:38px}.stage{height:270px}}
 </style>
 </head>
 <body>
-<header><div class="brand">cube<span>lab</span></div><nav><a href="#cube">Virtual Cube</a><a href="#moves">Move Lab</a><a href="#learn">Beginner guide</a></nav><span class="tag">3D CUBE LAB</span></header>
+<header>
+<a class="brand" href="#">cube<span>lab</span></a>
+<nav aria-label="Điều hướng"><a href="#cube">Virtual Cube</a><a href="#moves">Move Lab</a><a href="#learn">Beginner guide</a></nav>
+<span class="tag">BETA · PHASE 1</span>
+</header>
 <main>
 <section class="hero">
-<div><div class="eyebrow">LEARN · EXPLORE · SOLVE</div><h1>Khám phá thế giới<br><span style="color:#8b96a5">Rubik 3D.</span></h1><p class="lead">Một không gian nhỏ để làm quen với khối Rubik, thử các nước xoay và khám phá công thức theo cách trực quan.</p><span class="tag">GIAI ĐOẠN 1 · VIRTUAL CUBE</span></div>
-<div class="card" id="cube"><div class="stage"><div class="stage-label">VIRTUAL CUBE / 3×3×3</div><canvas id="scene"></canvas><div class="stage-foot"><span>KÉO ĐỂ XOAY GÓC NHÌN</span><span>SCROLL ĐỂ ZOOM</span></div></div></div>
+<div class="hero-copy">
+<div class="eyebrow">LEARN · EXPLORE · SOLVE</div>
+<h1>Khám phá thế giới<br><span style="color:#8995a6">Rubik 3D.</span></h1>
+<p class="lead">Phòng thực hành Rubik trực quan. Xoay từng mặt, thử công thức, trộn khối và học ký hiệu cơ bản ngay trên trình duyệt.</p>
+<span class="tag">VIRTUAL CUBE · 3×3×3</span>
+<div class="stats">
+<div class="stat"><small>SỐ NƯỚC ĐI</small><strong id="moveCount">0</strong></div>
+<div class="stat"><small>LỊCH SỬ</small><strong id="historyCount">0</strong></div>
+<div class="stat"><small>TRẠNG THÁI</small><strong id="cubeState">Sẵn sàng</strong></div>
+</div>
+</div>
+<div class="card" id="cube">
+<div class="stage"><div class="stage-label">VIRTUAL CUBE / 3D VIEW</div><canvas id="scene" aria-label="Khối Rubik 3D có thể kéo để xoay góc nhìn"></canvas><div class="stage-foot"><span>KÉO ĐỂ XOAY GÓC NHÌN</span><span>CUỘN ĐỂ ZOOM</span></div></div>
+</div>
 </section>
 <section class="workspace">
-<div class="card" id="moves"><h2>Move Playground</h2><p class="sub">Chọn một mặt để xoay khối theo ký hiệu Singmaster.</p><div class="moves" id="moveButtons"></div><div class="actions"><button class="btn" id="scramble">Trộn Rubik</button><button class="btn secondary" id="reset">Đặt lại</button></div><p class="status" id="status" aria-live="polite">Sẵn sàng. Hãy thử một nước xoay!</p></div>
-<div class="card"><h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức, ví dụ: R U R' U'.</p><input id="algorithm" value="R U R' U'" aria-label="Công thức Rubik"><div class="actions"><button class="btn" id="play">Phát công thức</button><button class="btn secondary" id="clear">Xóa</button></div><p class="status" id="algoStatus">Hỗ trợ R L U D F B, dấu ' và số 2.</p></div>
+<div class="card" id="moves">
+<h2>Move Playground</h2><p class="sub">Chọn mặt để xoay. Dấu ' là xoay ngược, số 2 là xoay 180°.</p>
+<div class="moves" id="moveButtons" aria-label="Các nút xoay Rubik"></div>
+<div class="actions">
+<button class="btn" id="scramble">Trộn Rubik</button><button class="btn secondary" id="undo">↶ Hoàn tác</button><button class="btn secondary" id="redo">↷ Làm lại</button><button class="btn secondary" id="reset">Đặt lại</button>
+</div>
+<div class="history" id="history" aria-label="Lịch sử nước đi"><span class="chip">Chưa có nước đi</span></div>
+<p class="status" id="status" aria-live="polite">Sẵn sàng. Thử xoay mặt R hoặc trộn khối nhé.</p>
+</div>
+<div class="card">
+<h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức rồi phát toàn bộ hoặc xem từng nước đi.</p>
+<div class="input-row"><input id="algorithm" value="R U R' U'" aria-label="Công thức Rubik" spellcheck="false" autocomplete="off"></div>
+<div class="actions"><button class="btn" id="play">▶ Phát công thức</button><button class="btn secondary" id="step">Bước tiếp</button><button class="btn secondary" id="clear">Xóa</button></div>
+<div class="progress"><span id="progressBar"></span></div>
+<p class="status" id="algoStatus" aria-live="polite">Hỗ trợ R L U D F B, dấu ' và số 2. Tối đa 60 nước đi.</p>
+</div>
 </section>
 <section id="learn" class="steps">
-<div class="step"><span class="tag">01 · FIRST LAYER</span><p><b>Tầng đầu tiên</b></p><p>Bắt đầu bằng cách nhận biết tâm, cạnh và góc của khối Rubik.</p></div>
-<div class="step"><span class="tag">02 · SECOND LAYER</span><p><b>Tầng thứ hai</b></p><p>Quan sát màu cạnh và tìm hiểu cách đưa chúng về đúng vị trí.</p></div>
-<div class="step"><span class="tag">03 · LAST LAYER</span><p><b>Tầng cuối</b></p><p>Làm quen với các công thức cơ bản để hoàn thiện khối lập phương.</p></div>
+<article class="step"><span class="tag">01 · FIRST LAYER</span><p><b>Tầng đầu tiên</b></p><p>Nhận biết tâm, cạnh và góc. Tâm quyết định màu của từng mặt trên khối Rubik.</p><button data-alg="F R U R' U' F'">Thử công thức mẫu</button></article>
+<article class="step"><span class="tag">02 · SECOND LAYER</span><p><b>Tầng thứ hai</b></p><p>Quan sát màu cạnh và tìm hiểu cách đưa chúng về đúng vị trí ở tầng giữa.</p><button data-alg="U R U' R' U' F' U F">Thử công thức mẫu</button></article>
+<article class="step"><span class="tag">03 · LAST LAYER</span><p><b>Tầng cuối</b></p><p>Làm quen với ký hiệu và tập đọc công thức trước khi thực hành trên khối.</p><button data-alg="R U R' U R U2 R'">Thử công thức mẫu</button></article>
 </section>
-</main><footer>CubeLab · Minimal Modern · Built for curious cube learners</footer>
+<div class="note">Mẹo: R = mặt phải, L = mặt trái, U = mặt trên, D = mặt dưới, F = mặt trước, B = mặt sau. Dấu ' chỉ chiều ngược kim đồng hồ khi nhìn thẳng vào mặt đó. Dùng chuỗi R U R' U' R U2 R' để luyện đọc ký hiệu.</div>
+</main>
+<footer>CubeLab · Minimal Modern · Made for curious cube learners</footer>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-const canvas=document.querySelector('#scene');
+
+const $=id=>document.getElementById(id);
+const canvas=$('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(5,4.2,6);
-const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.minDistance=4;controls.maxDistance=10;
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.07;controls.minDistance=4;controls.maxDistance=10;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8792a4,2));
-const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(5,8,7);scene.add(light);
-const colors={R:0xd94343,L:0xff8b24,U:0xf7f7f3,D:0xf0d333,F:0x2fa66b,B:0x3478dc};
-const pieces=[];const geometry=new THREE.BoxGeometry(.96,.96,.96);
+const keyLight=new THREE.DirectionalLight(0xffffff,2.1);keyLight.position.set(5,8,7);scene.add(keyLight);
+const fillLight=new THREE.DirectionalLight(0xffffff,.65);fillLight.position.set(-5,3,-4);scene.add(fillLight);
+const COLORS={R:0xd94343,L:0xff8b24,U:0xf7f7f3,D:0xf0d333,F:0x2fa66b,B:0x3478dc};
+const pieces=[],cubeGeometry=new THREE.BoxGeometry(.96,.96,.96);
 const dark=0x20242c;
-function makeCube(){for(const p of pieces)scene.remove(p);pieces.length=0;
+const faceMaterials=(x,y,z)=>[
+new THREE.MeshStandardMaterial({color:x===1?COLORS.R:dark,roughness:.48}),
+new THREE.MeshStandardMaterial({color:x===-1?COLORS.L:dark,roughness:.48}),
+new THREE.MeshStandardMaterial({color:y===1?COLORS.U:dark,roughness:.48}),
+new THREE.MeshStandardMaterial({color:y===-1?COLORS.D:dark,roughness:.48}),
+new THREE.MeshStandardMaterial({color:z===1?COLORS.F:dark,roughness:.48}),
+new THREE.MeshStandardMaterial({color:z===-1?COLORS.B:dark,roughness:.48})
+];
+function buildCube(){
+for(const p of pieces){scene.remove(p);p.material.forEach(m=>m.dispose())}
+pieces.length=0;
 for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
-const mats=[new THREE.MeshStandardMaterial({color:x===1?colors.R:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:x===-1?colors.L:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:y===1?colors.U:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:y===-1?colors.D:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:z===1?colors.F:dark,roughness:.48}),new THREE.MeshStandardMaterial({color:z===-1?colors.B:dark,roughness:.48})];
-const m=new THREE.Mesh(geometry,mats);m.position.set(x,y,z);scene.add(m);pieces.push(m);
+const p=new THREE.Mesh(cubeGeometry,faceMaterials(x,y,z));p.position.set(x,y,z);p.userData.home={x,y,z};scene.add(p);pieces.push(p);
 }}
-makeCube();
-function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
-new ResizeObserver(resize).observe(canvas);resize();
-let busy=false,queue=[];
-const defs={R:['x',1,-1],L:['x',-1,1],U:['y',1,-1],D:['y',-1,1],F:['z',1,-1],B:['z',-1,1]};
-function rotate(move){return new Promise(resolve=>{const face=move[0],def=defs[face];if(!def){resolve();return}const prime=move.includes("'"),twice=move.includes('2');const axis=def[0],layer=def[1],base=def[2]*(prime?-1:1),angle=base*(twice?2:1)*Math.PI/2;const selected=pieces.filter(p=>Math.round(p.position[axis])===layer);const pivot=new THREE.Group();scene.add(pivot);selected.forEach(p=>pivot.attach(p));const start=performance.now(),duration=twice?360:220;
-function frame(now){const t=Math.min(1,(now-start)/duration);pivot.rotation[axis]=angle*t;if(t<1){requestAnimationFrame(frame);return}
-pivot.updateMatrixWorld(true);selected.forEach(p=>{scene.attach(p);p.position.set(Math.round(p.position.x),Math.round(p.position.y),Math.round(p.position.z));p.quaternion.setFromRotationMatrix(new THREE.Matrix4().extractRotation(p.matrixWorld));p.quaternion.set(p.quaternion.x,p.quaternion.y,p.quaternion.z,p.quaternion.w).normalize()});scene.remove(pivot);resolve()}
+buildCube();
+function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(canvas);window.addEventListener('resize',resize);resize();
+
+const DEFINITIONS={R:{axis:'x',layer:1,sign:-1},L:{axis:'x',layer:-1,sign:1},U:{axis:'y',layer:1,sign:-1},D:{axis:'y',layer:-1,sign:1},F:{axis:'z',layer:1,sign:-1},B:{axis:'z',layer:-1,sign:1}};
+const history=[];let historyIndex=0,moveCount=0,busy=false,animationToken=0;
+const inverseMove=m=>m.endsWith("'")?m.slice(0,-1):m.endsWith('2')?m:m+"'";
+function updateUI(message){
+$('moveCount').textContent=String(moveCount);
+$('historyCount').textContent=String(historyIndex);
+$('cubeState').textContent=busy?'Đang xoay':'Sẵn sàng';
+$('status').textContent=message||'Sẵn sàng.';
+$('undo').disabled=busy||historyIndex===0;
+$('redo').disabled=busy||historyIndex>=history.length;
+$('reset').disabled=busy;
+$('scramble').disabled=busy;
+document.querySelectorAll('.move,#play,#step').forEach(b=>b.disabled=busy);
+const box=$('history');box.replaceChildren();
+if(!historyIndex){const empty=document.createElement('span');empty.className='chip';empty.textContent='Chưa có nước đi';box.append(empty);return}
+const start=Math.max(0,historyIndex-18);
+history.slice(start,historyIndex).forEach((m,i)=>{const chip=document.createElement('span');chip.className='chip';chip.textContent=m;box.append(chip)});
+}
+function parseAlgorithm(source){
+const raw=source.trim();if(!raw)return [];
+const tokens=raw.split(/[\s,]+/).filter(Boolean);
+if(tokens.length>60)throw new Error('Tối đa 60 nước đi mỗi lần.');
+for(const token of tokens)if(!/^[RLUDFB](?:2|'2|')?$/.test(token))throw new Error('Ký hiệu chưa hỗ trợ: '+token);
+return tokens;
+}
+function snapQuarterTurns(mesh){
+mesh.position.set(Math.round(mesh.position.x),Math.round(mesh.position.y),Math.round(mesh.position.z));
+const e=new THREE.Euler().setFromQuaternion(mesh.quaternion,'XYZ');
+const quarter=Math.PI/2;
+e.set(Math.round(e.x/quarter)*quarter,Math.round(e.y/quarter)*quarter,Math.round(e.z/quarter)*quarter,'XYZ');
+mesh.quaternion.setFromEuler(e).normalize();
+mesh.updateMatrix();
+}
+function rotateMove(move){
+return new Promise(resolve=>{
+const def=DEFINITIONS[move[0]];if(!def){resolve();return}
+const prime=move.includes("'"),twice=move.includes('2');
+const angle=def.sign*(prime?-1:1)*(twice?2:1)*Math.PI/2;
+const selected=pieces.filter(p=>Math.round(p.position[def.axis])===def.layer);
+const pivot=new THREE.Group();scene.add(pivot);pivot.updateMatrixWorld(true);
+selected.forEach(p=>pivot.attach(p));
+const start=performance.now(),duration=twice?300:190;
+function frame(now){
+const t=Math.min(1,(now-start)/duration);
+pivot.rotation[def.axis]=angle*(t*t*(3-2*t));
+if(t<1){requestAnimationFrame(frame);return}
+pivot.updateMatrixWorld(true);
+selected.forEach(p=>{scene.attach(p);snapQuarterTurns(p)});
+scene.remove(pivot);resolve();
+}
 requestAnimationFrame(frame);
-})}
-async function runMoves(list){if(busy){queue.push(...list);return}busy=true;for(const m of list){await rotate(m)}busy=false;if(queue.length){const q=queue.splice(0);runMoves(q)}}
-function parse(s){const tokens=s.trim().split(/\s+/).filter(Boolean);if(tokens.length>60)throw Error('Tối đa 60 nước đi mỗi lần.');for(const t of tokens)if(!/^[RLUDFB](2|'2|'?)$/.test(t))throw Error('Công thức không hợp lệ tại: '+t);return tokens}
-const btns=document.querySelector('#moveButtons');['R',"R'",'L',"L'",'U',"U'",'D',"D'",'F',"F'",'B',"B'"].forEach(m=>{const b=document.createElement('button');b.className='move';b.textContent=m;b.onclick=()=>runMoves([m]);btns.append(b)});
-document.querySelector('#scramble').onclick=()=>{const faces=Object.keys(defs),seq=Array.from({length:20},()=>faces[Math.floor(Math.random()*6)]+(['',"'","2"][Math.floor(Math.random()*3)]));document.querySelector('#status').textContent='Đang trộn: '+seq.join(' ');runMoves(seq)};
-document.querySelector('#reset').onclick=()=>{if(busy){queue=[];document.querySelector('#status').textContent='Đợi lượt xoay hiện tại hoàn tất rồi đặt lại nhé.';return}makeCube();document.querySelector('#status').textContent='Đã đặt lại khối.'};
-document.querySelector('#play').onclick=()=>{try{const moves=parse(document.querySelector('#algorithm').value);document.querySelector('#algoStatus').textContent='Đang phát '+moves.length+' nước đi.';runMoves(moves)}catch(e){document.querySelector('#algoStatus').textContent=e.message}};
-document.querySelector('#clear').onclick=()=>{document.querySelector('#algorithm').value='';document.querySelector('#algoStatus').textContent='Đã xóa công thức.'};
+});
+}
+async function execute(moves,{record=true,label='Đã thực hiện'}={}){
+if(busy)return false;
+busy=true;updateUI('Đang xoay khối…');
+for(const move of moves){
+await rotateMove(move);moveCount++;
+if(record){history.splice(historyIndex);history.push(move);historyIndex=history.length}
+}
+busy=false;updateUI(moves.length?label+' '+moves.length+' nước đi.':'Không có nước đi.');
+return true;
+}
+const buttons=$('moveButtons');
+['R',"R'",'L',"L'",'U',"U'",'D',"D'",'F',"F'",'B',"B'"].forEach(move=>{
+const b=document.createElement('button');b.type='button';b.className='move';b.textContent=move;b.setAttribute('aria-label','Xoay '+move);
+b.addEventListener('click',()=>execute([move],{label:'Đã xoay'}));buttons.append(b);
+});
+$('scramble').addEventListener('click',()=>{
+const faces=Object.keys(DEFINITIONS);const seq=[];
+for(let i=0;i<20;i++){let face=faces[Math.floor(Math.random()*faces.length)];while(i&&face===seq[i-1][0])face=faces[Math.floor(Math.random()*faces.length)];seq.push(face+['',"'","2"][Math.floor(Math.random()*3)])}
+execute(seq,{label:'Đã trộn khối với'});
+});
+$('undo').addEventListener('click',async()=>{
+if(busy||historyIndex===0)return;const move=history[historyIndex-1];const ok=await execute([inverseMove(move)],{record:false,label:'Đã hoàn tác'});
+if(ok){historyIndex--;updateUI('Đã hoàn tác '+move+'.')}
+});
+$('redo').addEventListener('click',async()=>{
+if(busy||historyIndex>=history.length)return;const move=history[historyIndex];const ok=await execute([move],{record:false,label:'Đã làm lại'});
+if(ok){historyIndex++;updateUI('Đã làm lại '+move+'.')}
+});
+$('reset').addEventListener('click',()=>{
+if(busy)return;buildCube();history.length=0;historyIndex=0;moveCount=0;algorithmMoves=[];algorithmIndex=0;updateProgress();updateUI('Đã đặt lại khối về trạng thái ban đầu.');
+});
+let algorithmMoves=[],algorithmIndex=0;
+function updateProgress(){
+const percent=algorithmMoves.length?algorithmIndex/algorithmMoves.length*100:0;
+$('progressBar').style.width=percent+'%';
+$('algoStatus').textContent=algorithmMoves.length?'Tiến độ: '+algorithmIndex+'/'+algorithmMoves.length+' nước đi.':'Nhập công thức rồi chọn Phát hoặc Bước tiếp.';
+}
+function loadAlgorithm(){
+try{algorithmMoves=parseAlgorithm($('algorithm').value);algorithmIndex=0;updateProgress();return true}
+catch(error){$('algoStatus').textContent=error.message;return false}
+}
+$('play').addEventListener('click',async()=>{
+if(busy)return;if(!loadAlgorithm())return;
+if(!algorithmMoves.length){$('algoStatus').textContent='Bạn chưa nhập công thức.';return}
+const remaining=algorithmMoves.slice(algorithmIndex);const ok=await execute(remaining,{label:'Đã phát công thức'});
+if(ok){algorithmIndex=algorithmMoves.length;updateProgress()}
+});
+$('step').addEventListener('click',async()=>{
+if(busy)return;
+if(algorithmIndex>=algorithmMoves.length&&!loadAlgorithm())return;
+if(algorithmIndex>=algorithmMoves.length){$('algoStatus').textContent='Công thức đã hoàn tất. Nhập công thức mới để tiếp tục.';return}
+const move=algorithmMoves[algorithmIndex];const ok=await execute([move],{label:'Đã thực hiện'});
+if(ok){algorithmIndex++;updateProgress()}
+});
+$('clear').addEventListener('click',()=>{$('algorithm').value='';algorithmMoves=[];algorithmIndex=0;updateProgress()});
+document.querySelectorAll('[data-alg]').forEach(button=>button.addEventListener('click',()=>{
+$('algorithm').value=button.dataset.alg;loadAlgorithm();document.querySelector('#moves').scrollIntoView({behavior:'smooth',block:'center'});
+}));
+window.addEventListener('keydown',event=>{
+if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.altKey||event.ctrlKey||event.metaKey)return;
+const key=event.key.toUpperCase();if(!'RLUDFB'.includes(key))return;
+event.preventDefault();execute([key+(event.shiftKey?"'":'')],{label:'Đã xoay'});
+});
+updateUI('Sẵn sàng. Kéo khối để đổi góc nhìn; dùng các nút để xoay mặt.');
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
 </script>
-</body></html>
+</body>
+</html>
