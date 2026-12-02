@@ -206,6 +206,7 @@ body.dark .note{background:#202b3b}
   <p class="solve-note">Nút này chạy ngược công thức trộn để đưa khối về trạng thái ngay trước khi trộn. Nếu trước đó khối đã được giải, nó sẽ trở lại trạng thái đã giải.</p>
 </div>
 <p class="status" id="status" aria-live="polite">Sẵn sàng. Thử xoay mặt R hoặc trộn khối nhé.</p>
+<p class="sub keyboard-hint">Phím tắt: N = trộn khối · C = chép scramble gần nhất · / = nhập công thức · Space = đồng hồ.</p>
 </div>
 <div class="card" id="algorithmPanel">
 <h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức rồi phát toàn bộ hoặc xem từng nước đi.</p>
@@ -287,6 +288,9 @@ body.dark .note{background:#202b3b}
     <div class="stat"><small>KỶ LỤC AO12</small><strong id="bestAo12">—</strong></div>
     <div class="stat"><small>TRUNG BÌNH ĐƠN · BỎ DNF</small><strong id="sessionAverage">—</strong></div>
     <div class="stat"><small>LƯỢT CHẬM NHẤT</small><strong id="worstTime">—</strong></div>
+    <div class="stat"><small>TRUNG VỊ PHIÊN</small><strong id="sessionMedian">—</strong></div>
+    <div class="stat"><small>AO3 · 3 LẦN GẦN NHẤT</small><strong id="ao3">—</strong></div>
+    <div class="stat"><small>KỶ LỤC AO3</small><strong id="bestAo3">—</strong></div>
   </div>
   <div class="times-list" id="recentTimes"><span class="time-chip">Chưa có thành tích</span></div>
   <p class="status">Lịch sử được lưu trên trình duyệt của thiết bị này. Dữ liệu không tự đồng bộ sang thiết bị khác.</p>
@@ -612,6 +616,12 @@ function bestRollingAverage(count){
  }
  return averages.length?formatTime(Math.min(...averages)):'—';
 }
+function sessionMedian(){
+ const values=solveTimes.map(effectiveTime).filter(Number.isFinite).sort((a,b)=>a-b);
+ if(!values.length)return '—';
+ const mid=Math.floor(values.length/2);
+ return formatTime(Math.round((values.length%2?values[mid]:(values[mid-1]+values[mid])/2)/10)*10);
+}
 function renderTimer(){
   const current=timerRunning?timerElapsed+(performance.now()-timerStartedAt):timerElapsed;
   const inspectionRemaining=15000-(performance.now()-inspectionStartedAt);
@@ -627,6 +637,9 @@ function renderTimer(){
   $('ao12').textContent=trimmedAverage(solveTimes,12);
   $('bestAo5').textContent=bestRollingAverage(5);
   $('bestAo12').textContent=bestRollingAverage(12);
+  $('sessionMedian').textContent=sessionMedian();
+  $('ao3').textContent=trimmedAverage(solveTimes,3);
+  $('bestAo3').textContent=bestRollingAverage(3);
   const list=$('recentTimes');list.replaceChildren();
   if(!solveTimes.length){const empty=document.createElement('span');empty.className='time-chip';empty.textContent='Chưa có thành tích';list.append(empty)}
   else solveTimes.slice(0,5).forEach((solve,index)=>{const chip=document.createElement('span');chip.className='time-chip';chip.textContent='#'+(index+1)+' · '+displaySolve(solve);list.append(chip)});
@@ -863,6 +876,9 @@ if(event.ctrlKey||event.metaKey){
   if(shortcut==='y'){event.preventDefault();$('redo').click();return}
   return;
 }
+if(event.key.toLowerCase()==='n'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();$('scramble').click();return;}
+if(event.key.toLowerCase()==='c'&&!event.ctrlKey&&!event.metaKey){if(latestScramble.length){event.preventDefault();GenUI.copy(latestScramble.join(' '));$('status').textContent='Đã chép scramble gần nhất.';}return;}
+if(event.key==='/'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();$('algorithm').focus();$('algorithm').select();return;}
 const key=event.key.toUpperCase();if(!'RLUDFB'.includes(key))return;
 event.preventDefault();execute([key+(event.shiftKey?"'":'')],{label:'Đã xoay'});
 });
