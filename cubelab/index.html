@@ -63,6 +63,10 @@ input:focus{border-color:#8ba9e7;box-shadow:0 0 0 3px #2563eb12}
 .scramble-head strong{font-size:11px;color:#5d6878}
 .scramble-sequence{font:600 13px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;color:#29364a;overflow-wrap:anywhere;margin-top:7px;min-height:24px}
 .scramble-copy{border:0;border-radius:8px;background:#edf2fb;color:#375a9b;font-size:10px;font-weight:750;padding:8px 10px}
+.solve-scramble{border:0;border-radius:8px;background:#202b3b;color:#fff;font-size:10px;font-weight:750;padding:8px 10px}
+.solve-scramble:disabled{opacity:.4;cursor:not-allowed}
+.scramble-tools{display:flex;gap:6px;flex-wrap:wrap}
+.solve-note{font-size:10px;line-height:1.5;color:#8993a2;margin-top:7px}
 @media(max-width:420px){.timer-display{font-size:48px}}
 footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 @media(max-width:780px){
@@ -134,8 +138,9 @@ header>.tag{margin-left:auto}
 </div>
 <div class="history" id="history" aria-label="Lịch sử nước đi"><span class="chip">Chưa có nước đi</span></div>
 <div class="scramble-box">
-  <div class="scramble-head"><strong>CÔNG THỨC TRỘN GẦN NHẤT</strong><button type="button" class="scramble-copy" id="copyScramble" disabled>Chép công thức</button></div>
+  <div class="scramble-head"><strong>CÔNG THỨC TRỘN GẦN NHẤT</strong><div class="scramble-tools"><button type="button" class="scramble-copy" id="copyScramble" disabled>Chép công thức</button><button type="button" class="solve-scramble" id="solveScramble" disabled>Giải lại scramble</button></div></div>
   <div class="scramble-sequence" id="scrambleSequence">Nhấn “Trộn Rubik” để tạo công thức.</div>
+  <p class="solve-note">Chế độ này giải ngược công thức trộn vừa tạo trong CubeLab. Nếu bạn xoay thêm nước khác, hãy trộn lại để dùng chức năng này.</p>
 </div>
 <p class="status" id="status" aria-live="polite">Sẵn sàng. Thử xoay mặt R hoặc trộn khối nhé.</p>
 </div>
@@ -276,12 +281,23 @@ const buttons=$('moveButtons');
 const b=document.createElement('button');b.type='button';b.className='move';b.textContent=move;b.setAttribute('aria-label','Xoay '+move);
 b.addEventListener('click',()=>execute([move],{label:'Đã xoay'}));buttons.append(b);
 });
-$('scramble').addEventListener('click',()=>{
+let latestScramble=[];
+$('scramble').addEventListener('click',async()=>{
 const faces=Object.keys(DEFINITIONS);const seq=[];
-for(let i=0;i<20;i++){let face=faces[Math.floor(Math.random()*faces.length)];while(i&&face===seq[i-1][0])face=faces[Math.floor(Math.random()*faces.length)];seq.push(face+['',"'","2"][Math.floor(Math.random()*3)])}
+for(let i=0;i<20;i++){let face=faces[Math.floor(Math.random()*faces.length)];while(i&&face===seq[i-1][0])face=faces[Math.floor(Math.random()*3)];seq.push(face+['',"'","2"][Math.floor(Math.random()*3)])}
+latestScramble=seq.slice();
 $('scrambleSequence').textContent=seq.join(' ');
 $('copyScramble').disabled=false;
-execute(seq,{label:'Đã trộn khối với'});
+$('solveScramble').disabled=true;
+const ok=await execute(seq,{label:'Đã trộn khối với'});
+if(ok)$('solveScramble').disabled=false;
+});
+$('solveScramble').addEventListener('click',async()=>{
+if(busy||!latestScramble.length)return;
+const inverse=latestScramble.slice().reverse().map(inverseMove);
+$('solveScramble').disabled=true;
+await execute(inverse,{label:'Đã giải ngược công thức trộn'});
+latestScramble=[];
 });
 $('copyScramble').addEventListener('click',()=>{
 const sequence=$('scrambleSequence').textContent;
