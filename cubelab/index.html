@@ -20,6 +20,10 @@ header{height:70px;display:flex;align-items:center;justify-content:space-between
 .menu-panel{position:absolute;right:0;top:50px;width:min(260px,calc(100vw - 32px));padding:8px;background:#fff;border:1px solid #e7ebf0;border-radius:14px;box-shadow:0 16px 40px #17202d1c;display:grid;gap:3px}
 .menu-panel a{display:block;padding:12px;border-radius:9px;color:#344154;text-decoration:none;font-size:13px;font-weight:650}
 .menu-panel a:hover{background:#f0f4fb;color:#315bb4}
+.menu-divider{height:1px;background:#e8edf3;margin:6px 8px}
+.menu-social-title{padding:7px 12px 3px;color:#8994a4;font-size:10px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.menu-panel a.social-link{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.menu-panel a.social-link small{font-size:10px;color:#9aa4b2;font-weight:500}
 .brand{font-size:22px;font-weight:850;letter-spacing:-1px;color:#17202d;text-decoration:none}.brand span{color:#8491a3;font-weight:500}
 nav{display:flex;gap:24px;color:#687282;font-size:13px;font-weight:650}nav a{color:inherit;text-decoration:none}nav a:hover{color:#2859bd}
 .tag{display:inline-block;background:#eaf0ff;color:#355cba;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800;letter-spacing:.04em}
@@ -112,6 +116,14 @@ header>.tag{margin-left:auto}
 <a href="#algorithmPanel">⌘ Nhập công thức</a>
 <a href="#timer">◷ Đồng hồ bấm giờ</a>
 <a href="#learn">▤ Hướng dẫn người mới</a>
+<div class="menu-divider"></div>
+<div class="menu-social-title">Kết nối với CubeLab</div>
+<!-- Thay href="#" bên dưới bằng đường dẫn mạng xã hội của bạn. -->
+<a class="social-link" data-social-placeholder href="#">TikTok <small>Thêm liên kết</small></a>
+<a class="social-link" data-social-placeholder href="#">YouTube <small>Thêm liên kết</small></a>
+<a class="social-link" data-social-placeholder href="#">Facebook <small>Thêm liên kết</small></a>
+<a class="social-link" data-social-placeholder href="#">Instagram <small>Thêm liên kết</small></a>
+<a class="social-link" data-social-placeholder href="#">Discord <small>Thêm liên kết</small></a>
 </div>
 </details>
 </header>
@@ -487,6 +499,7 @@ if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAre
 const key=event.key.toUpperCase();if(!'RLUDFB'.includes(key))return;
 event.preventDefault();execute([key+(event.shiftKey?"'":'')],{label:'Đã xoay'});
 });
+document.querySelectorAll('[data-social-placeholder]').forEach(link=>link.addEventListener('click',event=>event.preventDefault()));
 updateUI('Sẵn sàng. Kéo khối để đổi góc nhìn; dùng các nút để xoay mặt.');
 renderTimer();
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
