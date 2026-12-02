@@ -218,7 +218,10 @@ header>.tag{margin-left:auto}
         <div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div>
       </div>
       <p class="status" id="scanCount">Đã quét 0 / 6 mặt.</p>
-      <button class="btn secondary" id="clearScan">Xóa dữ liệu quét</button>
+      <p class="sub">Chạm vào ô màu để chỉnh lại nếu camera nhận diện sai.</p>
+      <div class="scan-palette" id="scanPalette" aria-label="Bảng chỉnh màu"></div>
+      <div class="scan-actions"><button class="btn" id="validateScan">Kiểm tra 6 mặt</button><button class="btn secondary" id="clearScan">Xóa dữ liệu quét</button></div>
+      <p class="status" id="scanValidation" aria-live="polite">Cần quét đủ 6 mặt trước khi kiểm tra.</p>
     </div>
   </div>
 </section>
@@ -266,11 +269,29 @@ const scanColors=[
 const scanVideo=$('scanVideo');
 const scanCanvas=document.createElement('canvas');
 const scanCtx=scanCanvas.getContext('2d',{willReadFrequently:true});
+let selectedPaletteColor=0;
+function renderScanPalette(){
+ const palette=$('scanPalette');palette.innerHTML='';
+ scanColors.forEach((color,index)=>{
+  const dot=document.createElement('button');dot.type='button';dot.className='scan-dot'+(index===selectedPaletteColor?' selected':'');
+  dot.style.background=color.hex;dot.title=color.name;dot.setAttribute('aria-label',color.name);
+  dot.addEventListener('click',()=>{selectedPaletteColor=index;renderScanPalette()});
+  palette.appendChild(dot);
+ });
+}
 function renderScanGrid(values=[]){
  const grid=$('scanGrid');grid.innerHTML='';
+ const face=$('scanFace').value;
  for(let i=0;i<9;i++){
-  const cell=document.createElement('div');cell.className='scan-cell';
+  const cell=document.createElement('button');cell.type='button';cell.className='scan-cell';
+  cell.style.padding='0';cell.setAttribute('aria-label','Ô '+(i+1)+(values[i]?' '+values[i].name:' chưa có màu'));
   if(values[i]){cell.style.background=values[i].hex;cell.title=values[i].name}
+  cell.addEventListener('click',()=>{
+   if(!scannedFaces[face])scannedFaces[face]=Array(9).fill(null);
+   scannedFaces[face][i]=scanColors[selectedPaletteColor];
+   renderScanGrid(scannedFaces[face]);
+   $('scanValidation').textContent='Đã chỉnh màu ô '+(i+1)+' của mặt '+face+'.';
+  });
   grid.appendChild(cell);
  }
  const count=Object.keys(scannedFaces).length;
@@ -313,8 +334,27 @@ $('captureFace').addEventListener('click',()=>{
  $('scanStatus').textContent='Đã lấy mẫu 9 ô cho mặt '+face+'. Chọn mặt tiếp theo và quét tiếp.';
 });
 $('scanFace').addEventListener('change',()=>renderScanGrid(scannedFaces[$('scanFace').value]||[]));
-$('clearScan').addEventListener('click',()=>{for(const key of Object.keys(scannedFaces))delete scannedFaces[key];renderScanGrid();$('scanStatus').textContent='Đã xóa dữ liệu quét.'});
-renderScanGrid();
+$('validateScan').addEventListener('click',()=>{
+ const faces=['U','D','F','B','R','L'];
+ const missing=faces.filter(face=>!scannedFaces[face]||scannedFaces[face].length!==9||scannedFaces[face].some(color=>!color));
+ if(missing.length){
+  $('scanValidation').textContent='Chưa đủ dữ liệu. Cần quét hoặc chỉnh đủ 9 ô cho các mặt: '+missing.join(', ')+'.';
+  return;
+ }
+ const counts=Object.fromEntries(scanColors.map(color=>[color.name,0]));
+ faces.forEach(face=>scannedFaces[face].forEach(color=>counts[color.name]++));
+ const wrong=Object.entries(counts).filter(([,count])=>count!==9);
+ const centers=faces.map(face=>scannedFaces[face][4].name);
+ const uniqueCenters=new Set(centers);
+ if(wrong.length||uniqueCenters.size!==6){
+  const countText=wrong.map(([name,count])=>name+': '+count+'/9').join(', ');
+  $('scanValidation').textContent='Chưa hợp lệ. '+(wrong.length?'Mỗi màu cần đúng 9 ô ('+countText+'). ':'')+(uniqueCenters.size!==6?'Màu ô tâm của 6 mặt phải khác nhau.':'');
+  return;
+ }
+ $('scanValidation').textContent='Đủ 6 mặt, mỗi màu có 9 ô và 6 tâm khác nhau. Đây mới là kiểm tra số lượng màu, chưa xác nhận thứ tự/hoán vị Rubik.';
+});
+$('clearScan').addEventListener('click',()=>{for(const key of Object.keys(scannedFaces))delete scannedFaces[key];renderScanGrid();$('scanStatus').textContent='Đã xóa dữ liệu quét.';$('scanValidation').textContent='Cần quét đủ 6 mặt trước khi kiểm tra.'});
+renderScanPalette();renderScanGrid();
 const canvas=$('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
