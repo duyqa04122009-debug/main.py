@@ -39,6 +39,16 @@ input:focus{border-color:#8ba9e7;box-shadow:0 0 0 3px #2563eb12}
 .step{background:white;border:1px solid #e7ebf0;border-radius:13px;padding:16px}.step p{font-size:11px;line-height:1.6;color:#8792a1;margin:8px 0 0}.step b{font-size:12px}
 .step button{margin-top:11px;border:0;background:#f0f4fb;color:#375a9b;padding:7px 9px;border-radius:7px;font-size:10px;font-weight:750}
 .note{margin-top:15px;padding:12px 14px;border-radius:10px;background:#f0f3f7;color:#748092;font-size:10px;line-height:1.6}
+.timer-card{margin-top:16px}
+.timer-display{font-size:clamp(42px,9vw,66px);font-weight:850;letter-spacing:-.055em;text-align:center;font-variant-numeric:tabular-nums;padding:14px 4px 8px;color:#202b3b}
+.timer-hint{text-align:center;color:#8b95a3;font-size:11px;min-height:18px}
+.timer-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.timer-actions .btn{min-width:105px}
+.timer-meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.timer-meta .stat{text-align:center}
+.times-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.time-chip{font-size:10px;border:1px solid #e8edf2;border-radius:7px;padding:6px 8px;color:#586579;background:#fbfcfd}
+@media(max-width:420px){.timer-display{font-size:48px}}
 footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 @media(max-width:780px){nav{display:none}.hero,.workspace{grid-template-columns:1fr}.hero{gap:17px}.stage{height:300px}.steps{grid-template-columns:1fr}.hero-copy{padding:4px 2px}.stats{margin-bottom:3px}}
 @media(max-width:420px){main{padding:28px 13px 48px}.card{padding:16px}.moves{gap:5px}.move{height:38px}.stage{height:270px}}
@@ -84,6 +94,23 @@ footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 <div class="progress"><span id="progressBar"></span></div>
 <p class="status" id="algoStatus" aria-live="polite">Hỗ trợ R L U D F B, dấu ' và số 2. Tối đa 60 nước đi.</p>
 </div>
+</section>
+<section class="card timer-card" id="timer">
+  <h2>Speed Timer</h2>
+  <p class="sub">Luyện tốc độ giải. Nhấn Bắt đầu rồi nhấn Dừng khi hoàn thành, hoặc dùng phím Space.</p>
+  <div class="timer-display" id="timerDisplay">00:00.00</div>
+  <p class="timer-hint" id="timerHint" aria-live="polite">Sẵn sàng khi bạn sẵn sàng.</p>
+  <div class="timer-actions">
+    <button class="btn" id="timerToggle">▶ Bắt đầu</button>
+    <button class="btn secondary" id="timerReset">Đặt lại</button>
+    <button class="btn secondary" id="clearTimes">Xóa lịch sử</button>
+  </div>
+  <div class="timer-meta">
+    <div class="stat"><small>THÀNH TÍCH TỐT NHẤT</small><strong id="bestTime">—</strong></div>
+    <div class="stat"><small>SỐ LẦN GIẢI</small><strong id="solveCount">0</strong></div>
+  </div>
+  <div class="times-list" id="recentTimes"><span class="time-chip">Chưa có thành tích</span></div>
+  <p class="status">Lịch sử được lưu trên trình duyệt của thiết bị này. Dữ liệu không tự đồng bộ sang thiết bị khác.</p>
 </section>
 <section id="learn" class="steps">
 <article class="step"><span class="tag">01 · FIRST LAYER</span><p><b>Tầng đầu tiên</b></p><p>Nhận biết tâm, cạnh và góc. Tâm quyết định màu của từng mặt trên khối Rubik.</p><button data-alg="F R U R' U' F'">Thử công thức mẫu</button></article>
@@ -213,6 +240,51 @@ if(ok){historyIndex++;updateUI('Đã làm lại '+move+'.')}
 $('reset').addEventListener('click',()=>{
 if(busy)return;buildCube();history.length=0;historyIndex=0;moveCount=0;algorithmMoves=[];algorithmIndex=0;updateProgress();updateUI('Đã đặt lại khối về trạng thái ban đầu.');
 });
+
+// Speed Timer — stores personal results locally on this device.
+const TIMER_KEY='cubelab.speedtimer.v1';
+let timerRunning=false,timerStartedAt=0,timerElapsed=0,timerInterval=null;
+let solveTimes=[];
+try{const saved=JSON.parse(localStorage.getItem(TIMER_KEY)||'[]');if(Array.isArray(saved))solveTimes=saved.filter(n=>Number.isFinite(n)&&n>=0).slice(0,100)}catch{}
+const formatTime=ms=>{
+  const centis=Math.floor(ms/10)%100,seconds=Math.floor(ms/1000)%60,minutes=Math.floor(ms/60000);
+  return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0')+'.'+String(centis).padStart(2,'0');
+};
+function saveTimes(){try{localStorage.setItem(TIMER_KEY,JSON.stringify(solveTimes))}catch{}}
+function renderTimer(){
+  const current=timerRunning?timerElapsed+(performance.now()-timerStartedAt):timerElapsed;
+  $('timerDisplay').textContent=formatTime(current);
+  $('bestTime').textContent=solveTimes.length?formatTime(Math.min(...solveTimes)):'—';
+  $('solveCount').textContent=String(solveTimes.length);
+  const list=$('recentTimes');list.replaceChildren();
+  if(!solveTimes.length){const empty=document.createElement('span');empty.className='time-chip';empty.textContent='Chưa có thành tích';list.append(empty)}
+  else solveTimes.slice(0,5).forEach((time,index)=>{const chip=document.createElement('span');chip.className='time-chip';chip.textContent='#'+(index+1)+' · '+formatTime(time);list.append(chip)});
+  $('timerToggle').textContent=timerRunning?'■ Dừng':'▶ Bắt đầu';
+  $('timerHint').textContent=timerRunning?'Đang tính giờ… nhấn Space hoặc Dừng khi hoàn thành.':'Nhấn Bắt đầu hoặc Space để bắt đầu.';
+}
+function stopTimer(){
+  if(!timerRunning)return;
+  timerElapsed+=performance.now()-timerStartedAt;timerRunning=false;
+  if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null}
+  if(timerElapsed>=100){solveTimes.unshift(Math.round(timerElapsed));solveTimes=solveTimes.slice(0,100);saveTimes()}
+  renderTimer();
+  $('timerHint').textContent='Đã ghi nhận: '+formatTime(timerElapsed);
+}
+function toggleTimer(){
+  if(timerRunning){stopTimer();return}
+  timerElapsed=0;timerStartedAt=performance.now();timerRunning=true;
+  timerInterval=setInterval(renderTimer,10);renderTimer();
+}
+$('timerToggle').addEventListener('click',toggleTimer);
+$('timerReset').addEventListener('click',()=>{
+  if(timerRunning){timerRunning=false;if(timerInterval!==null)clearInterval(timerInterval);timerInterval=null}
+  timerElapsed=0;renderTimer();$('timerHint').textContent='Đã đặt lại đồng hồ.';
+});
+$('clearTimes').addEventListener('click',()=>{
+  if(timerRunning)return;
+  solveTimes=[];saveTimes();renderTimer();$('timerHint').textContent='Đã xóa lịch sử thành tích trên thiết bị này.';
+});
+
 let algorithmMoves=[],algorithmIndex=0;
 function updateProgress(){
 const percent=algorithmMoves.length?algorithmIndex/algorithmMoves.length*100:0;
@@ -241,11 +313,15 @@ document.querySelectorAll('[data-alg]').forEach(button=>button.addEventListener(
 $('algorithm').value=button.dataset.alg;loadAlgorithm();document.querySelector('#moves').scrollIntoView({behavior:'smooth',block:'center'});
 }));
 window.addEventListener('keydown',event=>{
+if(event.code==='Space' && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement) && !event.altKey && !event.ctrlKey && !event.metaKey){
+  event.preventDefault();toggleTimer();return;
+}
 if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.altKey||event.ctrlKey||event.metaKey)return;
 const key=event.key.toUpperCase();if(!'RLUDFB'.includes(key))return;
 event.preventDefault();execute([key+(event.shiftKey?"'":'')],{label:'Đã xoay'});
 });
 updateUI('Sẵn sàng. Kéo khối để đổi góc nhìn; dùng các nút để xoay mặt.');
+renderTimer();
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
 </script>
 </body>
