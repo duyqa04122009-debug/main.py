@@ -647,7 +647,7 @@ $('timerReset').addEventListener('click',()=>{
 });
 $('undoSolve').addEventListener('click',()=>{
   if(timerRunning||inspectionRunning)return;
-  if(!solveTimes.length{$('timerHint').textContent='Chưa có lượt giải để xóa.';return}
+  if(!solveTimes.length){$('timerHint').textContent='Chưa có lượt giải để xóa.';return}
   const removed=solveTimes.shift();saveTimes();renderTimer();
   $('timerHint').textContent='Đã xóa lượt gần nhất: '+displaySolve(removed)+'.';
 });
