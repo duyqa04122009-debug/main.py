@@ -5,7 +5,7 @@ Website Rubik 3D giai đoạn 1, giao diện Minimal Modern.
 ## Mở website
 
 GitHub Pages (sau khi workflow triển khai hoàn tất):
-https://duyqa04122009-debug.github.io/main.py/cubelab/
+https://duyqa04122009-debug.github.io/main.py/
 
 Mã nguồn: https://github.com/duyqa04122009-debug/main.py/tree/main/cubelab
 
