@@ -53,6 +53,14 @@ footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 @media(max-width:780px){nav{display:none}.hero,.workspace{grid-template-columns:1fr}.hero{gap:17px}.stage{height:300px}.steps{grid-template-columns:1fr}.hero-copy{padding:4px 2px}.stats{margin-bottom:3px}}
 @media(max-width:420px){main{padding:28px 13px 48px}.card{padding:16px}.moves{gap:5px}.move{height:38px}.stage{height:270px}}
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
 <header>
@@ -121,8 +129,8 @@ footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 </main>
 <footer>CubeLab · Minimal Modern · Made for curious cube learners</footer>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('scene');
