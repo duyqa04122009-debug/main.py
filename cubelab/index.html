@@ -48,6 +48,11 @@ input:focus{border-color:#8ba9e7;box-shadow:0 0 0 3px #2563eb12}
 .timer-meta .stat{text-align:center}
 .times-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .time-chip{font-size:10px;border:1px solid #e8edf2;border-radius:7px;padding:6px 8px;color:#586579;background:#fbfcfd}
+.scramble-box{margin-top:12px;padding:12px;border:1px dashed #d8dee8;border-radius:11px;background:#fafbfd}
+.scramble-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.scramble-head strong{font-size:11px;color:#5d6878}
+.scramble-sequence{font:600 13px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;color:#29364a;overflow-wrap:anywhere;margin-top:7px;min-height:24px}
+.scramble-copy{border:0;border-radius:8px;background:#edf2fb;color:#375a9b;font-size:10px;font-weight:750;padding:8px 10px}
 @media(max-width:420px){.timer-display{font-size:48px}}
 footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 @media(max-width:780px){nav{display:none}.hero,.workspace{grid-template-columns:1fr}.hero{gap:17px}.stage{height:300px}.steps{grid-template-columns:1fr}.hero-copy{padding:4px 2px}.stats{margin-bottom:3px}}
@@ -93,6 +98,10 @@ footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 <button class="btn" id="scramble">Trộn Rubik</button><button class="btn secondary" id="undo">↶ Hoàn tác</button><button class="btn secondary" id="redo">↷ Làm lại</button><button class="btn secondary" id="reset">Đặt lại</button>
 </div>
 <div class="history" id="history" aria-label="Lịch sử nước đi"><span class="chip">Chưa có nước đi</span></div>
+<div class="scramble-box">
+  <div class="scramble-head"><strong>CÔNG THỨC TRỘN GẦN NHẤT</strong><button type="button" class="scramble-copy" id="copyScramble" disabled>Chép công thức</button></div>
+  <div class="scramble-sequence" id="scrambleSequence">Nhấn “Trộn Rubik” để tạo công thức.</div>
+</div>
 <p class="status" id="status" aria-live="polite">Sẵn sàng. Thử xoay mặt R hoặc trộn khối nhé.</p>
 </div>
 <div class="card">
@@ -235,7 +244,13 @@ b.addEventListener('click',()=>execute([move],{label:'Đã xoay'}));buttons.appe
 $('scramble').addEventListener('click',()=>{
 const faces=Object.keys(DEFINITIONS);const seq=[];
 for(let i=0;i<20;i++){let face=faces[Math.floor(Math.random()*faces.length)];while(i&&face===seq[i-1][0])face=faces[Math.floor(Math.random()*faces.length)];seq.push(face+['',"'","2"][Math.floor(Math.random()*3)])}
+$('scrambleSequence').textContent=seq.join(' ');
+$('copyScramble').disabled=false;
 execute(seq,{label:'Đã trộn khối với'});
+});
+$('copyScramble').addEventListener('click',()=>{
+const sequence=$('scrambleSequence').textContent;
+if(sequence&&sequence!=='Nhấn “Trộn Rubik” để tạo công thức.')GenUI.copy(sequence);
 });
 $('undo').addEventListener('click',async()=>{
 if(busy||historyIndex===0)return;const move=history[historyIndex-1];const ok=await execute([inverseMove(move)],{record:false,label:'Đã hoàn tác'});
