@@ -220,7 +220,7 @@ header>.tag{margin-left:auto}
       <p class="status" id="scanCount">Đã quét 0 / 6 mặt.</p>
       <p class="sub">Chạm vào ô màu để chỉnh lại nếu camera nhận diện sai.</p>
       <div class="scan-palette" id="scanPalette" aria-label="Bảng chỉnh màu"></div>
-      <div class="scan-actions"><button class="btn" id="validateScan">Kiểm tra 6 mặt</button><button class="btn secondary" id="clearScan">Xóa dữ liệu quét</button></div>
+      <div class="scan-actions"><button class="btn" id="validateScan">Kiểm tra 6 mặt</button><button class="btn secondary" id="copyScan">Sao chép dữ liệu</button><button class="btn secondary" id="clearScan">Xóa dữ liệu quét</button></div>
       <p class="status" id="scanValidation" aria-live="polite">Cần quét đủ 6 mặt trước khi kiểm tra.</p>
     </div>
   </div>
@@ -325,13 +325,18 @@ $('captureFace').addEventListener('click',()=>{
  const w=scanVideo.videoWidth,h=scanVideo.videoHeight;scanCanvas.width=w;scanCanvas.height=h;
  scanCtx.drawImage(scanVideo,0,0,w,h);
  const face=$('scanFace').value,values=[];
+ // Average a small patch around each sticker center to reduce pixel noise.
  for(const y of [.2,.5,.8])for(const x of [.2,.5,.8]){
-  const px=Math.max(0,Math.min(w-1,Math.round(w*x))),py=Math.max(0,Math.min(h-1,Math.round(h*y)));
-  const data=scanCtx.getImageData(px,py,1,1).data;
-  values.push(closestScanColor([data[0],data[1],data[2]]));
+  const px=Math.max(3,Math.min(w-4,Math.round(w*x))),py=Math.max(3,Math.min(h-4,Math.round(h*y)));
+  const patch=scanCtx.getImageData(px-3,py-3,7,7).data;let r=0,g=0,b=0,n=0;
+  for(let p=0;p<patch.length;p+=4){r+=patch[p];g+=patch[p+1];b+=patch[p+2];n++}
+  values.push(closestScanColor([Math.round(r/n),Math.round(g/n),Math.round(b/n)]));
  }
  scannedFaces[face]=values;renderScanGrid(values);
- $('scanStatus').textContent='Đã lấy mẫu 9 ô cho mặt '+face+'. Chọn mặt tiếp theo và quét tiếp.';
+ const nextFace=['U','D','F','B','R','L'].find(key=>!scannedFaces[key]);
+ if(nextFace)$('scanFace').value=nextFace;
+ renderScanGrid(scannedFaces[nextFace]||[]);
+ $('scanStatus').textContent='Đã quét mặt '+face+'. '+(nextFace?'Đã tự chuyển sang mặt '+nextFace+' tiếp theo.':'Đã quét đủ 6 mặt. Hãy kiểm tra và chỉnh màu nếu cần.');
 });
 $('scanFace').addEventListener('change',()=>renderScanGrid(scannedFaces[$('scanFace').value]||[]));
 $('validateScan').addEventListener('click',()=>{
@@ -353,7 +358,15 @@ $('validateScan').addEventListener('click',()=>{
  }
  $('scanValidation').textContent='Đủ 6 mặt, mỗi màu có 9 ô và 6 tâm khác nhau. Đây mới là kiểm tra số lượng màu, chưa xác nhận thứ tự/hoán vị Rubik.';
 });
-$('clearScan').addEventListener('click',()=>{for(const key of Object.keys(scannedFaces))delete scannedFaces[key];renderScanGrid();$('scanStatus').textContent='Đã xóa dữ liệu quét.';$('scanValidation').textContent='Cần quét đủ 6 mặt trước khi kiểm tra.'});
+$('copyScan').addEventListener('click',()=>{
+ const faces=['U','D','F','B','R','L'];
+ const missing=faces.filter(face=>!scannedFaces[face]||scannedFaces[face].length!==9||scannedFaces[face].some(color=>!color));
+ if(missing.length){$('scanValidation').textContent='Chưa thể sao chép. Còn thiếu mặt: '+missing.join(', ')+'.';return}
+ const payload=Object.fromEntries(faces.map(face=>[face,scannedFaces[face].map(color=>color.name)]));
+ GenUI.copy(JSON.stringify(payload,null,2));
+ $('scanValidation').textContent='Đã sao chép dữ liệu 6 mặt dạng JSON. Dữ liệu này chưa phải mã trạng thái để bộ giải sử dụng.';
+});
+$('clearScan').addEventListener('click',()=>{for(const key of Object.keys(scannedFaces))delete scannedFaces[key];$('scanFace').value='U';renderScanGrid();$('scanStatus').textContent='Đã xóa dữ liệu quét.';$('scanValidation').textContent='Cần quét đủ 6 mặt trước khi kiểm tra.'});
 renderScanPalette();renderScanGrid();
 const canvas=$('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
