@@ -400,8 +400,9 @@ $('clear').addEventListener('click',()=>{$('algorithm').value='';algorithmMoves=
 let solverSolution=[],solverStepIndex=0;
 $('solveCurrent').addEventListener('click',async()=>{
  if(busy)return;
- const status=$('solverStatus'),result=$('solverResult'),play=$('playSolution'),copy=$('copySolution'),button=$('solveCurrent');
- button.disabled=true;play.disabled=true;copy.disabled=true;solverSolution=[];result.textContent='';
+ const status=$('solverStatus'),result=$('solverResult'),play=$('playSolution'),step=$('stepSolution'),copy=$('copySolution'),button=$('solveCurrent');
+ button.disabled=true;play.disabled=true;step.disabled=true;copy.disabled=true;solverSolution=[];solverStepIndex=0;result.textContent='';
+ $('solutionProgress').textContent='Đang chuẩn bị các bước…';
  status.textContent='Đang tải bộ giải Kociemba…';
  try{
    const mod=await import('https://cdn.jsdelivr.net/npm/rubik-solver@0.1.2/+esm');
@@ -427,6 +428,8 @@ $('solveCurrent').addEventListener('click',async()=>{
  }catch(error){
    console.error(error);
    status.textContent='Không thể giải: '+(error?.message||'Lỗi tải bộ giải. Hãy kiểm tra kết nối mạng.');
+   $('solutionProgress').textContent='Chưa có lời giải để chuyển bước.';
+   step.disabled=true;play.disabled=true;copy.disabled=true;
  }finally{button.disabled=false}
 });
 $('stepSolution').addEventListener('click',async()=>{
