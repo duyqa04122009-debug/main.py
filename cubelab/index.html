@@ -158,7 +158,8 @@ header>.tag{margin-left:auto}
   <button class="btn" id="solveCurrent">✦ Tìm lời giải tự động</button>
   <div class="solver-status" id="solverStatus" aria-live="polite">Sẵn sàng. Lần đầu khởi tạo có thể mất vài giây.</div>
   <div class="solver-result" id="solverResult"></div>
-  <div class="actions"><button class="btn secondary" id="playSolution" disabled>▶ Chạy lời giải trên Rubik</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
+  <div class="actions"><button class="btn" id="stepSolution" disabled>→ Bước tiếp theo</button><button class="btn secondary" id="playSolution" disabled>▶ Tự chạy toàn bộ</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
+  <div class="solver-status" id="solutionProgress" aria-live="polite">Sau khi tìm lời giải, bạn có thể tự chuyển từng nước đi.</div>
 </div>
 <div class="progress"><span id="progressBar"></span></div>
 <p class="status" id="algoStatus" aria-live="polite">Hỗ trợ R L U D F B, dấu ' và số 2. Tối đa 60 nước đi.</p>
@@ -396,7 +397,7 @@ if(ok){algorithmIndex++;updateProgress()}
 });
 $('clear').addEventListener('click',()=>{$('algorithm').value='';algorithmMoves=[];algorithmIndex=0;updateProgress()});
 
-let solverSolution=[];
+let solverSolution=[],solverStepIndex=0;
 $('solveCurrent').addEventListener('click',async()=>{
  if(busy)return;
  const status=$('solverStatus'),result=$('solverResult'),play=$('playSolution'),copy=$('copySolution'),button=$('solveCurrent');
@@ -422,18 +423,34 @@ $('solveCurrent').addEventListener('click',async()=>{
    solverSolution=String(answer).trim().split(/\s+/).filter(Boolean);
    result.textContent=solverSolution.join(' ');
    status.textContent='Đã tìm thấy lời giải gồm '+solverSolution.length+' nước đi.';
-   play.disabled=false;copy.disabled=false;
+   play.disabled=false;step.disabled=false;copy.disabled=false;$('solutionProgress').textContent='Tiến độ: 0 / '+solverSolution.length+' nước đi. Nhấn “Bước tiếp theo” để xem từng bước.';
  }catch(error){
    console.error(error);
    status.textContent='Không thể giải: '+(error?.message||'Lỗi tải bộ giải. Hãy kiểm tra kết nối mạng.');
  }finally{button.disabled=false}
 });
+$('stepSolution').addEventListener('click',async()=>{
+ if(busy||solverStepIndex>=solverSolution.length)return;
+ const move=solverSolution[solverStepIndex];
+ $('stepSolution').disabled=true;$('playSolution').disabled=true;
+ const ok=await execute([move],{label:'Đã thực hiện bước '+(solverStepIndex+1)});
+ if(ok){
+   solverStepIndex++;
+   const total=solverSolution.length;
+   $('solutionProgress').textContent=solverStepIndex>=total
+     ? 'Hoàn tất! Đã thực hiện '+total+' / '+total+' nước đi. Rubik đã được đưa về trạng thái giải.'
+     : 'Tiến độ: '+solverStepIndex+' / '+total+' nước đi. Vừa thực hiện: '+move+'. Nhấn “Bước tiếp theo” khi bạn đã quan sát xong.';
+   $('solverStatus').textContent=solverStepIndex>=total?'Đã giải xong Rubik!':'Đang thực hiện lời giải từng bước…';
+   $('stepSolution').disabled=solverStepIndex>=total;
+   $('playSolution').disabled=solverStepIndex>=total;
+ }else{$('stepSolution').disabled=false;$('playSolution').disabled=false}
+});
 $('playSolution').addEventListener('click',async()=>{
- if(busy||!solverSolution.length)return;
- const moves=solverSolution.slice();$('playSolution').disabled=true;
- const ok=await execute(moves,{label:'Đã chạy lời giải Kociemba'});
- if(ok){solverSolution=[];$('solverStatus').textContent='Đã chạy xong lời giải. Hãy kiểm tra khối 3D.';$('solverResult').textContent='Hoàn tất.'}
- else $('playSolution').disabled=false;
+ if(busy||solverStepIndex>=solverSolution.length)return;
+ const moves=solverSolution.slice(solverStepIndex);$('playSolution').disabled=true;$('stepSolution').disabled=true;
+ const ok=await execute(moves,{label:'Đã tự chạy phần lời giải còn lại'});
+ if(ok){solverStepIndex=solverSolution.length;$('solutionProgress').textContent='Hoàn tất! Đã thực hiện '+solverStepIndex+' / '+solverSolution.length+' nước đi.';$('solverStatus').textContent='Đã giải xong Rubik!'}
+ else{$('playSolution').disabled=false;$('stepSolution').disabled=false}
 });
 $('copySolution').addEventListener('click',()=>{if(solverSolution.length)GenUI.copy(solverSolution.join(' '))});
 
