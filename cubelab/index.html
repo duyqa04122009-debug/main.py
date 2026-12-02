@@ -421,10 +421,14 @@ $('solveCurrent').addEventListener('click',async()=>{
    status.textContent='Đang tìm lời giải…';
    const answer=await solve(cube);
    if(!answer)throw new Error('Chưa tìm được lời giải cho trạng thái này.');
-   solverSolution=String(answer).trim().split(/\s+/).filter(Boolean);
+   const rawAnswer=Array.isArray(answer)?answer.join(' '):(typeof answer==='string'?answer:(answer?.moves||answer?.solution||''));
+   solverSolution=String(rawAnswer).replace(/[,[\]]/g,' ').trim().split(/\s+/).filter(Boolean);
+   if(!solverSolution.length)throw new Error('Bộ giải không trả về danh sách nước đi hợp lệ.');
+   solverStepIndex=0;
    result.textContent=solverSolution.join(' ');
-   status.textContent='Đã tìm thấy lời giải gồm '+solverSolution.length+' nước đi.';
-   play.disabled=false;step.disabled=false;copy.disabled=false;$('solutionProgress').textContent='Tiến độ: 0 / '+solverSolution.length+' nước đi. Nhấn “Bước tiếp theo” để xem từng bước.';
+   status.textContent='Đã tìm thấy lời giải gồm '+solverSolution.length+' nước đi. Nút Bước tiếp theo đã sẵn sàng.';
+   step.disabled=false;play.disabled=false;copy.disabled=false;
+   $('solutionProgress').textContent='Tiến độ: 0 / '+solverSolution.length+' nước đi. Nhấn “Bước tiếp theo” để thực hiện đúng một nước xoay.';
  }catch(error){
    console.error(error);
    status.textContent='Không thể giải: '+(error?.message||'Lỗi tải bộ giải. Hãy kiểm tra kết nối mạng.');
@@ -433,20 +437,35 @@ $('solveCurrent').addEventListener('click',async()=>{
  }finally{button.disabled=false}
 });
 $('stepSolution').addEventListener('click',async()=>{
- if(busy||solverStepIndex>=solverSolution.length)return;
+ const stepButton=$('stepSolution'),playButton=$('playSolution');
+ if(busy)return;
+ if(!solverSolution.length){
+   $('solverStatus').textContent='Chưa có lời giải. Hãy nhấn “Tìm lời giải tự động” trước.';
+   return;
+ }
+ if(solverStepIndex>=solverSolution.length){
+   $('solverStatus').textContent='Đã hoàn tất lời giải.';
+   stepButton.disabled=true;
+   return;
+ }
  const move=solverSolution[solverStepIndex];
- $('stepSolution').disabled=true;$('playSolution').disabled=true;
- const ok=await execute([move],{label:'Đã thực hiện bước '+(solverStepIndex+1)});
- if(ok){
+ stepButton.disabled=true;playButton.disabled=true;
+ try{
+   const ok=await execute([move],{label:'Đã thực hiện bước '+(solverStepIndex+1)});
+   if(!ok)throw new Error('Khối Rubik đang bận, vui lòng thử lại.');
    solverStepIndex++;
    const total=solverSolution.length;
    $('solutionProgress').textContent=solverStepIndex>=total
      ? 'Hoàn tất! Đã thực hiện '+total+' / '+total+' nước đi. Rubik đã được đưa về trạng thái giải.'
      : 'Tiến độ: '+solverStepIndex+' / '+total+' nước đi. Vừa thực hiện: '+move+'. Nhấn “Bước tiếp theo” khi bạn đã quan sát xong.';
-   $('solverStatus').textContent=solverStepIndex>=total?'Đã giải xong Rubik!':'Đang thực hiện lời giải từng bước…';
-   $('stepSolution').disabled=solverStepIndex>=total;
-   $('playSolution').disabled=solverStepIndex>=total;
- }else{$('stepSolution').disabled=false;$('playSolution').disabled=false}
+   $('solverStatus').textContent=solverStepIndex>=total?'Đã giải xong Rubik!':'Đã xong bước '+solverStepIndex+'. Sẵn sàng cho bước tiếp theo.';
+ }catch(error){
+   console.error(error);
+   $('solverStatus').textContent='Không thực hiện được bước '+(solverStepIndex+1)+': '+(error?.message||'Lỗi xoay khối.');
+ }finally{
+   stepButton.disabled=!solverSolution.length||solverStepIndex>=solverSolution.length;
+   playButton.disabled=!solverSolution.length||solverStepIndex>=solverSolution.length;
+ }
 });
 $('playSolution').addEventListener('click',async()=>{
  if(busy||solverStepIndex>=solverSolution.length)return;
