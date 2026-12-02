@@ -210,11 +210,12 @@ body.dark .note{background:#202b3b}
 <div class="card" id="algorithmPanel">
 <h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức rồi phát toàn bộ hoặc xem từng nước đi.</p>
 <div class="input-row"><input id="algorithm" value="R U R' U'" aria-label="Công thức Rubik" spellcheck="false" autocomplete="off"></div>
-<div class="actions"><button class="btn" id="play">▶ Phát công thức</button><button class="btn secondary" id="step">Bước tiếp</button><button class="btn secondary" id="clear">Xóa</button></div>
+<div class="actions"><button class="btn" id="play">▶ Phát công thức</button><button class="btn secondary" id="step">Bước tiếp</button><button class="btn secondary" id="invertAlgorithm">Đảo công thức</button><button class="btn secondary" id="copyAlgorithm">Chép công thức</button><button class="btn secondary" id="clear">Xóa</button></div>
+<p class="status" id="algorithmCount" aria-live="polite">0 / 60 nước đi</p>
 <div class="solver-panel" id="solverPanel">
   <h2>Auto Solver · 3×3</h2>
   <p>Tìm lời giải cho trạng thái Rubik hiện tại được tạo bằng các nước xoay trong CubeLab.</p>
-  <button class="btn" id="solveCurrent">✦ Tìm lời giải tự động</button>
+  <div class="actions"><button class="btn" id="solveCurrent">✦ Tìm lời giải tự động</button><button class="btn secondary" id="clearSolver">Xóa lời giải</button></div>
   <div class="solver-status" id="solverStatus" aria-live="polite">Sẵn sàng. Lần đầu khởi tạo có thể mất vài giây.</div>
   <div class="solver-result" id="solverResult"></div>
   <div class="actions"><button class="btn secondary" id="rewindSolution" disabled>↶ Về đầu lời giải</button><button class="btn secondary" id="stepSolutionBack" disabled>← Lùi một bước</button><button class="btn" id="stepSolution" disabled>→ Bước tiếp theo</button><button class="btn secondary" id="playSolution" disabled>▶ Tự chạy toàn bộ</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
@@ -236,7 +237,6 @@ body.dark .note{background:#202b3b}
       </div>
       <div class="scan-actions">
         <button class="btn" id="startCamera">Bật camera</button>
-        <button class="btn secondary" id="switchCamera" type="button" disabled>Đổi camera trước/sau</button>
         <button class="btn secondary" id="captureFace" disabled>Quét mặt này</button>
         <button class="btn secondary" id="stopCamera" disabled>Tắt camera</button>
       </div>
@@ -248,7 +248,7 @@ body.dark .note{background:#202b3b}
         <option value="U">U · Trên</option><option value="D">D · Dưới</option><option value="F">F · Trước</option><option value="B">B · Sau</option><option value="R">R · Phải</option><option value="L">L · Trái</option>
       </select>
       <div class="scan-actions"><button class="btn secondary" id="clearCurrentFace" type="button">Xóa mặt đang chọn để quét lại</button></div>
-      <p class="sub" style="margin-top:12px">Màu nhận diện gần đúng · Camera Scan chỉ ghi nhận màu để bạn kiểm tra thủ công, chưa tự chuyển dữ liệu vào Auto Solver.</p>
+      <p class="sub" style="margin-top:12px">Màu nhận diện gần đúng</p>
       <div class="scan-grid" id="scanGrid" aria-label="Lưới màu đã quét">
         <div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div>
       </div>
@@ -305,7 +305,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const $=id=>document.getElementById(id);
 // Camera Scan beta: sample nine color patches from the live video frame.
-let scanStream=null,scanFacingMode='environment';
+let scanStream=null;
 const scannedFaces={};
 const scanQuality={};
 const scanColors=[
@@ -361,20 +361,19 @@ function closestScanColor(rgb){
 $('startCamera').addEventListener('click',async()=>{
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error('Trình duyệt không hỗ trợ camera hoặc trang chưa dùng HTTPS.');
-  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:scanFacingMode}},audio:false});
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
   scanVideo.srcObject=scanStream;scanVideo.style.display='block';$('scanPlaceholder').style.display='none';
-  $('captureFace').disabled=false;$('stopCamera').disabled=false;$('startCamera').disabled=true;$('switchCamera').disabled=false;
+  $('captureFace').disabled=false;$('stopCamera').disabled=false;$('startCamera').disabled=true;
   $('scanStatus').textContent='Camera đã bật. Đưa một mặt Rubik thẳng vào khung rồi nhấn Quét mặt này.';
  }catch(error){$('scanStatus').textContent='Không bật được camera: '+(error?.message||'Bạn hãy cấp quyền camera.')}
 });
 function stopScanCamera(message='Camera đã tắt.'){
  if(scanStream)scanStream.getTracks().forEach(track=>track.stop());
  scanStream=null;scanVideo.srcObject=null;scanVideo.style.display='none';$('scanPlaceholder').style.display='block';
- $('captureFace').disabled=true;$('stopCamera').disabled=true;$('startCamera').disabled=false;$('switchCamera').disabled=true;
+ $('captureFace').disabled=true;$('stopCamera').disabled=true;$('startCamera').disabled=false;
  $('scanStatus').textContent=message;
 }
 $('stopCamera').addEventListener('click',()=>stopScanCamera());
-$('switchCamera').addEventListener('click',async()=>{if(!scanStream)return;scanFacingMode=scanFacingMode==='environment'?'user':'environment';stopScanCamera('Đang chuyển camera…');await $('startCamera').click();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanStream)stopScanCamera('Camera tự tắt khi rời CubeLab để bảo vệ quyền riêng tư.');});
 window.addEventListener('pagehide',()=>{if(scanStream)stopScanCamera('Camera đã tắt.');});
 $('captureFace').addEventListener('click',()=>{
@@ -645,9 +644,14 @@ function stopTimer(){
   if(!timerRunning)return;
   timerElapsed+=performance.now()-timerStartedAt;timerRunning=false;
   if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null}
-  if(timerElapsed>=100){solveTimes.unshift({ms:Math.round(timerElapsed),penalty:'none'});solveTimes=solveTimes.slice(0,100);saveTimes()}
+  let isPersonalBest=false;
+  if(timerElapsed>=100){
+    const previousBest=solveTimes.filter(solve=>solve.penalty!=='dnf').reduce((best,solve)=>Math.min(best,effectiveTime(solve)),Infinity);
+    const recorded={ms:Math.round(timerElapsed),penalty:'none'};isPersonalBest=recorded.ms<previousBest;
+    solveTimes.unshift(recorded);solveTimes=solveTimes.slice(0,100);saveTimes();
+  }
   renderTimer();
-  $('timerHint').textContent='Đã ghi nhận: '+formatTime(timerElapsed);
+  $('timerHint').textContent=isPersonalBest?'Kỷ lục cá nhân mới! '+formatTime(timerElapsed):'Đã ghi nhận: '+formatTime(timerElapsed);
 }
 function toggleTimer(){
   if(inspectionRunning){
@@ -702,11 +706,13 @@ $('penaltyPlus2').addEventListener('click',()=>setLatestPenalty('plus2'));
 $('penaltyDnf').addEventListener('click',()=>setLatestPenalty('dnf'));
 $('clearTimes').addEventListener('click',()=>{
   if(timerRunning||inspectionRunning)return;
+  if(!window.confirm('Xóa toàn bộ lịch sử thành tích đang lưu trên thiết bị này?'))return;
   solveTimes=[];saveTimes();renderTimer();$('timerHint').textContent='Đã xóa lịch sử thành tích trên thiết bị này.';
 });
 
 let algorithmMoves=[],algorithmIndex=0;
 function updateProgress(){
+$('algorithmCount').textContent=algorithmMoves.length+' / 60 nước đi'+(algorithmMoves.length?' · đã thực hiện '+algorithmIndex:'');
 const percent=algorithmMoves.length?algorithmIndex/algorithmMoves.length*100:0;
 $('progressBar').style.width=percent+'%';
 $('algoStatus').textContent=algorithmMoves.length?'Tiến độ: '+algorithmIndex+'/'+algorithmMoves.length+' nước đi.':'Nhập công thức rồi chọn Phát hoặc Bước tiếp.';
@@ -728,14 +734,18 @@ if(algorithmIndex>=algorithmMoves.length){$('algoStatus').textContent='Công th�
 const move=algorithmMoves[algorithmIndex];const ok=await execute([move],{label:'Đã thực hiện'});
 if(ok){algorithmIndex++;updateProgress()}
 });
+$('invertAlgorithm').addEventListener('click',()=>{try{const moves=parseAlgorithm($('algorithm').value);$('algorithm').value=moves.slice().reverse().map(inverseMove).join(' ');loadAlgorithm();$('algoStatus').textContent='Đã đảo ngược công thức. Khối Rubik chưa bị xoay.';}catch(error){$('algoStatus').textContent=error.message;}});
+$('copyAlgorithm').addEventListener('click',()=>{try{const moves=parseAlgorithm($('algorithm').value);if(!moves.length){$('algoStatus').textContent='Chưa có công thức để chép.';return}GenUI.copy(moves.join(' '));$('algoStatus').textContent='Đã chép công thức vào bộ nhớ tạm.';}catch(error){$('algoStatus').textContent=error.message;}});
+$('algorithm').addEventListener('input',()=>{try{const moves=parseAlgorithm($('algorithm').value);$('algorithmCount').textContent=moves.length+' / 60 nước đi';$('algoStatus').textContent='Công thức hợp lệ. Nhấn Phát hoặc Bước tiếp.';}catch(error){$('algorithmCount').textContent='Công thức chưa hợp lệ';$('algoStatus').textContent=error.message;}});
 $('clear').addEventListener('click',()=>{$('algorithm').value='';algorithmMoves=[];algorithmIndex=0;updateProgress()});
 
 let solverSolution=[],solverStepIndex=0,solverPlayback=false;
 function invalidateSolver(message=''){
  solverSolution=[];solverStepIndex=0;
  $('stepSolution').disabled=true;$('stepSolutionBack').disabled=true;$('rewindSolution').disabled=true;$('playSolution').disabled=true;$('copySolution').disabled=true;
- $('solverResult').textContent='';$('solutionProgress').textContent=message||'Trạng thái đã thay đổi. Hãy tìm lời giải mới.';
+ $('solverResult').textContent='';$('solverStatus').textContent=message||'Đã xóa lời giải.';$('solutionProgress').textContent=message||'Trạng thái đã thay đổi. Hãy tìm lời giải mới.';
 }
+$('clearSolver').addEventListener('click',()=>invalidateSolver('Đã xóa lời giải. Khối Rubik không thay đổi.'));
 $('solveCurrent').addEventListener('click',async()=>{
  if(busy)return;
  const status=$('solverStatus'),result=$('solverResult'),play=$('playSolution'),step=$('stepSolution'),copy=$('copySolution'),button=$('solveCurrent');
@@ -845,8 +855,8 @@ if(event.code==='Space' && !(event.target instanceof HTMLInputElement) && !(even
   event.preventDefault();toggleTimer();return;
 }
 if(event.key==='Escape'&&inspectionRunning){event.preventDefault();startInspection();return;}
-if(event.key.toLowerCase()==='i'&&!(event.target instanceof HTMLInputElement)&&!(event.target instanceof HTMLTextAreaElement)&&!event.altKey&&!event.ctrlKey&&!event.metaKey){event.preventDefault();startInspection();return;}
 if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement||event.target?.isContentEditable||event.altKey)return;
+if(event.key.toLowerCase()==='i'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();startInspection();return;}
 if(event.ctrlKey||event.metaKey){
   const shortcut=event.key.toLowerCase();
   if(shortcut==='z'){event.preventDefault();$('undo').click();return}
