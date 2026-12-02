@@ -10,6 +10,16 @@
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17202d;background:#f7f8fa;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-width:320px}button,input{font:inherit}button{cursor:pointer}
 header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,5vw);background:#ffffffed;border-bottom:1px solid #e8ebef;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.site-menu{position:relative;margin-left:4px}
+.site-menu summary{list-style:none;width:42px;height:42px;border:1px solid #e5eaf0;border-radius:11px;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer}
+.site-menu summary::-webkit-details-marker{display:none}
+.site-menu summary span{display:block;width:18px;height:2px;border-radius:2px;background:#263244;transition:transform .18s,opacity .18s}
+.site-menu[open] summary span:first-child{transform:translateY(7px) rotate(45deg)}
+.site-menu[open] summary span:nth-child(2){opacity:0}
+.site-menu[open] summary span:last-child{transform:translateY(-7px) rotate(-45deg)}
+.menu-panel{position:absolute;right:0;top:50px;width:min(260px,calc(100vw - 32px));padding:8px;background:#fff;border:1px solid #e7ebf0;border-radius:14px;box-shadow:0 16px 40px #17202d1c;display:grid;gap:3px}
+.menu-panel a{display:block;padding:12px;border-radius:9px;color:#344154;text-decoration:none;font-size:13px;font-weight:650}
+.menu-panel a:hover{background:#f0f4fb;color:#315bb4}
 .brand{font-size:22px;font-weight:850;letter-spacing:-1px;color:#17202d;text-decoration:none}.brand span{color:#8491a3;font-weight:500}
 nav{display:flex;gap:24px;color:#687282;font-size:13px;font-weight:650}nav a{color:inherit;text-decoration:none}nav a:hover{color:#2859bd}
 .tag{display:inline-block;background:#eaf0ff;color:#355cba;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800;letter-spacing:.04em}
@@ -55,8 +65,21 @@ input:focus{border-color:#8ba9e7;box-shadow:0 0 0 3px #2563eb12}
 .scramble-copy{border:0;border-radius:8px;background:#edf2fb;color:#375a9b;font-size:10px;font-weight:750;padding:8px 10px}
 @media(max-width:420px){.timer-display{font-size:48px}}
 footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
-@media(max-width:780px){nav{display:none}.hero,.workspace{grid-template-columns:1fr}.hero{gap:17px}.stage{height:300px}.steps{grid-template-columns:1fr}.hero-copy{padding:4px 2px}.stats{margin-bottom:3px}}
-@media(max-width:420px){main{padding:28px 13px 48px}.card{padding:16px}.moves{gap:5px}.move{height:38px}.stage{height:270px}}
+@media(max-width:780px){
+nav{display:none}
+header{padding:0 15px;gap:10px}
+header>.tag{margin-left:auto}
+.hero{grid-template-columns:1fr;gap:17px}
+.workspace{grid-template-columns:1fr;gap:14px}
+#cube{position:sticky;top:78px;z-index:4;padding:10px;background:#fff;box-shadow:0 8px 24px #1c2b3a16}
+.stage{height:clamp(170px,27vh,230px)}
+.stage-label{font-size:9px}
+.stage-foot{font-size:9px}
+.steps{grid-template-columns:1fr}
+.hero-copy{padding:4px 2px}
+.stats{margin-bottom:3px}
+}
+@media(max-width:420px){main{padding:24px 13px 48px}.card{padding:16px}.moves{gap:5px}.move{height:38px}#cube{padding:8px}.stage{height:170px}.timer-display{font-size:46px}}
 </style>
 <script type="importmap">
 {
@@ -68,10 +91,21 @@ footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 </script>
 </head>
 <body>
-<header>
-<a class="brand" href="#">cube<span>lab</span></a>
-<nav aria-label="Điều hướng"><a href="#cube">Virtual Cube</a><a href="#moves">Move Lab</a><a href="#learn">Beginner guide</a></nav>
-<span class="tag">BETA · PHASE 1</span>
+<header id="top">
+<a class="brand" href="#top" aria-label="CubeLab trang chủ">cube<span>lab</span></a>
+<nav aria-label="Điều hướng"><a href="#cube">Rubik 3D</a><a href="#moves">Phòng xoay</a><a href="#algorithmPanel">Công thức</a><a href="#timer">Đồng hồ</a><a href="#learn">Hướng dẫn</a></nav>
+<span class="tag">BETA · PHASE 2</span>
+<details class="site-menu">
+<summary aria-label="Mở menu điều hướng"><span></span><span></span><span></span></summary>
+<div class="menu-panel">
+<a href="#top">⌂ Trang chủ</a>
+<a href="#cube">◈ Khối Rubik 3D</a>
+<a href="#moves">↻ Phòng xoay Rubik</a>
+<a href="#algorithmPanel">⌘ Nhập công thức</a>
+<a href="#timer">◷ Đồng hồ bấm giờ</a>
+<a href="#learn">▤ Hướng dẫn người mới</a>
+</div>
+</details>
 </header>
 <main>
 <section class="hero">
@@ -86,11 +120,12 @@ footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 <div class="stat"><small>TRẠNG THÁI</small><strong id="cubeState">Sẵn sàng</strong></div>
 </div>
 </div>
+
+</section>
+<section class="workspace">
 <div class="card" id="cube">
 <div class="stage"><div class="stage-label">VIRTUAL CUBE / 3D VIEW</div><canvas id="scene" aria-label="Khối Rubik 3D có thể kéo để xoay góc nhìn"></canvas><div class="stage-foot"><span>KÉO ĐỂ XOAY GÓC NHÌN</span><span>CUỘN ĐỂ ZOOM</span></div></div>
 </div>
-</section>
-<section class="workspace">
 <div class="card" id="moves">
 <h2>Move Playground</h2><p class="sub">Chọn mặt để xoay. Dấu ' là xoay ngược, số 2 là xoay 180°.</p>
 <div class="moves" id="moveButtons" aria-label="Các nút xoay Rubik"></div>
@@ -104,7 +139,7 @@ footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 </div>
 <p class="status" id="status" aria-live="polite">Sẵn sàng. Thử xoay mặt R hoặc trộn khối nhé.</p>
 </div>
-<div class="card">
+<div class="card" id="algorithmPanel">
 <h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức rồi phát toàn bộ hoặc xem từng nước đi.</p>
 <div class="input-row"><input id="algorithm" value="R U R' U'" aria-label="Công thức Rubik" spellcheck="false" autocomplete="off"></div>
 <div class="actions"><button class="btn" id="play">▶ Phát công thức</button><button class="btn secondary" id="step">Bước tiếp</button><button class="btn secondary" id="clear">Xóa</button></div>
