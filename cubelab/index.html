@@ -67,6 +67,10 @@ input:focus{border-color:#8ba9e7;box-shadow:0 0 0 3px #2563eb12}
 .solve-scramble:disabled{opacity:.4;cursor:not-allowed}
 .scramble-tools{display:flex;gap:6px;flex-wrap:wrap}
 .solve-note{font-size:10px;line-height:1.5;color:#8993a2;margin-top:7px}
+.solver-panel{margin-top:16px;border:1px solid #e6ebf2;border-radius:12px;padding:14px;background:linear-gradient(145deg,#fbfcff,#f5f7fb)}
+.solver-panel p{font-size:11px;color:#7f8a99;line-height:1.6;margin:6px 0 12px}
+.solver-result{font:600 12px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;color:#30405a;overflow-wrap:anywhere;margin-top:9px;min-height:20px}
+.solver-status{font-size:10px;color:#7f8a99;min-height:16px;margin-top:8px}
 @media(max-width:420px){.timer-display{font-size:48px}}
 footer{text-align:center;padding:22px;color:#98a1ad;font-size:10px}
 @media(max-width:780px){
@@ -148,6 +152,14 @@ header>.tag{margin-left:auto}
 <h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức rồi phát toàn bộ hoặc xem từng nước đi.</p>
 <div class="input-row"><input id="algorithm" value="R U R' U'" aria-label="Công thức Rubik" spellcheck="false" autocomplete="off"></div>
 <div class="actions"><button class="btn" id="play">▶ Phát công thức</button><button class="btn secondary" id="step">Bước tiếp</button><button class="btn secondary" id="clear">Xóa</button></div>
+<div class="solver-panel" id="solverPanel">
+  <h2>Auto Solver · 3×3</h2>
+  <p>Tìm lời giải cho trạng thái Rubik hiện tại được tạo bằng các nước xoay trong CubeLab.</p>
+  <button class="btn" id="solveCurrent">✦ Tìm lời giải tự động</button>
+  <div class="solver-status" id="solverStatus" aria-live="polite">Sẵn sàng. Lần đầu khởi tạo có thể mất vài giây.</div>
+  <div class="solver-result" id="solverResult"></div>
+  <div class="actions"><button class="btn secondary" id="playSolution" disabled>▶ Chạy lời giải trên Rubik</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
+</div>
 <div class="progress"><span id="progressBar"></span></div>
 <p class="status" id="algoStatus" aria-live="polite">Hỗ trợ R L U D F B, dấu ' và số 2. Tối đa 60 nước đi.</p>
 </div>
@@ -383,6 +395,48 @@ const move=algorithmMoves[algorithmIndex];const ok=await execute([move],{label:'
 if(ok){algorithmIndex++;updateProgress()}
 });
 $('clear').addEventListener('click',()=>{$('algorithm').value='';algorithmMoves=[];algorithmIndex=0;updateProgress()});
+
+let solverSolution=[];
+$('solveCurrent').addEventListener('click',async()=>{
+ if(busy)return;
+ const status=$('solverStatus'),result=$('solverResult'),play=$('playSolution'),copy=$('copySolution'),button=$('solveCurrent');
+ button.disabled=true;play.disabled=true;copy.disabled=true;solverSolution=[];result.textContent='';
+ status.textContent='Đang tải bộ giải Kociemba…';
+ try{
+   const mod=await import('https://cdn.jsdelivr.net/npm/rubik-solver@0.1.2/+esm');
+   const Cube=mod.Cube,initSolver=mod.initSolver,solve=mod.solve;
+   if(!Cube||!initSolver||!solve)throw new Error('Không tải được mô-đun giải Rubik.');
+   status.textContent='Đang khởi tạo bảng tính toán…';
+   await initSolver();
+   const cube=new Cube();
+   const moves=history.slice(0,historyIndex);
+   if(moves.length)cube.move(moves.join(' '));
+   if(cube.isSolved()){
+     status.textContent='Khối Rubik hiện đã được giải!';
+     result.textContent='Không cần thực hiện thêm nước đi.';
+     return;
+   }
+   status.textContent='Đang tìm lời giải…';
+   const answer=await solve(cube);
+   if(!answer)throw new Error('Chưa tìm được lời giải cho trạng thái này.');
+   solverSolution=String(answer).trim().split(/\s+/).filter(Boolean);
+   result.textContent=solverSolution.join(' ');
+   status.textContent='Đã tìm thấy lời giải gồm '+solverSolution.length+' nước đi.';
+   play.disabled=false;copy.disabled=false;
+ }catch(error){
+   console.error(error);
+   status.textContent='Không thể giải: '+(error?.message||'Lỗi tải bộ giải. Hãy kiểm tra kết nối mạng.');
+ }finally{button.disabled=false}
+});
+$('playSolution').addEventListener('click',async()=>{
+ if(busy||!solverSolution.length)return;
+ const moves=solverSolution.slice();$('playSolution').disabled=true;
+ const ok=await execute(moves,{label:'Đã chạy lời giải Kociemba'});
+ if(ok){solverSolution=[];$('solverStatus').textContent='Đã chạy xong lời giải. Hãy kiểm tra khối 3D.';$('solverResult').textContent='Hoàn tất.'}
+ else $('playSolution').disabled=false;
+});
+$('copySolution').addEventListener('click',()=>{if(solverSolution.length)GenUI.copy(solverSolution.join(' '))});
+
 document.querySelectorAll('[data-alg]').forEach(button=>button.addEventListener('click',()=>{
 $('algorithm').value=button.dataset.alg;loadAlgorithm();document.querySelector('#moves').scrollIntoView({behavior:'smooth',block:'center'});
 }));
