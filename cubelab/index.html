@@ -254,6 +254,7 @@ body.dark .note{background:#202b3b}
         <div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div>
       </div>
       <p class="status" id="scanCount">Đã quét 0 / 6 mặt.</p>
+      <p class="status" id="scanFaceProgress" aria-live="polite">U: thiếu · D: thiếu · F: thiếu · B: thiếu · R: thiếu · L: thiếu</p>
       <p class="status" id="scanColorCounts" aria-live="polite">Số ô mỗi màu sẽ hiển thị tại đây.</p>
       <p class="status" id="scanQuality" aria-live="polite">Mẹo: dùng ánh sáng đều, tránh bóng và phản chiếu.</p>
       <p class="sub">Chạm vào ô màu để chỉnh lại nếu camera nhận diện sai.</p>
@@ -282,10 +283,8 @@ body.dark .note{background:#202b3b}
   <div class="timer-meta">
     <div class="stat"><small>THÀNH TÍCH TỐT NHẤT</small><strong id="bestTime">—</strong></div>
     <div class="stat"><small>SỐ LẦN GIẢI</small><strong id="solveCount">0</strong></div>
-    <div class="stat"><small>AO5 · 5 LẦN GẦN NHẤT</small><strong id="ao5">—</strong></div>
-    <div class="stat"><small>AO12 · 12 LẦN GẦN NHẤT</small><strong id="ao12">—</strong></div>
-    <div class="stat"><small>KỶ LỤC AO5</small><strong id="bestAo5">—</strong></div>
-    <div class="stat"><small>KỶ LỤC AO12</small><strong id="bestAo12">—</strong></div>
+    <div class="stat"><small>SỐ LƯỢT DNF</small><strong id="dnfCount">0</strong></div>
+    <div class="stat"><small>SỐ LƯỢT +2</small><strong id="plus2Count">0</strong></div>
     <div class="stat"><small>TRUNG BÌNH ĐƠN · BỎ DNF</small><strong id="sessionAverage">—</strong></div>
     <div class="stat"><small>LƯỢT CHẬM NHẤT</small><strong id="worstTime">—</strong></div>
     <div class="stat"><small>TRUNG VỊ PHIÊN</small><strong id="sessionMedian">—</strong></div>
@@ -344,12 +343,13 @@ function renderScanGrid(values=[]){
    if(!scannedFaces[face])scannedFaces[face]=Array(9).fill(null);
    scannedFaces[face][i]=scanColors[selectedPaletteColor];
    renderScanGrid(scannedFaces[face]);
-   $('scanValidation').textContent='Đã chỉnh màu ô '+(i+1)+' của mặt '+face+'.';
+   $('scanValidation').textContent='Đã chỉnh màu ô '+(i+1)+' của mặt '+face+'. Hãy kiểm tra lại 6 mặt sau khi chỉnh.';
   });
   grid.appendChild(cell);
  }
  const count=Object.keys(scannedFaces).filter(key=>scannedFaces[key]?.length===9&&scannedFaces[key].every(Boolean)).length;
  $('scanCount').textContent='Đã quét '+count+' / 6 mặt.';
+ $('scanFaceProgress').textContent=['U','D','F','B','R','L'].map(key=>key+': '+(scannedFaces[key]?.length===9&&scannedFaces[key].every(Boolean)?'đủ 9 ô':'thiếu')).join(' · ');
  const totals=Object.fromEntries(scanColors.map(color=>[color.name,0]));
  Object.values(scannedFaces).forEach(faceValues=>(faceValues||[]).forEach(color=>{if(color&&totals[color.name]!==undefined)totals[color.name]++}));
  $('scanColorCounts').textContent='Số ô theo màu: '+scanColors.map(color=>color.name+' '+totals[color.name]+'/9').join(' · ');
@@ -597,25 +597,6 @@ const formatTime=ms=>{
 const displaySolve=solve=>solve.penalty==='dnf'?'DNF':formatTime(solve.ms+(solve.penalty==='plus2'?2000:0))+(solve.penalty==='plus2'?' (+2)':'');
 const effectiveTime=solve=>solve.penalty==='dnf'?Infinity:solve.ms+(solve.penalty==='plus2'?2000:0);
 function saveTimes(){try{localStorage.setItem(TIMER_KEY,JSON.stringify(solveTimes))}catch{}}
-function trimmedAverage(values,count){
-  if(values.length<count)return '—';
-  const sample=values.slice(0,count).map(effectiveTime).sort((a,b)=>a-b);
-  const middle=sample.slice(1,-1);
-  if(middle.some(value=>!Number.isFinite(value)))return 'DNF';
-  const average=Math.round(middle.reduce((sum,value)=>sum+value,0)/middle.length/10)*10;
-  return formatTime(average);
-}
-function bestRollingAverage(count){
- if(solveTimes.length<count)return '—';
- const averages=[];
- for(let i=0;i<=solveTimes.length-count;i++){
-  const value=trimmedAverage(solveTimes.slice(i),count);
-  if(value!=='—'&&value!=='DNF'){
-   const parts=value.split(/[:.]/).map(Number);averages.push(parts[0]*60000+parts[1]*1000+parts[2]*10);
-  }
- }
- return averages.length?formatTime(Math.min(...averages)):'—';
-}
 function sessionMedian(){
  const values=solveTimes.map(effectiveTime).filter(Number.isFinite).sort((a,b)=>a-b);
  if(!values.length)return '—';
@@ -630,13 +611,11 @@ function renderTimer(){
   const validTimes=solveTimes.map(effectiveTime).filter(Number.isFinite);
   $('bestTime').textContent=validTimes.length?formatTime(Math.min(...validTimes)):'—';
   $('solveCount').textContent=String(solveTimes.length);
+  $('dnfCount').textContent=String(solveTimes.filter(solve=>solve.penalty==='dnf').length);
+  $('plus2Count').textContent=String(solveTimes.filter(solve=>solve.penalty==='plus2').length);
   const averageValues=solveTimes.map(effectiveTime).filter(Number.isFinite);
   $('sessionAverage').textContent=averageValues.length?formatTime(averageValues.reduce((sum,value)=>sum+value,0)/averageValues.length):'—';
   $('worstTime').textContent=solveTimes.length?(solveTimes.some(solve=>solve.penalty==='dnf')?'DNF':formatTime(Math.max(...averageValues))):'—';
-  $('ao5').textContent=trimmedAverage(solveTimes,5);
-  $('ao12').textContent=trimmedAverage(solveTimes,12);
-  $('bestAo5').textContent=bestRollingAverage(5);
-  $('bestAo12').textContent=bestRollingAverage(12);
   $('sessionMedian').textContent=sessionMedian();
   $('ao3').textContent=trimmedAverage(solveTimes,3);
   $('bestAo3').textContent=bestRollingAverage(3);
