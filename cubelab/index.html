@@ -170,7 +170,6 @@ body.dark .note{background:#202b3b}
 <div class="menu-panel">
 <a href="#top" data-page="home">⌂ Trang chủ</a>
 <a href="#cube" data-page="rubik">◈ Khối Rubik 3D & phòng xoay</a>
-<a href="#algorithmPanel" data-page="algorithms">⌘ Công thức & Auto Solver</a>
 <a href="#cameraScan" data-page="camera">📷 Camera Scan · Beta</a>
 <a href="#timer" data-page="timer">◷ Đồng hồ bấm giờ</a>
 <a href="#learn" data-page="lessons">▤ Hướng dẫn giải Rubik</a>
@@ -245,29 +244,10 @@ body.dark .note{background:#202b3b}
 </div>
 </section>
 </div>
-<div class="app-page" id="page-algorithms">
-<div class="card" id="algorithmPanel">
-<h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức rồi phát toàn bộ hoặc xem từng nước đi.</p>
-<div class="input-row"><input id="algorithm" value="R U R' U'" aria-label="Công thức Rubik" spellcheck="false" autocomplete="off"></div>
-<div class="actions"><button class="btn" id="play">▶ Phát công thức</button><button class="btn secondary" id="step">Bước tiếp</button><button class="btn secondary" id="invertAlgorithm">Đảo công thức</button><button class="btn secondary" id="copyAlgorithm">Chép công thức</button><button class="btn secondary" id="clear">Xóa</button></div>
-<p class="status" id="algorithmCount" aria-live="polite">0 / 60 nước đi</p>
-<div class="solver-panel" id="solverPanel">
-  <h2>Auto Solver · 3×3</h2>
-  <p>Tìm lời giải cho trạng thái Rubik hiện tại được tạo bằng các nước xoay trong CubeLab.</p>
-  <div class="actions"><button class="btn" id="solveCurrent">✦ Tìm lời giải tự động</button><button class="btn secondary" id="clearSolver">Xóa lời giải</button></div>
-  <div class="solver-status" id="solverStatus" aria-live="polite">Sẵn sàng. Lần đầu khởi tạo có thể mất vài giây.</div>
-  <div class="solver-result" id="solverResult"></div>
-  <div class="actions"><button class="btn secondary" id="rewindSolution" disabled>↶ Về đầu lời giải</button><button class="btn secondary" id="stepSolutionBack" disabled>← Lùi một bước</button><button class="btn" id="stepSolution" disabled>→ Bước tiếp theo</button><button class="btn secondary" id="playSolution" disabled>▶ Tự chạy toàn bộ</button><button class="btn secondary" id="copySolution" disabled>Chép lời giải</button></div>
-  <div class="solver-status" id="solutionProgress" aria-live="polite">Sau khi tìm lời giải, bạn có thể tự chuyển từng nước đi.</div>
-</div>
-<div class="progress"><span id="progressBar"></span></div>
-<p class="status" id="algoStatus" aria-live="polite">Hỗ trợ R L U D F B, dấu ' và số 2. Tối đa 60 nước đi.</p>
-</div>
-</div>
 <div class="app-page" id="page-camera">
 <section class="card" id="cameraScan" style="margin-top:16px">
   <h2>Camera Scan · Beta</h2>
-  <p class="sub">Dùng camera để lấy mẫu màu 9 ô trên từng mặt. Đây là bước thử nghiệm nhận diện màu; dữ liệu quét chưa được dùng để tự giải Rubik.</p>
+  <p class="sub">Quét đủ 6 mặt Rubik, kiểm tra màu rồi nhấn Giải Rubik để nhận lời giải và hướng dẫn từng bước.</p>
   <div class="scan-layout">
     <div>
       <div class="scan-video-wrap">
@@ -299,7 +279,17 @@ body.dark .note{background:#202b3b}
       <p class="sub">Chạm vào ô màu để chỉnh lại nếu camera nhận diện sai.</p>
       <div class="scan-palette" id="scanPalette" aria-label="Bảng chỉnh màu"></div>
       <div class="scan-actions"><button class="btn" id="validateScan">Kiểm tra 6 mặt</button><button class="btn secondary" id="copyScan">Sao chép dữ liệu</button><button class="btn secondary" id="clearScan">Xóa dữ liệu quét</button></div>
-      <p class="status" id="scanValidation" aria-live="polite">Cần quét đủ 6 mặt trước khi kiểm tra.</p>
+      <p class="status" id="scanValidation" aria-live="polite">Cần quét đủ 6 mặt trước khi giải.</p>
+      <div class="solver-panel" id="scanSolverPanel">
+        <h2>Auto Solver · Giải từ Camera Scan</h2>
+        <p>Giữ đúng hướng các mặt khi quét. Bộ giải sẽ kiểm tra trạng thái màu rồi tạo hướng dẫn xoay theo từng nước.</p>
+        <div class="actions"><button class="btn" id="solveScanned">✦ Giải Rubik</button><button class="btn secondary" id="clearScannedSolution" disabled>Xóa hướng dẫn</button></div>
+        <p class="solver-status" id="scanSolverStatus" aria-live="polite">Quét đủ 6 mặt và kiểm tra màu để bắt đầu.</p>
+        <div class="solver-result" id="scanSolverResult"></div>
+        <div class="actions"><button class="btn secondary" id="scanStepBack" disabled>← Bước trước</button><button class="btn" id="scanStepNext" disabled>Bước tiếp theo →</button><button class="btn secondary" id="scanPlayAll" disabled>▶ Xem toàn bộ hướng dẫn</button></div>
+        <div class="solver-status" id="scanStepGuide" aria-live="polite"></div>
+        <ol id="scanInstructionList" style="padding-left:22px;font-size:12px;line-height:1.8;color:#586579"></ol>
+      </div>
     </div>
   </div>
 </section>
@@ -510,6 +500,95 @@ $('copyScan').addEventListener('click',()=>{
 });
 $('clearScan').addEventListener('click',()=>{for(const key of Object.keys(scannedFaces))delete scannedFaces[key];for(const key of Object.keys(scanQuality))delete scanQuality[key];$('scanQuality').textContent='Mẹo: dùng ánh sáng đều, tránh bóng và phản chiếu.';$('scanFace').value='U';renderScanGrid();$('scanStatus').textContent='Đã xóa dữ liệu quét.';$('scanValidation').textContent='Cần quét đủ 6 mặt trước khi kiểm tra.'});
 renderScanPalette();renderScanGrid();
+
+let scannedSolution=[],scannedStep=0,scanSolutionPlaying=false;
+const scanFaceOrder=['U','R','F','D','L','B'];
+function scanFacelets(){
+ const faces=['U','D','F','B','R','L'];
+ const missing=faces.filter(face=>!scannedFaces[face]||scannedFaces[face].length!==9||scannedFaces[face].some(color=>!color));
+ if(missing.length)throw new Error('Còn thiếu hoặc chưa đủ 9 ô ở mặt: '+missing.join(', ')+'.');
+ const colorToFace={};
+ for(const face of faces){
+  const center=scannedFaces[face][4]?.name;
+  if(!center||colorToFace[center])throw new Error('Màu tâm các mặt bị trùng hoặc chưa rõ. Hãy kiểm tra lại 6 ô tâm.');
+  colorToFace[center]=face;
+ }
+ const counts=Object.fromEntries(faces.map(face=>[face,0]));
+ const result=scanFaceOrder.map(face=>scannedFaces[face].map(cell=>{
+  const letter=colorToFace[cell?.name];if(!letter)throw new Error('Có ô màu chưa được nhận diện.');
+  counts[letter]++;return letter;
+ }).join('')).join('');
+ const invalid=Object.entries(counts).filter(([,count])=>count!==9);
+ if(invalid.length)throw new Error('Mỗi màu phải xuất hiện đúng 9 lần. Hãy chỉnh lại bảng màu trước khi giải.');
+ return result;
+}
+function describeScanMove(move){
+ const names={U:'mặt trên',D:'mặt dưới',F:'mặt trước',B:'mặt sau',R:'mặt phải',L:'mặt trái'};
+ const face=move[0],suffix=move.slice(1);
+ const direction=suffix==='2'?'nửa vòng (180 độ)':suffix==="'"?'ngược chiều kim đồng hồ':'thuận chiều kim đồng hồ';
+ return 'Xoay '+names[face]+' '+direction+' (ký hiệu '+move+').';
+}
+function renderScanSolution(){
+ const list=$('scanInstructionList');list.innerHTML='';
+ scannedSolution.forEach((move,index)=>{
+  const item=document.createElement('li');
+  item.textContent='Bước '+(index+1)+': '+describeScanMove(move);
+  if(index===scannedStep)item.style.fontWeight='800';
+  if(index<scannedStep)item.style.color='#2f855a';
+  list.appendChild(item);
+ });
+ $('scanSolverResult').textContent=scannedSolution.join(' ');
+ $('scanStepGuide').textContent=scannedSolution.length
+  ?(scannedStep>=scannedSolution.length?'Hoàn tất hướng dẫn! Rubik đã được giải theo chuỗi nước đi ở trên.':'Đang ở bước '+(scannedStep+1)+' / '+scannedSolution.length+': '+describeScanMove(scannedSolution[scannedStep]))
+  :'';
+ $('scanStepBack').disabled=!scannedSolution.length||scannedStep<=0;
+ $('scanStepNext').disabled=!scannedSolution.length||scannedStep>=scannedSolution.length;
+ $('scanPlayAll').disabled=!scannedSolution.length||scannedStep>=scannedSolution.length;
+ $('clearScannedSolution').disabled=!scannedSolution.length;
+}
+$('solveScanned').addEventListener('click',async()=>{
+ const button=$('solveScanned');if(button.disabled)return;
+ button.disabled=true;$('scanSolverStatus').textContent='Đang kiểm tra dữ liệu 6 mặt…';
+ $('scanSolverResult').textContent='';$('scanInstructionList').innerHTML='';scannedSolution=[];scannedStep=0;renderScanSolution();
+ try{
+  const facelets=scanFacelets();
+  $('scanSolverStatus').textContent='Đang tải bộ giải và khởi tạo bảng tính toán…';
+  const mod=await import('https://cdn.jsdelivr.net/npm/rubik-solver@0.1.2/+esm');
+  const Cube=mod.Cube,initSolver=mod.initSolver,solve=mod.solve;
+  if(!Cube||!initSolver||!solve||typeof Cube.fromString!=='function')throw new Error('Bộ giải không hỗ trợ chuyển trạng thái từ 6 mặt đã quét.');
+  await initSolver();
+  const cube=Cube.fromString(facelets);
+  $('scanSolverStatus').textContent='Đang tìm lời giải cho trạng thái đã quét…';
+  const answer=await solve(cube);
+  const raw=Array.isArray(answer)?answer.join(' '):(typeof answer==='string'?answer:(answer?.moves||answer?.solution||''));
+  scannedSolution=String(raw).replace(/[,[\]]/g,' ').trim().split(/\s+/).filter(Boolean);
+  if(!scannedSolution.length){
+   if(cube.isSolved?.()){$('scanSolverStatus').textContent='Khối Rubik đã ở trạng thái được giải.';return;}
+   throw new Error('Bộ giải không tìm thấy chuỗi nước đi. Hãy kiểm tra hướng đặt các mặt và quét lại.');
+  }
+  scannedStep=0;renderScanSolution();
+  $('scanSolverStatus').textContent='Đã tìm thấy lời giải gồm '+scannedSolution.length+' nước đi. Làm theo hướng dẫn từng bước bên dưới.';
+ }catch(error){
+  console.error(error);
+  $('scanSolverStatus').textContent='Chưa thể giải: '+(error?.message||'Dữ liệu quét chưa hợp lệ. Hãy quét lại 6 mặt.');
+ }finally{button.disabled=false}
+});
+$('scanStepNext').addEventListener('click',()=>{if(scannedStep<scannedSolution.length){scannedStep++;renderScanSolution();}});
+$('scanStepBack').addEventListener('click',()=>{if(scannedStep>0){scannedStep--;renderScanSolution();}});
+$('clearScannedSolution').addEventListener('click',()=>{
+ scanSolutionPlaying=false;scannedSolution=[];scannedStep=0;renderScanSolution();
+ $('scanSolverStatus').textContent='Đã xóa hướng dẫn. Bạn có thể giải lại sau khi kiểm tra dữ liệu.';
+});
+$('scanPlayAll').addEventListener('click',async()=>{
+ if(scanSolutionPlaying||!scannedSolution.length)return;
+ scanSolutionPlaying=true;$('scanPlayAll').disabled=true;
+ while(scanSolutionPlaying&&scannedStep<scannedSolution.length){
+  scannedStep++;renderScanSolution();
+  await new Promise(resolve=>setTimeout(resolve,650));
+ }
+ scanSolutionPlaying=false;renderScanSolution();
+});
+
 const canvas=$('scene');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -792,137 +871,6 @@ const percent=algorithmMoves.length?algorithmIndex/algorithmMoves.length*100:0;
 $('progressBar').style.width=percent+'%';
 $('algoStatus').textContent=algorithmMoves.length?'Tiến độ: '+algorithmIndex+'/'+algorithmMoves.length+' nước đi.':'Nhập công thức rồi chọn Phát hoặc Bước tiếp.';
 }
-function loadAlgorithm(){
-try{algorithmMoves=parseAlgorithm($('algorithm').value);algorithmIndex=0;updateProgress();return true}
-catch(error){$('algoStatus').textContent=error.message;return false}
-}
-$('play').addEventListener('click',async()=>{
-if(busy)return;if(!loadAlgorithm())return;
-if(!algorithmMoves.length){$('algoStatus').textContent='Bạn chưa nhập công thức.';return}
-const remaining=algorithmMoves.slice(algorithmIndex);const ok=await execute(remaining,{label:'Đã phát công thức'});
-if(ok){algorithmIndex=algorithmMoves.length;updateProgress()}
-});
-$('step').addEventListener('click',async()=>{
-if(busy)return;
-if(algorithmIndex>=algorithmMoves.length&&!loadAlgorithm())return;
-if(algorithmIndex>=algorithmMoves.length){$('algoStatus').textContent='Công thức đã hoàn tất. Nhập công thức mới để tiếp tục.';return}
-const move=algorithmMoves[algorithmIndex];const ok=await execute([move],{label:'Đã thực hiện'});
-if(ok){algorithmIndex++;updateProgress()}
-});
-$('invertAlgorithm').addEventListener('click',()=>{try{const moves=parseAlgorithm($('algorithm').value);$('algorithm').value=moves.slice().reverse().map(inverseMove).join(' ');loadAlgorithm();$('algoStatus').textContent='Đã đảo ngược công thức. Khối Rubik chưa bị xoay.';}catch(error){$('algoStatus').textContent=error.message;}});
-$('copyAlgorithm').addEventListener('click',()=>{try{const moves=parseAlgorithm($('algorithm').value);if(!moves.length){$('algoStatus').textContent='Chưa có công thức để chép.';return}GenUI.copy(moves.join(' '));$('algoStatus').textContent='Đã chép công thức vào bộ nhớ tạm.';}catch(error){$('algoStatus').textContent=error.message;}});
-$('algorithm').addEventListener('input',()=>{try{const moves=parseAlgorithm($('algorithm').value);$('algorithmCount').textContent=moves.length+' / 60 nước đi';$('algoStatus').textContent='Công thức hợp lệ. Nhấn Phát hoặc Bước tiếp.';}catch(error){$('algorithmCount').textContent='Công thức chưa hợp lệ';$('algoStatus').textContent=error.message;}});
-$('clear').addEventListener('click',()=>{$('algorithm').value='';algorithmMoves=[];algorithmIndex=0;updateProgress()});
-
-let solverSolution=[],solverStepIndex=0,solverPlayback=false;
-function invalidateSolver(message=''){
- solverSolution=[];solverStepIndex=0;
- $('stepSolution').disabled=true;$('stepSolutionBack').disabled=true;$('rewindSolution').disabled=true;$('playSolution').disabled=true;$('copySolution').disabled=true;
- $('solverResult').textContent='';$('solverStatus').textContent=message||'Đã xóa lời giải.';$('solutionProgress').textContent=message||'Trạng thái đã thay đổi. Hãy tìm lời giải mới.';
-}
-$('clearSolver').addEventListener('click',()=>invalidateSolver('Đã xóa lời giải. Khối Rubik không thay đổi.'));
-$('solveCurrent').addEventListener('click',async()=>{
- if(busy)return;
- const status=$('solverStatus'),result=$('solverResult'),play=$('playSolution'),step=$('stepSolution'),copy=$('copySolution'),button=$('solveCurrent');
- button.disabled=true;play.disabled=true;step.disabled=true;copy.disabled=true;$('stepSolutionBack').disabled=true;solverSolution=[];solverStepIndex=0;result.textContent='';
- $('solutionProgress').textContent='Đang chuẩn bị các bước…';
- status.textContent='Đang tải bộ giải Kociemba…';
- try{
-   const mod=await import('https://cdn.jsdelivr.net/npm/rubik-solver@0.1.2/+esm');
-   const Cube=mod.Cube,initSolver=mod.initSolver,solve=mod.solve;
-   if(!Cube||!initSolver||!solve)throw new Error('Không tải được mô-đun giải Rubik.');
-   status.textContent='Đang khởi tạo bảng tính toán…';
-   await initSolver();
-   const cube=new Cube();
-   const moves=history.slice(0,historyIndex);
-   if(moves.length)cube.move(moves.join(' '));
-   if(cube.isSolved()){
-     status.textContent='Khối Rubik hiện đã được giải!';
-     result.textContent='Không cần thực hiện thêm nước đi.';
-     return;
-   }
-   status.textContent='Đang tìm lời giải…';
-   const answer=await solve(cube);
-   if(!answer)throw new Error('Chưa tìm được lời giải cho trạng thái này.');
-   const rawAnswer=Array.isArray(answer)?answer.join(' '):(typeof answer==='string'?answer:(answer?.moves||answer?.solution||''));
-   solverSolution=String(rawAnswer).replace(/[,[\]]/g,' ').trim().split(/\s+/).filter(Boolean);
-   if(!solverSolution.length)throw new Error('Bộ giải không trả về danh sách nước đi hợp lệ.');
-   solverStepIndex=0;
-   result.textContent=solverSolution.join(' ');
-   status.textContent='Đã tìm thấy lời giải gồm '+solverSolution.length+' nước đi. Nút Bước tiếp theo đã sẵn sàng.';
-   step.disabled=false;play.disabled=false;copy.disabled=false;$('stepSolutionBack').disabled=true;$('rewindSolution').disabled=true;
-   $('solutionProgress').textContent='Tiến độ: 0 / '+solverSolution.length+' nước đi. Nhấn “Bước tiếp theo” để thực hiện đúng một nước xoay.';
- }catch(error){
-   console.error(error);
-   status.textContent='Không thể giải: '+(error?.message||'Lỗi tải bộ giải. Hãy kiểm tra kết nối mạng.');
-   $('solutionProgress').textContent='Chưa có lời giải để chuyển bước.';
-   step.disabled=true;play.disabled=true;copy.disabled=true;
- }finally{button.disabled=false}
-});
-$('stepSolution').addEventListener('click',async()=>{
- const stepButton=$('stepSolution'),playButton=$('playSolution');
- if(busy)return;
- if(!solverSolution.length){
-   $('solverStatus').textContent='Chưa có lời giải. Hãy nhấn “Tìm lời giải tự động” trước.';
-   return;
- }
- if(solverStepIndex>=solverSolution.length){
-   $('solverStatus').textContent='Đã hoàn tất lời giải.';
-   stepButton.disabled=true;
-   return;
- }
- const move=solverSolution[solverStepIndex];
- stepButton.disabled=true;playButton.disabled=true;$('stepSolutionBack').disabled=true;
- try{
-   solverPlayback=true;
-   const ok=await execute([move],{label:'Đã thực hiện bước '+(solverStepIndex+1)});
-   solverPlayback=false;
-   if(!ok)throw new Error('Khối Rubik đang bận, vui lòng thử lại.');
-   solverStepIndex++;
-   const total=solverSolution.length;
-   $('solutionProgress').textContent=solverStepIndex>=total
-     ? 'Hoàn tất! Đã thực hiện '+total+' / '+total+' nước đi. Rubik đã được đưa về trạng thái giải.'
-     : 'Tiến độ: '+solverStepIndex+' / '+total+' nước đi. Vừa thực hiện: '+move+'. Nhấn “Bước tiếp theo” khi bạn đã quan sát xong.';
-   $('solverStatus').textContent=solverStepIndex>=total?'Đã giải xong Rubik!':'Đã xong bước '+solverStepIndex+'. Sẵn sàng cho bước tiếp theo.';
- }catch(error){
-   console.error(error);
-   $('solverStatus').textContent='Không thực hiện được bước '+(solverStepIndex+1)+': '+(error?.message||'Lỗi xoay khối.');
- }finally{
-   solverPlayback=false;
-   stepButton.disabled=!solverSolution.length||solverStepIndex>=solverSolution.length;
-   playButton.disabled=!solverSolution.length||solverStepIndex>=solverSolution.length;
-   $('stepSolutionBack').disabled=!solverSolution.length||solverStepIndex<=0;$('rewindSolution').disabled=!solverSolution.length||solverStepIndex<=0;
- }
-});
-$('stepSolutionBack').addEventListener('click',async()=>{
- if(busy||!solverSolution.length||solverStepIndex<=0)return;
- const move=inverseMove(solverSolution[solverStepIndex-1]);$('stepSolutionBack').disabled=true;$('stepSolution').disabled=true;$('playSolution').disabled=true;
- solverPlayback=true;let ok=false;
- try{ok=await execute([move],{label:'Đã lùi một bước trong lời giải'});}finally{solverPlayback=false;}
- if(ok){solverStepIndex--;const total=solverSolution.length;$('solutionProgress').textContent='Tiến độ: '+solverStepIndex+' / '+total+' nước đi. Đã lùi lại nước '+move+'.';$('solverStatus').textContent='Đã lùi về bước '+solverStepIndex+'.';}
- $('stepSolutionBack').disabled=solverStepIndex<=0;$('rewindSolution').disabled=solverStepIndex<=0;$('stepSolution').disabled=solverStepIndex>=solverSolution.length;$('playSolution').disabled=solverStepIndex>=solverSolution.length;
-});
-$('rewindSolution').addEventListener('click',async()=>{
- if(busy||!solverSolution.length||solverStepIndex<=0)return;
- const reverseMoves=solverSolution.slice(0,solverStepIndex).reverse().map(inverseMove);
- $('rewindSolution').disabled=true;$('stepSolutionBack').disabled=true;$('stepSolution').disabled=true;$('playSolution').disabled=true;
- solverPlayback=true;let ok=false;
- try{ok=await execute(reverseMoves,{label:'Đã quay về đầu lời giải'});}finally{solverPlayback=false;}
- if(ok){solverStepIndex=0;$('solverStatus').textContent='Đã quay về đầu lời giải.';$('solutionProgress').textContent='Tiến độ: 0 / '+solverSolution.length+' nước đi. Có thể bắt đầu lại từng bước.';}
- $('rewindSolution').disabled=true;$('stepSolutionBack').disabled=true;$('stepSolution').disabled=!solverSolution.length;$('playSolution').disabled=!solverSolution.length;
-});
-$('playSolution').addEventListener('click',async()=>{
- if(busy||solverStepIndex>=solverSolution.length)return;
- const moves=solverSolution.slice(solverStepIndex);$('playSolution').disabled=true;$('stepSolution').disabled=true;$('stepSolutionBack').disabled=true;
- solverPlayback=true;let ok=false;
- try{ok=await execute(moves,{label:'Đã tự chạy phần lời giải còn lại'});}finally{solverPlayback=false;}
- if(ok){solverStepIndex=solverSolution.length;$('solutionProgress').textContent='Hoàn tất! Đã thực hiện '+solverStepIndex+' / '+solverSolution.length+' nước đi.';$('solverStatus').textContent='Đã giải xong Rubik!'}
- else{$('playSolution').disabled=false;$('stepSolution').disabled=false}
- $('stepSolutionBack').disabled=!solverSolution.length||solverStepIndex<=0;$('rewindSolution').disabled=!solverSolution.length||solverStepIndex<=0;
-});
-$('copySolution').addEventListener('click',()=>{if(solverSolution.length)GenUI.copy(solverSolution.join(' '))});
-
-
 let lessonSimulationMoves=[],lessonSimulationIndex=0,lessonSimulationPlaying=false;
 function renderLessonSimulation(){
  const panel=$('lessonPlayback');panel.hidden=!lessonSimulationMoves.length;
@@ -981,9 +929,9 @@ $('closeLessonPlayback').addEventListener('click',()=>{
 });
 
 const lessonData={
- first:{tag:'01 · FIRST LAYER',title:'Giải tầng đầu tiên',html:`<div class="lesson-content"><h3>Bước 1 — Tạo dấu cộng trắng</h3><ol><li>Tìm bốn viên cạnh có màu trắng (mỗi viên có hai màu).</li><li>Đưa từng viên cạnh trắng lên mặt trắng, đồng thời ghép màu còn lại trùng với tâm của mặt bên.</li><li>Kiểm tra dấu cộng: cả bốn cạnh phải khớp màu với bốn tâm xung quanh.</li></ol><h3>Bước 2 — Đưa bốn góc trắng vào đúng chỗ</h3><ol><li>Tìm viên góc có màu trắng và xác định vị trí đúng dựa trên hai màu còn lại.</li><li>Đưa vị trí cần lắp xuống góc trước-phải-dưới, đặt viên góc ngay phía trên nó.</li><li>Lặp công thức bên dưới đến khi góc vào đúng vị trí. Xoay U để chuyển sang góc tiếp theo.</li></ol><div class="lesson-formula"><code>R' D' R D</code><button type="button" data-alg="R' D' R D">Thực hành công thức</button></div><div class="lesson-tip">Giữ mặt trắng ở dưới khi lắp góc. Nếu viên góc đã nằm dưới nhưng sai hướng, vẫn có thể dùng công thức để đưa nó lên rồi lắp lại.</div></div>`},
- second:{tag:'02 · SECOND LAYER',title:'Giải tầng thứ hai',html:`<div class="lesson-content"><h3>Bước 1 — Tìm viên cạnh phù hợp</h3><ol><li>Giữ mặt trắng ở dưới và mặt vàng ở trên.</li><li>Tìm trên tầng trên một viên cạnh không có màu vàng.</li><li>Xoay U để màu hướng ra trước trùng với tâm mặt trước.</li><li>Nhìn màu còn lại của viên cạnh: nếu cần đưa sang phải, dùng công thức phải; nếu cần đưa sang trái, dùng công thức trái.</li></ol><h3>Đưa cạnh sang phải</h3><div class="lesson-formula"><code>U R U' R' U' F' U F</code><button type="button" data-alg="U R U' R' U' F' U F">Thực hành công thức</button></div><h3>Đưa cạnh sang trái</h3><div class="lesson-formula"><code>U' L' U L U F U' F'</code><button type="button" data-alg="U' L' U L U F U' F'">Thực hành công thức</button></div><div class="lesson-tip">Nếu tầng giữa có viên cạnh bị lắp sai, dùng một trong hai công thức để đẩy viên đó lên tầng trên, sau đó lắp lại đúng cách.</div></div>`},
- last:{tag:'03 · LAST LAYER',title:'Giải tầng cuối',html:`<div class="lesson-content"><p>Giữ mặt vàng ở trên trong suốt bài học. Hoàn thành lần lượt từng mục; sau mỗi công thức, quan sát khối rồi mới làm tiếp.</p><h3>Bước 1 — Tạo dấu cộng vàng</h3><p>Dùng công thức dưới đây để chuyển từ chấm vàng hoặc hình chữ L thành dấu cộng. Có thể cần xoay U và lặp lại tùy trạng thái.</p><div class="lesson-formula"><code>F R U R' U' F'</code><button type="button" data-alg="F R U R' U' F'">Thực hành công thức</button></div><h3>Bước 2 — Đưa bốn góc vàng về hướng đúng</h3><p>Đặt một góc chưa đúng hướng ở vị trí trước-phải-trên, thực hiện công thức Sune. Xoay U để đưa góc tiếp theo vào vị trí đó và lặp lại khi cần.</p><div class="lesson-formula"><code>R U R' U R U2 R'</code><button type="button" data-alg="R U R' U R U2 R'">Thực hành công thức</button></div><h3>Bước 3 — Sắp xếp vị trí góc và cạnh</h3><ol><li>Quan sát màu bên hông để tìm các góc đã đúng vị trí, dù chưa chắc đúng hướng.</li><li>Dùng các công thức hoán vị phù hợp và xoay U để căn chỉnh; tránh xoay cả khối làm mất hướng đang giữ.</li><li>Nếu chưa chắc trạng thái hoán vị hoặc muốn kiểm tra bước cuối, dùng mục Auto Solver ở phần Công thức để tìm lời giải cho trạng thái được tạo trong CubeLab.</li></ol><div class="lesson-tip">Tầng cuối có nhiều trường hợp khác nhau. Hai công thức phía trên xử lý dấu cộng và hướng góc; chúng không tự giải mọi trường hợp hoán vị cuối cùng. Auto Solver có thể hỗ trợ kiểm tra phần còn lại.</div></div>`}
+ first:{tag:'01 · FIRST LAYER',title:'Giải tầng đầu tiên',html:`<div class="lesson-content"><h3>Bước 1 — Tạo dấu cộng trắng</h3><ol><li>Tìm bốn viên cạnh có màu trắng (mỗi viên có hai màu).</li><li>Đưa từng viên cạnh trắng lên mặt trắng, đồng thời ghép màu còn lại trùng với tâm của mặt bên.</li><li>Kiểm tra dấu cộng: cả bốn cạnh phải khớp màu với bốn tâm xung quanh.</li></ol><h3>Bước 2 — Đưa bốn góc trắng vào đúng chỗ</h3><ol><li>Tìm viên góc có màu trắng và xác định vị trí đúng dựa trên hai màu còn lại.</li><li>Đưa vị trí cần lắp xuống góc trước-phải-dưới, đặt viên góc ngay phía trên nó.</li><li>Lặp công thức bên dưới đến khi góc vào đúng vị trí. Xoay U để chuyển sang góc tiếp theo.</li></ol><div class="lesson-tip">Giữ mặt trắng ở dưới khi lắp góc. Nếu viên góc đã nằm dưới nhưng sai hướng, vẫn có thể dùng công thức để đưa nó lên rồi lắp lại.</div></div>`},
+ second:{tag:'02 · SECOND LAYER',title:'Giải tầng thứ hai',html:`<div class="lesson-content"><h3>Bước 1 — Tìm viên cạnh phù hợp</h3><ol><li>Giữ mặt trắng ở dưới và mặt vàng ở trên.</li><li>Tìm trên tầng trên một viên cạnh không có màu vàng.</li><li>Xoay U để màu hướng ra trước trùng với tâm mặt trước.</li><li>Nhìn màu còn lại của viên cạnh: nếu cần đưa sang phải, dùng công thức phải; nếu cần đưa sang trái, dùng công thức trái.</li></ol><h3>Đưa cạnh sang phải</h3><h3>Đưa cạnh sang trái</h3><div class="lesson-tip">Nếu tầng giữa có viên cạnh bị lắp sai, dùng một trong hai công thức để đẩy viên đó lên tầng trên, sau đó lắp lại đúng cách.</div></div>`},
+ last:{tag:'03 · LAST LAYER',title:'Giải tầng cuối',html:`<div class="lesson-content"><p>Giữ mặt vàng ở trên trong suốt bài học. Hoàn thành lần lượt từng mục; sau mỗi công thức, quan sát khối rồi mới làm tiếp.</p><h3>Bước 1 — Tạo dấu cộng vàng</h3><p>Dùng công thức dưới đây để chuyển từ chấm vàng hoặc hình chữ L thành dấu cộng. Có thể cần xoay U và lặp lại tùy trạng thái.</p><h3>Bước 2 — Đưa bốn góc vàng về hướng đúng</h3><p>Đặt một góc chưa đúng hướng ở vị trí trước-phải-trên, thực hiện công thức Sune. Xoay U để đưa góc tiếp theo vào vị trí đó và lặp lại khi cần.</p><h3>Bước 3 — Sắp xếp vị trí góc và cạnh</h3><ol><li>Quan sát các viên góc và cạnh tầng trên.</li><li>Tiếp tục căn chỉnh theo hướng dẫn nhận được từ Camera Scan Auto Solver.</li></ol><div class="lesson-tip">Tầng cuối có nhiều trường hợp khác nhau. Hai công thức phía trên xử lý dấu cộng và hướng góc; chúng không tự giải mọi trường hợp hoán vị cuối cùng. Auto Solver có thể hỗ trợ kiểm tra phần còn lại.</div></div>`}
 };
 function openLesson(key){
  const lesson=lessonData[key];if(!lesson)return;
@@ -1001,14 +949,6 @@ document.querySelectorAll('.lesson-card').forEach(card=>{
  card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openLesson(card.dataset.lesson)}});
 });
 $('closeLesson').addEventListener('click',()=>{$('lessonDetail').hidden=true;document.querySelectorAll('.lesson-card').forEach(card=>card.setAttribute('aria-expanded','false'))});
-$('lessonContent').addEventListener('click',event=>{
- const simButton=event.target.closest('[data-sim]');if(simButton){beginLessonSimulation(simButton.dataset.sim,$('lessonTitle').textContent);return;}
- const button=event.target.closest('[data-alg]');if(!button)return;
- $('algorithm').value=button.dataset.alg;loadAlgorithm();navigatePage('algorithms');
-});
-document.querySelectorAll('[data-alg]').forEach(button=>button.addEventListener('click',()=>{
-$('algorithm').value=button.dataset.alg;loadAlgorithm();navigatePage('algorithms');
-}));
 window.addEventListener('keydown',event=>{
 if(event.code==='Space' && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement) && !event.altKey && !event.ctrlKey && !event.metaKey){
   event.preventDefault();toggleTimer();return;
@@ -1024,7 +964,6 @@ if(event.ctrlKey||event.metaKey){
 }
 if(event.key.toLowerCase()==='n'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();$('scramble').click();return;}
 if(event.key.toLowerCase()==='c'&&!event.ctrlKey&&!event.metaKey){if(latestScramble.length){event.preventDefault();GenUI.copy(latestScramble.join(' '));$('status').textContent='Đã chép scramble gần nhất.';}return;}
-if(event.key==='/'&&!event.ctrlKey&&!event.metaKey){event.preventDefault();$('algorithm').focus();$('algorithm').select();return;}
 const key=event.key.toUpperCase();if(!'RLUDFB'.includes(key))return;
 event.preventDefault();execute([key+(event.shiftKey?"'":'')],{label:'Đã xoay'});
 });
