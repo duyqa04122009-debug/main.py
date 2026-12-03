@@ -299,6 +299,23 @@ header#top,main,footer{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){#page-home .hero h1,#page-home .home-intro h2,#page-home .home-bottom h3,#page-home .hero:before,#page-home .home-intro:after{animation:none!important}.reveal-on-scroll{opacity:1;transform:none;transition:none}}
 
 
+
+/* Puzzle library search and filters */
+.puzzle-library-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px}
+.puzzle-search{display:flex;align-items:center;gap:8px;min-width:180px;max-width:290px;flex:1;padding:0 12px;height:39px;border:1px solid #e2e8f1;border-radius:11px;background:#fff;color:#8491a4}
+.puzzle-search span{font-size:21px;line-height:1}
+.puzzle-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#263244;font:inherit;font-size:11px}
+.puzzle-filters{display:flex;flex-wrap:wrap;gap:6px}
+.puzzle-filter{border:1px solid #e3e9f1;background:#fff;color:#718096;border-radius:20px;padding:8px 11px;font-size:9px;font-weight:800;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.puzzle-filter:hover{transform:translateY(-2px)}
+.puzzle-filter.active{background:#263d69;border-color:#263d69;color:#fff}
+.puzzle-empty{padding:20px;text-align:center;color:#8591a2;font-size:12px}
+.puzzle-showcase-card[hidden]{display:none!important}
+body.dark .puzzle-search,body.dark .puzzle-filter{background:#1b2533;border-color:#354255;color:#c4cedb}
+body.dark .puzzle-search input{color:#edf2fa}
+body.dark .puzzle-filter.active{background:#5475b6;border-color:#5475b6;color:white}
+@media(max-width:520px){.puzzle-library-tools{align-items:stretch;flex-direction:column}.puzzle-search{max-width:none;width:auto}.puzzle-filters{display:grid;grid-template-columns:repeat(3,1fr)}.puzzle-filter{padding:9px 5px}}
+
 /* Homepage puzzle gallery */
 .puzzle-showcase{margin-top:34px;padding-top:27px;border-top:1px solid #e4eaf2}
 .puzzle-showcase-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:17px}
@@ -402,13 +419,22 @@ body.dark .puzzle-status.ready{background:#244b3c;color:#a8efd0}
 </div>
 <section class="puzzle-showcase" aria-labelledby="puzzleShowcaseTitle">
   <div class="puzzle-showcase-heading"><div><span class="home-kicker">EXPLORE THE PUZZLES</span><h2 id="puzzleShowcaseTitle">Khám phá các loại Rubik</h2><p>Từ những khối cơ bản đến các thử thách biến thể. Chọn một khối để xem tình trạng hỗ trợ trên CubeLab.</p></div><span class="puzzle-count">06 PUZZLES</span></div>
+  <div class="puzzle-library-tools">
+    <label class="puzzle-search"><span aria-hidden="true">⌕</span><input id="puzzleSearch" type="search" placeholder="Tìm Rubik: 2×2, Pyraminx..." autocomplete="off" aria-label="Tìm loại Rubik"></label>
+    <div class="puzzle-filters" role="group" aria-label="Lọc loại Rubik">
+      <button type="button" class="puzzle-filter active" data-puzzle-filter="all" aria-pressed="true">Tất cả</button>
+      <button type="button" class="puzzle-filter" data-puzzle-filter="ready" aria-pressed="false">Đang hỗ trợ</button>
+      <button type="button" class="puzzle-filter" data-puzzle-filter="soon" aria-pressed="false">Sắp ra mắt</button>
+    </div>
+  </div>
+  <p class="puzzle-empty" id="puzzleEmpty" hidden>Không tìm thấy loại Rubik phù hợp.</p>
   <div class="puzzle-showcase-grid">
-    <article class="puzzle-showcase-card featured"><div class="puzzle-art art-333" aria-hidden="true"><span>🧊</span><i>3×3</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">CƠ BẢN · PHỔ BIẾN</span><h3>Rubik 3×3</h3><p>Khối lập phương kinh điển, có mô phỏng 3D và Camera Scan.</p><a href="#camera" data-page="camera">Mở Camera Scan <b>↗</b></a></div><span class="puzzle-status ready">ĐANG HỖ TRỢ</span></article>
-    <article class="puzzle-showcase-card"><div class="puzzle-art art-222" aria-hidden="true"><span>◻️</span><i>2×2</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">NHẬP MÔN</span><h3>Pocket Cube 2×2</h3><p>Phiên bản gọn nhẹ, tập trung vào cách sắp xếp các góc.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
-    <article class="puzzle-showcase-card"><div class="puzzle-art art-444" aria-hidden="true"><span>🧩</span><i>4×4</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">NÂNG CAO</span><h3>Rubik 4×4</h3><p>Nhiều lớp hơn, có các bước ghép tâm và ghép cạnh.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
-    <article class="puzzle-showcase-card"><div class="puzzle-art art-pyr" aria-hidden="true"><span>🔺</span><i>PYRA</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">BIẾN THỂ TAM GIÁC</span><h3>Pyraminx</h3><p>Khối chóp tam giác với cách xoay khác Rubik lập phương.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
-    <article class="puzzle-showcase-card"><div class="puzzle-art art-skewb" aria-hidden="true"><span>💠</span><i>SKEWB</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">BIẾN THỂ GÓC XOAY</span><h3>Skewb</h3><p>Thử thách xoay theo các góc chéo độc đáo.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
-    <article class="puzzle-showcase-card"><div class="puzzle-art art-mega" aria-hidden="true"><span>⬡</span><i>MEGA</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">THỬ THÁCH LỚN</span><h3>Megaminx</h3><p>Khối đa diện 12 mặt, dành cho người thích thử thách dài hơi.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
+    <article class="puzzle-showcase-card featured" data-puzzle-name="rubik 3x3 3x3 rubik ba ba ba" data-puzzle-status="ready"><div class="puzzle-art art-333" aria-hidden="true"><span>🧊</span><i>3×3</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">CƠ BẢN · PHỔ BIẾN</span><h3>Rubik 3×3</h3><p>Khối lập phương kinh điển, có mô phỏng 3D và Camera Scan.</p><a href="#camera" data-page="camera">Mở Camera Scan <b>↗</b></a></div><span class="puzzle-status ready">ĐANG HỖ TRỢ</span></article>
+    <article class="puzzle-showcase-card" data-puzzle-name="pocket cube 2x2 rubik 2x2" data-puzzle-status="soon"><div class="puzzle-art art-222" aria-hidden="true"><span>◻️</span><i>2×2</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">NHẬP MÔN</span><h3>Pocket Cube 2×2</h3><p>Phiên bản gọn nhẹ, tập trung vào cách sắp xếp các góc.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
+    <article class="puzzle-showcase-card" data-puzzle-name="rubik 4x4 4x4" data-puzzle-status="soon"><div class="puzzle-art art-444" aria-hidden="true"><span>🧩</span><i>4×4</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">NÂNG CAO</span><h3>Rubik 4×4</h3><p>Nhiều lớp hơn, có các bước ghép tâm và ghép cạnh.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
+    <article class="puzzle-showcase-card" data-puzzle-name="pyraminx pyra tam giac" data-puzzle-status="soon"><div class="puzzle-art art-pyr" aria-hidden="true"><span>🔺</span><i>PYRA</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">BIẾN THỂ TAM GIÁC</span><h3>Pyraminx</h3><p>Khối chóp tam giác với cách xoay khác Rubik lập phương.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
+    <article class="puzzle-showcase-card" data-puzzle-name="skewb" data-puzzle-status="soon"><div class="puzzle-art art-skewb" aria-hidden="true"><span>💠</span><i>SKEWB</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">BIẾN THỂ GÓC XOAY</span><h3>Skewb</h3><p>Thử thách xoay theo các góc chéo độc đáo.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
+    <article class="puzzle-showcase-card" data-puzzle-name="megaminx mega 12 mat" data-puzzle-status="soon"><div class="puzzle-art art-mega" aria-hidden="true"><span>⬡</span><i>MEGA</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">THỬ THÁCH LỚN</span><h3>Megaminx</h3><p>Khối đa diện 12 mặt, dành cho người thích thử thách dài hơi.</p><span class="puzzle-coming">ĐANG LÊN KẾ HOẠCH</span></div><span class="puzzle-status">SẮP RA MẮT</span></article>
   </div>
   <p class="puzzle-showcase-note">Lưu ý: hiện tại CubeLab mới hỗ trợ giải tự động qua Camera Scan cho Rubik 3×3. Các khối còn lại đang được giới thiệu trước, chưa bật chức năng quét hoặc giải.</p>
 </section>
@@ -585,6 +611,28 @@ const $=id=>document.getElementById(id);
   });
  },{threshold:.12});
  targets.forEach(el=>observer.observe(el));
+ const puzzleCards=[...home.querySelectorAll('.puzzle-showcase-card')];
+ const puzzleSearch=home.querySelector('#puzzleSearch');
+ const puzzleFilters=[...home.querySelectorAll('[data-puzzle-filter]')];
+ const puzzleEmpty=home.querySelector('#puzzleEmpty');
+ let puzzleFilter='all';
+ const filterPuzzles=()=>{
+  const query=(puzzleSearch?.value||'').trim().toLocaleLowerCase('vi');
+  let visible=0;
+  puzzleCards.forEach(card=>{
+   const matchesName=(card.dataset.puzzleName||'').toLocaleLowerCase('vi').includes(query);
+   const matchesStatus=puzzleFilter==='all'||card.dataset.puzzleStatus===puzzleFilter;
+   const show=matchesName&&matchesStatus;
+   card.hidden=!show;if(show)visible++;
+  });
+  if(puzzleEmpty)puzzleEmpty.hidden=visible!==0;
+ };
+ puzzleSearch?.addEventListener('input',filterPuzzles);
+ puzzleFilters.forEach(button=>button.addEventListener('click',()=>{
+  puzzleFilter=button.dataset.puzzleFilter;
+  puzzleFilters.forEach(item=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});
+  filterPuzzles();
+ }));
  const cards=home.querySelectorAll('.home-feature');
  const finePointer=matchMedia('(hover:hover) and (pointer:fine)').matches;
  if(finePointer)cards.forEach(card=>{
