@@ -40,6 +40,14 @@ body.dark .timer-display.inspection-warning{color:#fbbf24!important}
 .scan-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 @media(max-width:720px){.scan-layout{grid-template-columns:1fr}.scan-grid{max-width:190px}}
 .brand{font-size:22px;font-weight:850;letter-spacing:-1px;color:#17202d;text-decoration:none}.brand span{color:#8491a3;font-weight:500}
+.app-page{display:none;animation:pageEnter .38s cubic-bezier(.2,.7,.2,1) both}.app-page.active{display:block}@keyframes pageEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.site-menu summary,.btn,.move,.home-feature,.step,.scramble-copy,.solve-scramble{transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}.site-menu summary:hover,.btn:hover:not(:disabled),.move:hover,.home-feature:hover,.step:hover{transform:translateY(-2px);box-shadow:0 8px 22px #26354a18}.btn:active,.move:active,.home-feature:active,.step button:active{transform:scale(.97)}button:focus-visible,a:focus-visible{outline:3px solid #91b4ff;outline-offset:3px}
+.home-intro{margin-top:26px;padding:clamp(22px,5vw,48px);border:1px solid #e7ebf0;border-radius:22px;background:linear-gradient(135deg,#fff 0%,#f4f7fc 100%);box-shadow:0 16px 44px #1c2b3a0a}.home-kicker{font-size:10px;letter-spacing:.18em;font-weight:850;color:#6680b1}.home-intro>h2{font-size:clamp(25px,4vw,38px);max-width:700px;line-height:1.18;margin:12px 0}.home-intro>p{max-width:720px;color:#788496;font-size:13px;line-height:1.8}.home-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}.home-feature{min-height:180px;text-align:left;border:1px solid #e4eaf2;border-radius:14px;padding:17px;background:#fff;color:#263449;display:flex;flex-direction:column;align-items:flex-start;gap:10px}.home-feature>span{font-size:10px;letter-spacing:.12em;color:#8096bd;font-weight:850}.home-feature b{font-size:14px}.home-feature small{font-size:11px;line-height:1.65;color:#8490a0}.home-feature em{margin-top:auto;font-size:10px;font-style:normal;font-weight:800;color:#4269b0}.home-bottom{margin-top:22px;padding-top:20px;border-top:1px solid #e4eaf2;display:flex;align-items:center;justify-content:space-between;gap:16px}.home-bottom h3{font-size:18px;margin:10px 0 4px}.home-bottom p{font-size:11px;color:#8591a1;margin:0}
+.lesson-playback{margin-top:14px;padding:16px;border:1px solid #dfe7f4;border-radius:13px;background:linear-gradient(145deg,#f7faff,#fff)}.lesson-playback[hidden]{display:none}.lesson-playback-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.lesson-playback-top h3{font-size:15px;margin:8px 0}.lesson-playback-sequence{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.lesson-playback-sequence span{padding:6px 9px;border:1px solid #e2e8f0;border-radius:7px;font:700 12px ui-monospace,monospace;background:#fff;color:#6c7889}.lesson-playback-sequence span.done{background:#eaf1ff;border-color:#9cb6e8;color:#315ba7}.lesson-playback-sequence span.current{outline:2px solid #6c91d5;color:#234b97}.lesson-playback-actions{display:flex;flex-wrap:wrap;gap:7px}
+body.dark .home-intro{background:linear-gradient(135deg,#1b2533,#202d40);border-color:#354255}body.dark .home-intro>p,body.dark .home-bottom p{color:#a5b0c0}body.dark .home-feature{background:#202c3c;border-color:#354255;color:#e5edf7}body.dark .home-feature small{color:#a5b0c0}body.dark .home-bottom{border-color:#354255}body.dark .lesson-playback{background:#202b3b;border-color:#3a485d}body.dark .lesson-playback-sequence span{background:#263448;border-color:#43536a;color:#dce6f4}body.dark .lesson-playback-sequence span.done{background:#29436c;color:#dceaff}
+@media(max-width:850px){.home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.home-feature-grid{grid-template-columns:1fr}.home-feature{min-height:140px}.home-bottom{align-items:flex-start;flex-direction:column}.home-bottom .btn{width:100%}}
+
 nav{display:flex;gap:24px;color:#687282;font-size:13px;font-weight:650}nav a{color:inherit;text-decoration:none}nav a:hover{color:#2859bd}
 .tag{display:inline-block;background:#eaf0ff;color:#355cba;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800;letter-spacing:.04em}
 main{max-width:1180px;margin:auto;padding:42px 22px 68px}
@@ -150,19 +158,18 @@ body.dark .note{background:#202b3b}
 <body>
 <header id="top">
 <a class="brand" href="#top" aria-label="CubeLab trang chủ">cube<span>lab</span></a>
-<nav aria-label="Điều hướng"><a href="#cube">Rubik 3D</a><a href="#moves">Phòng xoay</a><a href="#algorithmPanel">Công thức</a><a href="#timer">Đồng hồ</a><a href="#learn">Hướng dẫn</a></nav>
+<nav aria-label="Điều hướng"><a href="#top" data-page="home">Trang chủ</a></nav>
 <button class="btn secondary theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện">☾ Giao diện tối</button>
 <span class="tag">BETA · PHASE 2</span>
 <details class="site-menu">
 <summary aria-label="Mở menu điều hướng"><span></span><span></span><span></span></summary>
 <div class="menu-panel">
-<a href="#top">⌂ Trang chủ</a>
-<a href="#cube">◈ Khối Rubik 3D</a>
-<a href="#moves">↻ Phòng xoay Rubik</a>
-<a href="#algorithmPanel">⌘ Nhập công thức</a>
-<a href="#timer">◷ Đồng hồ bấm giờ</a>
-<a href="#learn">▤ Hướng dẫn người mới</a>
-<a href="#cameraScan">📷 Camera Scan · Beta</a>
+<a href="#top" data-page="home">⌂ Trang chủ</a>
+<a href="#cube" data-page="rubik">◈ Khối Rubik 3D & phòng xoay</a>
+<a href="#algorithmPanel" data-page="algorithms">⌘ Công thức & Auto Solver</a>
+<a href="#cameraScan" data-page="camera">📷 Camera Scan · Beta</a>
+<a href="#timer" data-page="timer">◷ Đồng hồ bấm giờ</a>
+<a href="#learn" data-page="lessons">▤ Hướng dẫn giải Rubik</a>
 <div class="menu-divider"></div>
 <div class="menu-social-title">Kết nối với CubeLab</div>
 <!-- Thay href="#" bên dưới bằng đường dẫn mạng xã hội của bạn. -->
@@ -175,6 +182,7 @@ body.dark .note{background:#202b3b}
 </details>
 </header>
 <main>
+<div class="app-page active" id="page-home">
 <section class="hero">
 <div class="hero-copy">
 <div class="eyebrow">LEARN · EXPLORE · SOLVE</div>
@@ -189,6 +197,20 @@ body.dark .note{background:#202b3b}
 </div>
 
 </section>
+<section class="home-intro">
+<div class="home-kicker">CUBELAB · LEARN BY DOING</div>
+<h2>Một nơi để học, thử nghiệm và chinh phục Rubik 3×3</h2>
+<p>CubeLab đưa khối Rubik lên không gian 3D ngay trong trình duyệt. Bạn có thể tìm hiểu từng bước giải, quan sát chuyển động, luyện công thức và theo dõi thời gian của mình.</p>
+<div class="home-feature-grid">
+<button class="home-feature" data-page="rubik"><span>01</span><b>Khối Rubik 3D</b><small>Xoay từng mặt, trộn khối và quan sát khối từ mọi góc.</small><em>Mở phòng Rubik →</em></button>
+<button class="home-feature" data-page="lessons"><span>02</span><b>Học cách giải</b><small>Học theo từng tầng với hướng dẫn và mô phỏng từng nước đi.</small><em>Bắt đầu học →</em></button>
+<button class="home-feature" data-page="algorithms"><span>03</span><b>Công thức & bộ giải</b><small>Thử thuật toán, xem từng bước và tìm lời giải tự động.</small><em>Khám phá công cụ →</em></button>
+<button class="home-feature" data-page="timer"><span>04</span><b>Speed Timer</b><small>Luyện tốc độ, inspection 15 giây và theo dõi thành tích.</small><em>Luyện tập ngay →</em></button>
+</div>
+<div class="home-bottom"><div><span class="tag">DÀNH CHO NGƯỜI MỚI VÀ NGƯỜI ĐANG LUYỆN TẬP</span><h3>Bắt đầu từ một bước xoay nhỏ.</h3><p>Mở menu ba gạch ở góc trên để chuyển đến bất kỳ chức năng nào.</p></div><button class="btn" data-page="lessons">Khám phá bài học</button></div>
+</section>
+</div>
+<div class="app-page" id="page-rubik">
 <section class="workspace">
 <div class="card" id="cube">
 <div class="stage"><div class="stage-label">VIRTUAL CUBE / 3D VIEW</div><button class="btn secondary" id="resetView" type="button" style="position:absolute;top:10px;right:10px;z-index:2;padding:7px 9px">↺ Góc nhìn mặc định</button><canvas id="scene" aria-label="Khối Rubik 3D có thể kéo để xoay góc nhìn"></canvas><div class="stage-foot"><span>KÉO ĐỂ XOAY GÓC NHÌN</span><span>CUỘN ĐỂ ZOOM</span></div></div>
@@ -202,6 +224,13 @@ body.dark .note{background:#202b3b}
 <button class="btn" id="scramble">Trộn Rubik</button><button class="btn secondary" id="undo">↶ Hoàn tác</button><button class="btn secondary" id="redo">↷ Làm lại</button><button class="btn secondary" id="reset">Đặt lại</button>
 </div>
 <div class="history" id="history" aria-label="Lịch sử nước đi"><span class="chip">Chưa có nước đi</span></div>
+<div class="lesson-playback" id="lessonPlayback" hidden>
+<div class="lesson-playback-top"><div><span class="tag">3D STEP SIMULATOR</span><h3 id="lessonPlaybackTitle">Mô phỏng bài học</h3></div><button class="btn secondary" id="closeLessonPlayback" type="button">Đóng</button></div>
+<p class="sub" id="lessonPlaybackHint">Chọn bước tiếp theo để quan sát khối Rubik xoay trực tiếp.</p>
+<div class="lesson-playback-sequence" id="lessonPlaybackSequence"></div>
+<div class="lesson-playback-actions"><button class="btn secondary" id="lessonSimBack" type="button" disabled>← Lùi bước</button><button class="btn" id="lessonSimNext" type="button">Bước tiếp →</button><button class="btn secondary" id="lessonSimPlay" type="button">▶ Tự chạy</button><button class="btn secondary" id="lessonSimReset" type="button" disabled>↺ Đặt lại mô phỏng</button></div>
+<p class="status" id="lessonPlaybackStatus" aria-live="polite">Chưa thực hiện bước nào.</p>
+</div>
 <div class="scramble-box">
   <div class="scramble-head"><strong>CÔNG THỨC TRỘN GẦN NHẤT</strong><div class="scramble-tools"><button type="button" class="scramble-copy" id="copyScramble" disabled>Chép công thức</button><button type="button" class="solve-scramble" id="solveScramble" disabled>Hoàn tác scramble</button></div></div>
   <div class="scramble-sequence" id="scrambleSequence">Nhấn “Trộn Rubik” để tạo công thức.</div>
@@ -210,6 +239,9 @@ body.dark .note{background:#202b3b}
 <p class="status" id="status" aria-live="polite">Sẵn sàng. Thử xoay mặt R hoặc trộn khối nhé.</p>
 <p class="sub keyboard-hint">Phím tắt: N = trộn khối · C = chép scramble gần nhất · / = nhập công thức · Space = đồng hồ.</p>
 </div>
+</section>
+</div>
+<div class="app-page" id="page-algorithms">
 <div class="card" id="algorithmPanel">
 <h2>Algorithm Visualizer</h2><p class="sub">Nhập công thức rồi phát toàn bộ hoặc xem từng nước đi.</p>
 <div class="input-row"><input id="algorithm" value="R U R' U'" aria-label="Công thức Rubik" spellcheck="false" autocomplete="off"></div>
@@ -227,7 +259,8 @@ body.dark .note{background:#202b3b}
 <div class="progress"><span id="progressBar"></span></div>
 <p class="status" id="algoStatus" aria-live="polite">Hỗ trợ R L U D F B, dấu ' và số 2. Tối đa 60 nước đi.</p>
 </div>
-</section>
+</div>
+<div class="app-page" id="page-camera">
 <section class="card" id="cameraScan" style="margin-top:16px">
   <h2>Camera Scan · Beta</h2>
   <p class="sub">Dùng camera để lấy mẫu màu 9 ô trên từng mặt. Đây là bước thử nghiệm nhận diện màu; dữ liệu quét chưa được dùng để tự giải Rubik.</p>
@@ -266,6 +299,8 @@ body.dark .note{background:#202b3b}
     </div>
   </div>
 </section>
+</div>
+<div class="app-page" id="page-timer">
 <section class="card timer-card" id="timer">
   <h2>Speed Timer</h2>
   <p class="sub">Luyện tốc độ giải. Space: bắt đầu/dừng · I: kiểm tra 15 giây · Esc: hủy kiểm tra.</p>
@@ -293,6 +328,8 @@ body.dark .note{background:#202b3b}
   </div>
   <p class="status">Lịch sử được lưu trên trình duyệt của thiết bị này. Dữ liệu không tự đồng bộ sang thiết bị khác.</p>
 </section>
+</div>
+<div class="app-page" id="page-lessons">
 <section id="learn" class="steps" aria-label="Các bài học giải Rubik">
 <article class="step lesson-card" data-lesson="first" role="button" tabindex="0" aria-controls="lessonDetail" aria-expanded="false"><span class="tag">01 · FIRST LAYER</span><p><b>Tầng đầu tiên</b></p><p>Hoàn thành dấu cộng trắng, sau đó đưa bốn góc trắng về đúng vị trí.</p><button type="button" data-lesson="first">Xem cách giải</button></article>
 <article class="step lesson-card" data-lesson="second" role="button" tabindex="0" aria-controls="lessonDetail" aria-expanded="false"><span class="tag">02 · SECOND LAYER</span><p><b>Tầng thứ hai</b></p><p>Đưa bốn viên cạnh không có màu vàng vào đúng vị trí ở tầng giữa.</p><button type="button" data-lesson="second">Xem cách giải</button></article>
@@ -303,6 +340,7 @@ body.dark .note{background:#202b3b}
 <div id="lessonContent"></div>
 </section>
 <div class="note">Mẹo: R/L/U/D/F/B là sáu mặt; dấu ' là xoay ngược, số 2 là 180°. Phím R/L/U/D/F/B để xoay, Shift + phím để xoay ngược, Ctrl/⌘ + Z để hoàn tác, Ctrl/⌘ + Y để làm lại, Space để điều khiển đồng hồ.</div>
+</div>
 </main>
 <footer>CubeLab · Minimal Modern · Made for curious cube learners</footer>
 <script type="module">
@@ -310,6 +348,17 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const $=id=>document.getElementById(id);
+
+function navigatePage(name){
+ const target=document.getElementById('page-'+name);if(!target)return;
+ document.querySelectorAll('.app-page').forEach(page=>page.classList.toggle('active',page===target));
+ document.querySelector('.site-menu')?.removeAttribute('open');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('[data-page]').forEach(link=>link.addEventListener('click',event=>{
+ event.preventDefault();navigatePage(link.dataset.page);
+}));
+
 // Camera Scan beta: sample nine color patches from the live video frame.
 let scanStream=null;
 const scannedFaces={};
@@ -867,6 +916,64 @@ $('playSolution').addEventListener('click',async()=>{
 });
 $('copySolution').addEventListener('click',()=>{if(solverSolution.length)GenUI.copy(solverSolution.join(' '))});
 
+
+let lessonSimulationMoves=[],lessonSimulationIndex=0,lessonSimulationPlaying=false;
+function renderLessonSimulation(){
+ const panel=$('lessonPlayback');panel.hidden=!lessonSimulationMoves.length;
+ $('lessonPlaybackSequence').innerHTML='';
+ lessonSimulationMoves.forEach((move,index)=>{
+  const item=document.createElement('span');item.textContent=move;
+  if(index<lessonSimulationIndex)item.classList.add('done');
+  if(index===lessonSimulationIndex)item.classList.add('current');
+  $('lessonPlaybackSequence').append(item);
+ });
+ $('lessonSimBack').disabled=lessonSimulationIndex===0;
+ $('lessonSimNext').disabled=lessonSimulationIndex>=lessonSimulationMoves.length;
+ $('lessonSimReset').disabled=lessonSimulationIndex===0;
+ $('lessonPlaybackStatus').textContent='Tiến độ mô phỏng: '+lessonSimulationIndex+' / '+lessonSimulationMoves.length+' nước đi.';
+}
+async function beginLessonSimulation(formula,title){
+ let moves;try{moves=parseAlgorithm(formula)}catch(error){$('status').textContent=error.message;return}
+ if(!moves.length)return;
+ lessonSimulationMoves=moves;lessonSimulationIndex=0;lessonSimulationPlaying=false;
+ $('lessonPlaybackTitle').textContent=title||'Mô phỏng công thức';
+ $('lessonPlaybackHint').textContent='Khối 3D bên trên sẽ xoay theo từng ký hiệu. Bạn có thể tiến, lùi hoặc tự chạy; mô phỏng tác động lên trạng thái khối hiện tại.';
+ navigatePage('rubik');renderLessonSimulation();
+ $('lessonPlayback').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('lessonSimNext').addEventListener('click',async()=>{
+ if(lessonSimulationPlaying||busy||lessonSimulationIndex>=lessonSimulationMoves.length)return;
+ const move=lessonSimulationMoves[lessonSimulationIndex];
+ const ok=await execute([move],{record:false,label:'Mô phỏng bài học'});
+ if(ok){lessonSimulationIndex++;renderLessonSimulation();}
+});
+$('lessonSimBack').addEventListener('click',async()=>{
+ if(lessonSimulationPlaying||busy||lessonSimulationIndex<=0)return;
+ const move=inverseMove(lessonSimulationMoves[lessonSimulationIndex-1]);
+ const ok=await execute([move],{record:false,label:'Lùi mô phỏng'});
+ if(ok){lessonSimulationIndex--;renderLessonSimulation();}
+});
+$('lessonSimReset').addEventListener('click',async()=>{
+ if(lessonSimulationPlaying||busy||lessonSimulationIndex<=0)return;
+ const reverse=lessonSimulationMoves.slice(0,lessonSimulationIndex).reverse().map(inverseMove);
+ const ok=await execute(reverse,{record:false,label:'Đặt lại mô phỏng'});
+ if(ok){lessonSimulationIndex=0;renderLessonSimulation();}
+});
+$('lessonSimPlay').addEventListener('click',async()=>{
+ if(lessonSimulationPlaying||busy)return;
+ lessonSimulationPlaying=true;$('lessonSimPlay').disabled=true;
+ while(lessonSimulationIndex<lessonSimulationMoves.length&&lessonSimulationPlaying){
+  const ok=await execute([lessonSimulationMoves[lessonSimulationIndex]],{record:false,label:'Mô phỏng bài học'});
+  if(!ok)break;
+  lessonSimulationIndex++;renderLessonSimulation();
+  await new Promise(resolve=>setTimeout(resolve,520));
+ }
+ lessonSimulationPlaying=false;$('lessonSimPlay').disabled=false;
+});
+$('closeLessonPlayback').addEventListener('click',()=>{
+ lessonSimulationPlaying=false;lessonSimulationMoves=[];lessonSimulationIndex=0;$('lessonPlayback').hidden=true;
+});
+
 const lessonData={
  first:{tag:'01 · FIRST LAYER',title:'Giải tầng đầu tiên',html:`<div class="lesson-content"><h3>Bước 1 — Tạo dấu cộng trắng</h3><ol><li>Tìm bốn viên cạnh có màu trắng (mỗi viên có hai màu).</li><li>Đưa từng viên cạnh trắng lên mặt trắng, đồng thời ghép màu còn lại trùng với tâm của mặt bên.</li><li>Kiểm tra dấu cộng: cả bốn cạnh phải khớp màu với bốn tâm xung quanh.</li></ol><h3>Bước 2 — Đưa bốn góc trắng vào đúng chỗ</h3><ol><li>Tìm viên góc có màu trắng và xác định vị trí đúng dựa trên hai màu còn lại.</li><li>Đưa vị trí cần lắp xuống góc trước-phải-dưới, đặt viên góc ngay phía trên nó.</li><li>Lặp công thức bên dưới đến khi góc vào đúng vị trí. Xoay U để chuyển sang góc tiếp theo.</li></ol><div class="lesson-formula"><code>R' D' R D</code><button type="button" data-alg="R' D' R D">Thực hành công thức</button></div><div class="lesson-tip">Giữ mặt trắng ở dưới khi lắp góc. Nếu viên góc đã nằm dưới nhưng sai hướng, vẫn có thể dùng công thức để đưa nó lên rồi lắp lại.</div></div>`},
  second:{tag:'02 · SECOND LAYER',title:'Giải tầng thứ hai',html:`<div class="lesson-content"><h3>Bước 1 — Tìm viên cạnh phù hợp</h3><ol><li>Giữ mặt trắng ở dưới và mặt vàng ở trên.</li><li>Tìm trên tầng trên một viên cạnh không có màu vàng.</li><li>Xoay U để màu hướng ra trước trùng với tâm mặt trước.</li><li>Nhìn màu còn lại của viên cạnh: nếu cần đưa sang phải, dùng công thức phải; nếu cần đưa sang trái, dùng công thức trái.</li></ol><h3>Đưa cạnh sang phải</h3><div class="lesson-formula"><code>U R U' R' U' F' U F</code><button type="button" data-alg="U R U' R' U' F' U F">Thực hành công thức</button></div><h3>Đưa cạnh sang trái</h3><div class="lesson-formula"><code>U' L' U L U F U' F'</code><button type="button" data-alg="U' L' U L U F U' F'">Thực hành công thức</button></div><div class="lesson-tip">Nếu tầng giữa có viên cạnh bị lắp sai, dùng một trong hai công thức để đẩy viên đó lên tầng trên, sau đó lắp lại đúng cách.</div></div>`},
@@ -875,6 +982,10 @@ const lessonData={
 function openLesson(key){
  const lesson=lessonData[key];if(!lesson)return;
  $('lessonTag').textContent=lesson.tag;$('lessonTitle').textContent=lesson.title;$('lessonContent').innerHTML=lesson.html;
+ $('lessonContent').querySelectorAll('.lesson-formula').forEach(block=>{
+  const code=block.querySelector('code');if(!code)return;
+  const sim=document.createElement('button');sim.type='button';sim.className='lesson-sim-button';sim.textContent='▶ Mô phỏng từng bước trên Rubik 3D';sim.dataset.sim=code.textContent.trim();block.append(sim);
+ });
  $('lessonDetail').hidden=false;
  document.querySelectorAll('.lesson-card').forEach(card=>card.setAttribute('aria-expanded',String(card.dataset.lesson===key)));
  $('lessonDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -885,11 +996,12 @@ document.querySelectorAll('.lesson-card').forEach(card=>{
 });
 $('closeLesson').addEventListener('click',()=>{$('lessonDetail').hidden=true;document.querySelectorAll('.lesson-card').forEach(card=>card.setAttribute('aria-expanded','false'))});
 $('lessonContent').addEventListener('click',event=>{
+ const simButton=event.target.closest('[data-sim]');if(simButton){beginLessonSimulation(simButton.dataset.sim,$('lessonTitle').textContent);return;}
  const button=event.target.closest('[data-alg]');if(!button)return;
- $('algorithm').value=button.dataset.alg;loadAlgorithm();document.querySelector('#algorithmPanel').scrollIntoView({behavior:'smooth',block:'center'});
+ $('algorithm').value=button.dataset.alg;loadAlgorithm();navigatePage('algorithms');
 });
 document.querySelectorAll('[data-alg]').forEach(button=>button.addEventListener('click',()=>{
-$('algorithm').value=button.dataset.alg;loadAlgorithm();document.querySelector('#moves').scrollIntoView({behavior:'smooth',block:'center'});
+$('algorithm').value=button.dataset.alg;loadAlgorithm();navigatePage('algorithms');
 }));
 window.addEventListener('keydown',event=>{
 if(event.code==='Space' && !(event.target instanceof HTMLInputElement) && !(event.target instanceof HTMLTextAreaElement) && !event.altKey && !event.ctrlKey && !event.metaKey){
