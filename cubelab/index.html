@@ -149,6 +149,34 @@ body.dark .note{background:#202b3b}
 @media(max-width:780px){.theme-toggle{font-size:10px;padding:8px 9px}}
 @media(max-width:420px){.scramble-controls{align-items:stretch}.scramble-length-label{width:100%}#scrambleLength{max-width:none;flex:1}}
 
+
+/* Camera Scan puzzle picker */
+.scan-picker{margin:18px 0 20px;padding:clamp(16px,3vw,24px);border:1px solid #e3e9f2;border-radius:16px;background:linear-gradient(145deg,#f8faff,#fff)}
+.scan-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.scan-picker-head p{font-size:11px;line-height:1.65;color:#8390a2;margin:6px 0 0;max-width:520px}
+.scan-puzzle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scan-puzzle{position:relative;min-height:132px;text-align:left;border:1px solid #e1e7ef;border-radius:13px;padding:14px;background:#fff;color:#263449;display:flex;flex-direction:column;align-items:flex-start;gap:7px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.scan-puzzle:not(:disabled):hover{transform:translateY(-3px);border-color:#8ca9e5;box-shadow:0 10px 24px #294b8418}
+.scan-puzzle:disabled{cursor:not-allowed;opacity:.66;background:#f4f6f9}
+.scan-puzzle .puzzle-icon{font-size:27px;line-height:1.2}
+.scan-puzzle b{font-size:13px}.scan-puzzle small{font-size:10px;line-height:1.45;color:#8290a2}
+.scan-puzzle em{margin-top:auto;font-size:9px;font-style:normal;font-weight:850;letter-spacing:.05em;color:#4268ae}
+.scan-puzzle:disabled em{color:#9aa4b2}
+.scan-picker[hidden],#scanWorkspace[hidden]{display:none!important}
+.scan-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.scan-workspace-head p{margin:4px 0 0;font-size:10px;color:#8994a4}
+.scan-step-track{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 15px}
+.scan-step-track span{font-size:9px;font-weight:800;color:#718096;background:#f0f3f7;padding:6px 9px;border-radius:20px}
+.scan-step-track span.current{background:#e8efff;color:#315ba7}
+body.dark .scan-picker{background:linear-gradient(145deg,#1b2636,#202c3c);border-color:#354255}
+body.dark .scan-picker-head p{color:#a5b0c0}
+body.dark .scan-puzzle{background:#202c3c;border-color:#3a485d;color:#e5edf7}
+body.dark .scan-puzzle:disabled{background:#1a2431}
+body.dark .scan-puzzle small,body.dark .scan-workspace-head p{color:#a5b0c0}
+body.dark .scan-step-track span{background:#29374a;color:#c4cedb}
+body.dark .scan-step-track span.current{background:#29436c;color:#dceaff}
+@media(max-width:620px){.scan-puzzle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scan-puzzle{min-height:120px}.scan-picker-head{flex-direction:column}}
+
 </style>
 <script type="importmap">
 {
@@ -246,8 +274,22 @@ body.dark .note{background:#202b3b}
 </div>
 <div class="app-page" id="page-camera">
 <section class="card" id="cameraScan" style="margin-top:16px">
-  <h2>Camera Scan · Beta</h2>
-  <p class="sub">Quét đủ 6 mặt Rubik, kiểm tra màu rồi nhấn Giải Rubik để nhận lời giải và hướng dẫn từng bước.</p>
+  <h2>Camera Scan · Trung tâm giải Rubik</h2>
+  <p class="sub">Chọn đúng loại khối trước khi bật camera. CubeLab sẽ chỉ mở quy trình quét tương ứng với bộ giải đã hỗ trợ.</p>
+  <div class="scan-picker" id="scanPuzzlePicker">
+    <div class="scan-picker-head"><div><span class="tag">BƯỚC 1 · CHỌN KHỐI</span><h2 style="margin-top:9px">Bạn muốn giải loại Rubik nào?</h2><p>Mỗi loại Rubik có cách nhận diện mặt và thuật toán riêng. Chọn loại khối để bắt đầu đúng quy trình, tránh nhầm lẫn khi quét.</p></div></div>
+    <div class="scan-puzzle-grid">
+      <button class="scan-puzzle" type="button" data-scan-puzzle="3x3"><span class="puzzle-icon">🧊</span><b>Rubik 3×3</b><small>Quét 6 mặt · kiểm tra màu · hướng dẫn từng nước</small><em>● ĐÃ HỖ TRỢ · BẮT ĐẦU</em></button>
+      <button class="scan-puzzle" type="button" disabled><span class="puzzle-icon">◻️</span><b>Pocket Cube 2×2</b><small>Quy trình quét và bộ giải riêng</small><em>SẮP RA MẮT</em></button>
+      <button class="scan-puzzle" type="button" disabled><span class="puzzle-icon">🧩</span><b>Rubik 4×4</b><small>Nhận diện 6 mặt với 4×4 ô mỗi mặt</small><em>SẮP RA MẮT</em></button>
+      <button class="scan-puzzle" type="button" disabled><span class="puzzle-icon">🔺</span><b>Pyraminx</b><small>Quét các mặt tam giác</small><em>SẮP RA MẮT</em></button>
+      <button class="scan-puzzle" type="button" disabled><span class="puzzle-icon">💠</span><b>Skewb</b><small>Nhận diện góc và mặt xoay đặc trưng</small><em>SẮP RA MẮT</em></button>
+      <button class="scan-puzzle" type="button" disabled><span class="puzzle-icon">⬡</span><b>Megaminx</b><small>Quy trình quét 12 mặt ngũ giác</small><em>SẮP RA MẮT</em></button>
+    </div>
+  </div>
+  <div id="scanWorkspace" hidden>
+    <div class="scan-workspace-head"><div><span class="tag">BƯỚC 2 · QUÉT VÀ GIẢI</span><h2 style="margin-top:8px">Rubik 3×3</h2><p>Quét lần lượt 6 mặt, kiểm tra dữ liệu rồi tạo hướng dẫn giải.</p></div><button class="btn secondary" id="changeScanPuzzle" type="button">← Đổi loại khối</button></div>
+    <div class="scan-step-track"><span class="current">1 · Quét 6 mặt</span><span>2 · Kiểm tra màu</span><span>3 · Tạo lời giải</span><span>4 · Làm theo từng bước</span></div>
   <div class="scan-layout">
     <div>
       <div class="scan-video-wrap">
@@ -291,6 +333,7 @@ body.dark .note{background:#202b3b}
         <ol id="scanInstructionList" style="padding-left:22px;font-size:12px;line-height:1.8;color:#586579"></ol>
       </div>
     </div>
+  </div>
   </div>
 </section>
 </div>
@@ -500,6 +543,17 @@ $('copyScan').addEventListener('click',()=>{
 });
 $('clearScan').addEventListener('click',()=>{for(const key of Object.keys(scannedFaces))delete scannedFaces[key];for(const key of Object.keys(scanQuality))delete scanQuality[key];$('scanQuality').textContent='Mẹo: dùng ánh sáng đều, tránh bóng và phản chiếu.';$('scanFace').value='U';renderScanGrid();$('scanStatus').textContent='Đã xóa dữ liệu quét.';$('scanValidation').textContent='Cần quét đủ 6 mặt trước khi kiểm tra.'});
 renderScanPalette();renderScanGrid();
+// Start Camera Scan with a puzzle-type choice; only supported solvers are selectable.
+$('scanPuzzlePicker').querySelectorAll('[data-scan-puzzle]').forEach(button=>button.addEventListener('click',()=>{
+ if(button.disabled)return;
+ $('scanPuzzlePicker').hidden=true;$('scanWorkspace').hidden=false;
+ $('scanValidation').textContent='Bắt đầu quét 6 mặt Rubik 3×3.';
+ $('scanStatus').textContent='Bật camera để bắt đầu quét mặt U.';
+}));
+$('changeScanPuzzle').addEventListener('click',()=>{
+ if(scanStream)stopScanCamera('Camera đã tắt khi bạn quay lại chọn loại Rubik.');
+ $('scanWorkspace').hidden=true;$('scanPuzzlePicker').hidden=false;
+});
 
 let scannedSolution=[],scannedStep=0,scanSolutionPlaying=false;
 const scanFaceOrder=['U','R','F','D','L','B'];
