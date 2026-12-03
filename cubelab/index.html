@@ -34,7 +34,7 @@ header{height:70px;display:flex;align-items:center;justify-content:space-between
  header#top>.tag{font-size:8px;padding:7px 8px;white-space:nowrap;flex:0 0 auto}
  header#top>.site-menu{margin-left:auto;flex:0 0 auto;position:relative}
  .site-menu summary{width:40px;height:40px}
- .menu-panel{position:absolute;top:49px;right:0;left:auto;width:min(280px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain;z-index:60;padding:8px;border-radius:15px;box-shadow:0 16px 40px #17202d35;background:#fff}
+ .menu-panel{position:fixed;top:64px;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:none;overflow-y:auto;overscroll-behavior:contain;z-index:100;padding:18px 16px calc(24px + env(safe-area-inset-bottom));border:0;border-top:1px solid #e7ebf0;border-radius:0 0 18px 18px;box-shadow:0 18px 38px #17202d20;background:#fff}
  .menu-panel a{padding:12px;font-size:13px;line-height:1.35;white-space:normal}
  .menu-panel a.social-link{min-height:40px}
  body.dark .menu-panel{background:#172231;border-color:#334155}
@@ -46,7 +46,7 @@ header{height:70px;display:flex;align-items:center;justify-content:space-between
  header#top>.brand{font-size:19px}
  header#top>.theme-toggle{font-size:9px;padding:7px}
  header#top>.tag{font-size:7px;padding:6px}
- .menu-panel{width:min(270px,calc(100vw - 18px));max-width:calc(100vw - 18px)}
+ .menu-panel{left:0;right:0;width:auto;max-width:none}
 }
 .scan-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:16px;align-items:start}
 .scan-video-wrap{position:relative;background:#101722;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
