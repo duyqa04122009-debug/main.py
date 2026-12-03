@@ -67,6 +67,8 @@ input:focus{border-color:#8ba9e7;box-shadow:0 0 0 3px #2563eb12}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:17px}
 .step{background:white;border:1px solid #e7ebf0;border-radius:13px;padding:16px}.step p{font-size:11px;line-height:1.6;color:#8792a1;margin:8px 0 0}.step b{font-size:12px}
 .step button{margin-top:11px;border:0;background:#f0f4fb;color:#375a9b;padding:7px 9px;border-radius:7px;font-size:10px;font-weight:750}
+.lesson-card{cursor:pointer;transition:border-color .18s,transform .18s}.lesson-card:hover,.lesson-card:focus-visible,.lesson-card[aria-expanded="true"]{border-color:#9bb7ef;outline:none}.lesson-card button{pointer-events:none}.lesson-detail{margin-top:14px}.lesson-detail[hidden]{display:none}.lesson-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.lesson-detail h2{margin-bottom:12px}.lesson-content{font-size:12px;line-height:1.75;color:#596579}.lesson-content h3{font-size:13px;color:#29364a;margin:16px 0 5px}.lesson-content ol{padding-left:20px}.lesson-content li{margin:5px 0}.lesson-formula{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:8px 0;border:1px solid #e7ebf0;border-radius:9px;background:#fafbfd}.lesson-formula code{font-size:12px;overflow-wrap:anywhere}.lesson-formula button{border:0;border-radius:7px;background:#edf2fb;color:#375a9b;padding:7px 9px;font-size:10px;font-weight:750}.lesson-tip{padding:10px 12px;border-radius:9px;background:#f0f3f7;color:#687588;margin-top:12px}
+body.dark .lesson-content,body.dark .lesson-content h3{color:#d4deeb}body.dark .lesson-formula{background:#202c3c;border-color:#354255}body.dark .lesson-formula code{color:#e5edf7}body.dark .lesson-formula button{background:#29374a;color:#e1eaf6}body.dark .lesson-tip{background:#202b3b;color:#a5b0c0}
 .note{margin-top:15px;padding:12px 14px;border-radius:10px;background:#f0f3f7;color:#748092;font-size:10px;line-height:1.6}
 .timer-card{margin-top:16px}
 .timer-display{font-size:clamp(42px,9vw,66px);font-weight:850;letter-spacing:-.055em;text-align:center;font-variant-numeric:tabular-nums;padding:14px 4px 8px;color:#202b3b}
@@ -291,10 +293,14 @@ body.dark .note{background:#202b3b}
   </div>
   <p class="status">Lịch sử được lưu trên trình duyệt của thiết bị này. Dữ liệu không tự đồng bộ sang thiết bị khác.</p>
 </section>
-<section id="learn" class="steps">
-<article class="step"><span class="tag">01 · FIRST LAYER</span><p><b>Tầng đầu tiên</b></p><p>Nhận biết tâm, cạnh và góc. Tâm quyết định màu của từng mặt trên khối Rubik.</p><button data-alg="F R U R' U' F'">Thử công thức mẫu</button></article>
-<article class="step"><span class="tag">02 · SECOND LAYER</span><p><b>Tầng thứ hai</b></p><p>Quan sát màu cạnh và tìm hiểu cách đưa chúng về đúng vị trí ở tầng giữa.</p><button data-alg="U R U' R' U' F' U F">Thử công thức mẫu</button></article>
-<article class="step"><span class="tag">03 · LAST LAYER</span><p><b>Tầng cuối</b></p><p>Làm quen với ký hiệu và tập đọc công thức trước khi thực hành trên khối.</p><button data-alg="R U R' U R U2 R'">Thử công thức mẫu</button></article>
+<section id="learn" class="steps" aria-label="Các bài học giải Rubik">
+<article class="step lesson-card" data-lesson="first" role="button" tabindex="0" aria-controls="lessonDetail" aria-expanded="false"><span class="tag">01 · FIRST LAYER</span><p><b>Tầng đầu tiên</b></p><p>Hoàn thành dấu cộng trắng, sau đó đưa bốn góc trắng về đúng vị trí.</p><button type="button" data-lesson="first">Xem cách giải</button></article>
+<article class="step lesson-card" data-lesson="second" role="button" tabindex="0" aria-controls="lessonDetail" aria-expanded="false"><span class="tag">02 · SECOND LAYER</span><p><b>Tầng thứ hai</b></p><p>Đưa bốn viên cạnh không có màu vàng vào đúng vị trí ở tầng giữa.</p><button type="button" data-lesson="second">Xem cách giải</button></article>
+<article class="step lesson-card" data-lesson="last" role="button" tabindex="0" aria-controls="lessonDetail" aria-expanded="false"><span class="tag">03 · LAST LAYER</span><p><b>Tầng cuối</b></p><p>Tạo dấu cộng vàng, hoàn thiện mặt vàng rồi sắp xếp các viên góc và cạnh.</p><button type="button" data-lesson="last">Xem cách giải</button></article>
+</section>
+<section id="lessonDetail" class="card lesson-detail" hidden aria-live="polite">
+<div class="lesson-detail-head"><div><span class="tag" id="lessonTag">BÀI HỌC</span><h2 id="lessonTitle" style="margin-top:10px">Cách giải</h2></div><button class="btn secondary" id="closeLesson" type="button">Đóng</button></div>
+<div id="lessonContent"></div>
 </section>
 <div class="note">Mẹo: R/L/U/D/F/B là sáu mặt; dấu ' là xoay ngược, số 2 là 180°. Phím R/L/U/D/F/B để xoay, Shift + phím để xoay ngược, Ctrl/⌘ + Z để hoàn tác, Ctrl/⌘ + Y để làm lại, Space để điều khiển đồng hồ.</div>
 </main>
@@ -861,6 +867,27 @@ $('playSolution').addEventListener('click',async()=>{
 });
 $('copySolution').addEventListener('click',()=>{if(solverSolution.length)GenUI.copy(solverSolution.join(' '))});
 
+const lessonData={
+ first:{tag:'01 · FIRST LAYER',title:'Giải tầng đầu tiên',html:`<div class="lesson-content"><h3>Bước 1 — Tạo dấu cộng trắng</h3><ol><li>Tìm bốn viên cạnh có màu trắng (mỗi viên có hai màu).</li><li>Đưa từng viên cạnh trắng lên mặt trắng, đồng thời ghép màu còn lại trùng với tâm của mặt bên.</li><li>Kiểm tra dấu cộng: cả bốn cạnh phải khớp màu với bốn tâm xung quanh.</li></ol><h3>Bước 2 — Đưa bốn góc trắng vào đúng chỗ</h3><ol><li>Tìm viên góc có màu trắng và xác định vị trí đúng dựa trên hai màu còn lại.</li><li>Đưa vị trí cần lắp xuống góc trước-phải-dưới, đặt viên góc ngay phía trên nó.</li><li>Lặp công thức bên dưới đến khi góc vào đúng vị trí. Xoay U để chuyển sang góc tiếp theo.</li></ol><div class="lesson-formula"><code>R' D' R D</code><button type="button" data-alg="R' D' R D">Thực hành công thức</button></div><div class="lesson-tip">Giữ mặt trắng ở dưới khi lắp góc. Nếu viên góc đã nằm dưới nhưng sai hướng, vẫn có thể dùng công thức để đưa nó lên rồi lắp lại.</div></div>`},
+ second:{tag:'02 · SECOND LAYER',title:'Giải tầng thứ hai',html:`<div class="lesson-content"><h3>Bước 1 — Tìm viên cạnh phù hợp</h3><ol><li>Giữ mặt trắng ở dưới và mặt vàng ở trên.</li><li>Tìm trên tầng trên một viên cạnh không có màu vàng.</li><li>Xoay U để màu hướng ra trước trùng với tâm mặt trước.</li><li>Nhìn màu còn lại của viên cạnh: nếu cần đưa sang phải, dùng công thức phải; nếu cần đưa sang trái, dùng công thức trái.</li></ol><h3>Đưa cạnh sang phải</h3><div class="lesson-formula"><code>U R U' R' U' F' U F</code><button type="button" data-alg="U R U' R' U' F' U F">Thực hành công thức</button></div><h3>Đưa cạnh sang trái</h3><div class="lesson-formula"><code>U' L' U L U F U' F'</code><button type="button" data-alg="U' L' U L U F U' F'">Thực hành công thức</button></div><div class="lesson-tip">Nếu tầng giữa có viên cạnh bị lắp sai, dùng một trong hai công thức để đẩy viên đó lên tầng trên, sau đó lắp lại đúng cách.</div></div>`},
+ last:{tag:'03 · LAST LAYER',title:'Giải tầng cuối',html:`<div class="lesson-content"><p>Giữ mặt vàng ở trên trong suốt bài học. Hoàn thành lần lượt từng mục; sau mỗi công thức, quan sát khối rồi mới làm tiếp.</p><h3>Bước 1 — Tạo dấu cộng vàng</h3><p>Dùng công thức dưới đây để chuyển từ chấm vàng hoặc hình chữ L thành dấu cộng. Có thể cần xoay U và lặp lại tùy trạng thái.</p><div class="lesson-formula"><code>F R U R' U' F'</code><button type="button" data-alg="F R U R' U' F'">Thực hành công thức</button></div><h3>Bước 2 — Đưa bốn góc vàng về hướng đúng</h3><p>Đặt một góc chưa đúng hướng ở vị trí trước-phải-trên, thực hiện công thức Sune. Xoay U để đưa góc tiếp theo vào vị trí đó và lặp lại khi cần.</p><div class="lesson-formula"><code>R U R' U R U2 R'</code><button type="button" data-alg="R U R' U R U2 R'">Thực hành công thức</button></div><h3>Bước 3 — Sắp xếp vị trí góc và cạnh</h3><ol><li>Quan sát màu bên hông để tìm các góc đã đúng vị trí, dù chưa chắc đúng hướng.</li><li>Dùng các công thức hoán vị phù hợp và xoay U để căn chỉnh; tránh xoay cả khối làm mất hướng đang giữ.</li><li>Nếu chưa chắc trạng thái hoán vị hoặc muốn kiểm tra bước cuối, dùng mục Auto Solver ở phần Công thức để tìm lời giải cho trạng thái được tạo trong CubeLab.</li></ol><div class="lesson-tip">Tầng cuối có nhiều trường hợp khác nhau. Hai công thức phía trên xử lý dấu cộng và hướng góc; chúng không tự giải mọi trường hợp hoán vị cuối cùng. Auto Solver có thể hỗ trợ kiểm tra phần còn lại.</div></div>`}
+};
+function openLesson(key){
+ const lesson=lessonData[key];if(!lesson)return;
+ $('lessonTag').textContent=lesson.tag;$('lessonTitle').textContent=lesson.title;$('lessonContent').innerHTML=lesson.html;
+ $('lessonDetail').hidden=false;
+ document.querySelectorAll('.lesson-card').forEach(card=>card.setAttribute('aria-expanded',String(card.dataset.lesson===key)));
+ $('lessonDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+document.querySelectorAll('.lesson-card').forEach(card=>{
+ card.addEventListener('click',event=>{if(event.target.closest('button')||event.currentTarget===card)openLesson(card.dataset.lesson)});
+ card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openLesson(card.dataset.lesson)}});
+});
+$('closeLesson').addEventListener('click',()=>{$('lessonDetail').hidden=true;document.querySelectorAll('.lesson-card').forEach(card=>card.setAttribute('aria-expanded','false'))});
+$('lessonContent').addEventListener('click',event=>{
+ const button=event.target.closest('[data-alg]');if(!button)return;
+ $('algorithm').value=button.dataset.alg;loadAlgorithm();document.querySelector('#algorithmPanel').scrollIntoView({behavior:'smooth',block:'center'});
+});
 document.querySelectorAll('[data-alg]').forEach(button=>button.addEventListener('click',()=>{
 $('algorithm').value=button.dataset.alg;loadAlgorithm();document.querySelector('#moves').scrollIntoView({behavior:'smooth',block:'center'});
 }));
