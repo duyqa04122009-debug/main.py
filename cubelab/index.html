@@ -597,6 +597,25 @@ const formatTime=ms=>{
 const displaySolve=solve=>solve.penalty==='dnf'?'DNF':formatTime(solve.ms+(solve.penalty==='plus2'?2000:0))+(solve.penalty==='plus2'?' (+2)':'');
 const effectiveTime=solve=>solve.penalty==='dnf'?Infinity:solve.ms+(solve.penalty==='plus2'?2000:0);
 function saveTimes(){try{localStorage.setItem(TIMER_KEY,JSON.stringify(solveTimes))}catch{}}
+function trimmedAverage(values,count){
+ if(values.length<count)return '—';
+ const sample=values.slice(0,count).map(effectiveTime).sort((a,b)=>a-b);
+ const middle=sample.slice(1,-1);
+ if(middle.some(value=>!Number.isFinite(value)))return 'DNF';
+ return formatTime(Math.round(middle.reduce((sum,value)=>sum+value,0)/middle.length/10)*10);
+}
+function bestRollingAverage(count){
+ if(solveTimes.length<count)return '—';
+ const averages=[];
+ for(let i=0;i<=solveTimes.length-count;i++){
+  const value=trimmedAverage(solveTimes.slice(i),count);
+  if(value!=='—'&&value!=='DNF'){
+   const parts=value.split(/[:.]/).map(Number);
+   averages.push(parts[0]*60000+parts[1]*1000+parts[2]*10);
+  }
+ }
+ return averages.length?formatTime(Math.min(...averages)):'—';
+}
 function sessionMedian(){
  const values=solveTimes.map(effectiveTime).filter(Number.isFinite).sort((a,b)=>a-b);
  if(!values.length)return '—';
