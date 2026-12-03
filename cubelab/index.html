@@ -178,6 +178,18 @@ body.dark .scan-step-track span.current{background:#29436c;color:#dceaff}
 @media(max-width:620px){.scan-puzzle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scan-puzzle{min-height:120px}.scan-picker-head{flex-direction:column}}
 
 
+/* D / interaction polish */
+.scan-enter{animation:scanWorkspaceEnter .55s cubic-bezier(.18,.75,.25,1) both}
+.scan-puzzle .puzzle-icon{display:inline-block;animation:cubeFloat 4.5s ease-in-out infinite}
+.scan-puzzle:nth-child(2n) .puzzle-icon{animation-delay:-1.5s}
+.scan-step-track span.done{background:#e3f6ed;color:#237653;transform:translateY(-1px)}
+body.dark .scan-step-track span.done{background:#244b3c;color:#a8efd0}
+.scan-video-wrap:has(#scanVideo[style*="block"]) .scan-guide{border-style:solid}
+.scan-video-wrap:has(#scanVideo[style*="block"]):after{content:"LIVE SCAN";position:absolute;top:12px;right:12px;padding:5px 8px;border-radius:20px;background:#0c1729c9;color:#bdf7ff;font-size:9px;font-weight:900;letter-spacing:.12em;pointer-events:none;box-shadow:0 0 14px #62dfff55}
+@keyframes scanWorkspaceEnter{from{opacity:0;transform:translateY(18px) scale(.99);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes cubeFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){.scan-enter,.scan-puzzle .puzzle-icon{animation:none!important}}
+
 /* CubeLab D / 3D Motion visual system */
 :root{--motion-ink:#172338;--motion-blue:#5279d8;--motion-cyan:#66d8e8;--motion-violet:#9b8af2}
 body{background:radial-gradient(ellipse at 12% 8%,#edf4ff 0,transparent 34%),radial-gradient(ellipse at 88% 18%,#f2edff 0,transparent 30%),#f7f9fd}
@@ -433,7 +445,7 @@ body.dark .solver-panel.scan-success{border-color:#397b63;box-shadow:0 0 0 3px #
 <div class="note">Mẹo: R/L/U/D/F/B là sáu mặt; dấu ' là xoay ngược, số 2 là 180°. Phím R/L/U/D/F/B để xoay, Shift + phím để xoay ngược, Ctrl/⌘ + Z để hoàn tác, Ctrl/⌘ + Y để làm lại, Space để điều khiển đồng hồ.</div>
 </div>
 </main>
-<footer>CubeLab · Minimal Modern · Made for curious cube learners</footer>
+<footer>CubeLab · 3D Motion Studio · Made for curious cube learners</footer>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -463,6 +475,37 @@ function navigatePage(name){
 document.querySelectorAll('[data-page]').forEach(link=>link.addEventListener('click',event=>{
  event.preventDefault();navigatePage(link.dataset.page);
 }));
+
+// Camera Scan: chọn loại khối trước khi mở quy trình quét.
+const scanPicker=$('scanPuzzlePicker');
+const scanWorkspace=$('scanWorkspace');
+function setScanStage(stage){
+ const steps=document.querySelectorAll('.scan-step-track span');
+ steps.forEach((item,index)=>{
+  item.classList.toggle('current',index===stage);
+  item.classList.toggle('done',index<stage);
+ });
+}
+document.querySelectorAll('[data-scan-puzzle]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const puzzle=button.dataset.scanPuzzle;
+  if(puzzle!=='3x3')return;
+  scanPicker.hidden=true;
+  scanWorkspace.hidden=false;
+  scanWorkspace.classList.remove('scan-enter');
+  requestAnimationFrame(()=>scanWorkspace.classList.add('scan-enter'));
+  setScanStage(0);
+  $('scanStatus').textContent='Đã chọn Rubik 3×3. Bật camera để bắt đầu quét từng mặt.';
+  $('scanWorkspace').scrollIntoView({behavior:'smooth',block:'start'});
+ });
+});
+$('changeScanPuzzle').addEventListener('click',()=>{
+  if(scanStream)stopScanCamera('Camera đã tắt khi đổi loại Rubik.');
+  scanWorkspace.hidden=true;
+  scanPicker.hidden=false;
+  setScanStage(0);
+  $('scanPuzzlePicker').scrollIntoView({behavior:'smooth',block:'start'});
+});
 
 // Camera Scan beta: sample nine color patches from the live video frame.
 let scanStream=null;
@@ -598,6 +641,7 @@ $('validateScan').addEventListener('click',()=>{
   return;
  }
  $('scanValidation').textContent='Đủ 6 mặt, mỗi màu có 9 ô và 6 tâm khác nhau. Đây mới là kiểm tra số lượng màu, chưa xác nhận thứ tự/hoán vị Rubik.';
+ setScanStage(2);
 });
 $('copyScan').addEventListener('click',()=>{
  const faces=['U','D','F','B','R','L'];
@@ -662,6 +706,7 @@ function renderScanSolution(){
   ?(scannedStep>=scannedSolution.length?'Hoàn tất hướng dẫn! Rubik đã được giải theo chuỗi nước đi ở trên.':'Đang ở bước '+(scannedStep+1)+' / '+scannedSolution.length+': '+describeScanMove(scannedSolution[scannedStep]))
   :'';
  $('scanSolverPanel').classList.toggle('scan-success',scannedSolution.length>0&&scannedStep>=scannedSolution.length);
+ if(scannedSolution.length>0&&scannedStep>=scannedSolution.length){$('scanStepGuide').textContent='🎉 Hoàn thành! Bạn đã đi hết hướng dẫn giải.';}
  $('scanStepBack').disabled=!scannedSolution.length||scannedStep<=0;
  $('scanStepNext').disabled=!scannedSolution.length||scannedStep>=scannedSolution.length;
  $('scanPlayAll').disabled=!scannedSolution.length||scannedStep>=scannedSolution.length;
@@ -690,6 +735,7 @@ $('solveScanned').addEventListener('click',async()=>{
   }
   scannedStep=0;renderScanSolution();
   $('scanSolverStatus').textContent='Đã tìm thấy lời giải gồm '+scannedSolution.length+' nước đi. Làm theo hướng dẫn từng bước bên dưới.';
+  setScanStage(3);
  }catch(error){
   console.error(error);
   $('scanSolverStatus').textContent='Chưa thể giải: '+(error?.message||'Dữ liệu quét chưa hợp lệ. Hãy quét lại 6 mặt.');
