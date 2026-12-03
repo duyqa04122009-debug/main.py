@@ -362,18 +362,35 @@ function closestScanColor(rgb){
  }
  return best;
 }
+let scanCameraStarting=false;
 $('startCamera').addEventListener('click',async()=>{
+ if(scanCameraStarting||scanStream)return;
+ scanCameraStarting=true;$('startCamera').disabled=true;
+ $('scanStatus').textContent='Đang yêu cầu quyền truy cập camera…';
  try{
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Trình duyệt không hỗ trợ camera hoặc trang chưa dùng HTTPS.');
-  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-  scanVideo.srcObject=scanStream;scanVideo.style.display='block';$('scanPlaceholder').style.display='none';
-  $('captureFace').disabled=false;$('stopCamera').disabled=false;$('startCamera').disabled=true;
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error('Camera cần trình duyệt hỗ trợ và trang HTTPS. Hãy mở CubeLab bằng liên kết GitHub Pages.');
+  scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false});
+  scanVideo.srcObject=scanStream;
+  await scanVideo.play();
+  scanVideo.style.display='block';$('scanPlaceholder').style.display='none';
+  $('captureFace').disabled=false;$('stopCamera').disabled=false;
+  scanStream.getVideoTracks().forEach(track=>track.addEventListener('ended',()=>{
+   if(scanStream)stopScanCamera('Camera đã ngắt. Hãy bật lại camera để tiếp tục quét.');
+  },{once:true}));
   $('scanStatus').textContent='Camera đã bật. Đưa một mặt Rubik thẳng vào khung rồi nhấn Quét mặt này.';
- }catch(error){$('scanStatus').textContent='Không bật được camera: '+(error?.message||'Bạn hãy cấp quyền camera.')}
+ }catch(error){
+  if(scanStream)scanStream.getTracks().forEach(track=>track.stop());
+  scanStream=null;scanVideo.srcObject=null;
+  const messages={NotAllowedError:'Bạn chưa cấp quyền camera. Hãy cho phép camera trong cài đặt trình duyệt rồi thử lại.',NotFoundError:'Không tìm thấy camera trên thiết bị.',NotReadableError:'Camera đang được ứng dụng khác sử dụng. Hãy đóng ứng dụng đó rồi thử lại.',OverconstrainedError:'Camera không hỗ trợ cấu hình yêu cầu. Hãy thử lại trên camera khác.'};
+  $('scanStatus').textContent='Không bật được camera: '+(messages[error?.name]||error?.message||'Hãy kiểm tra quyền camera và thử lại.');
+ }finally{
+  scanCameraStarting=false;
+  $('startCamera').disabled=!!scanStream;
+ }
 });
 function stopScanCamera(message='Camera đã tắt.'){
  if(scanStream)scanStream.getTracks().forEach(track=>track.stop());
- scanStream=null;scanVideo.srcObject=null;scanVideo.style.display='none';$('scanPlaceholder').style.display='block';
+ scanStream=null;scanVideo.pause();scanVideo.srcObject=null;scanVideo.style.display='none';$('scanPlaceholder').style.display='block';
  $('captureFace').disabled=true;$('stopCamera').disabled=true;$('startCamera').disabled=false;
  $('scanStatus').textContent=message;
 }
