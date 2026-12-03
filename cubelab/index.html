@@ -268,7 +268,7 @@ body.dark .note{background:#202b3b}
         <option value="U">U · Trên</option><option value="D">D · Dưới</option><option value="F">F · Trước</option><option value="B">B · Sau</option><option value="R">R · Phải</option><option value="L">L · Trái</option>
       </select>
       <div class="scan-actions"><button class="btn secondary" id="clearCurrentFace" type="button">Xóa mặt đang chọn để quét lại</button></div>
-      <p class="sub" style="margin-top:12px">Màu nhận diện gần đúng</p>
+      <p class="sub" style="margin-top:12px">Màu nhận diện gần đúng · Hướng đặt mặt rất quan trọng</p><p class="note">Khi quét, nhìn thẳng vào mặt đang chọn và giữ cạnh trên của ảnh theo quy ước: U thì cạnh B ở trên; D thì cạnh F ở trên; F, B, R, L thì cạnh U ở trên. Không tự ý xoay lưới sau khi quét. Nếu lời giải báo trạng thái không hợp lệ, hãy kiểm tra hướng mặt và màu từng ô.</p>
       <div class="scan-grid" id="scanGrid" aria-label="Lưới màu đã quét">
         <div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div><div class="scan-cell"></div>
       </div>
@@ -558,6 +558,7 @@ $('solveScanned').addEventListener('click',async()=>{
   if(!Cube||!initSolver||!solve||typeof Cube.fromString!=='function')throw new Error('Bộ giải không hỗ trợ chuyển trạng thái từ 6 mặt đã quét.');
   await initSolver();
   const cube=Cube.fromString(facelets);
+  if(typeof cube.verify==='function'){const verification=cube.verify();if(verification!==true)throw new Error(typeof verification==='string'?verification:'Trạng thái màu không tạo thành một khối Rubik hợp lệ.');}
   $('scanSolverStatus').textContent='Đang tìm lời giải cho trạng thái đã quét…';
   const answer=await solve(cube);
   const raw=Array.isArray(answer)?answer.join(' '):(typeof answer==='string'?answer:(answer?.moves||answer?.solution||''));
@@ -864,13 +865,6 @@ $('clearTimes').addEventListener('click',()=>{
   solveTimes=[];saveTimes();renderTimer();$('timerHint').textContent='Đã xóa lịch sử thành tích trên thiết bị này.';
 });
 
-let algorithmMoves=[],algorithmIndex=0;
-function updateProgress(){
-$('algorithmCount').textContent=algorithmMoves.length+' / 60 nước đi'+(algorithmMoves.length?' · đã thực hiện '+algorithmIndex:'');
-const percent=algorithmMoves.length?algorithmIndex/algorithmMoves.length*100:0;
-$('progressBar').style.width=percent+'%';
-$('algoStatus').textContent=algorithmMoves.length?'Tiến độ: '+algorithmIndex+'/'+algorithmMoves.length+' nước đi.':'Nhập công thức rồi chọn Phát hoặc Bước tiếp.';
-}
 let lessonSimulationMoves=[],lessonSimulationIndex=0,lessonSimulationPlaying=false;
 function renderLessonSimulation(){
  const panel=$('lessonPlayback');panel.hidden=!lessonSimulationMoves.length;
@@ -929,9 +923,9 @@ $('closeLessonPlayback').addEventListener('click',()=>{
 });
 
 const lessonData={
- first:{tag:'01 · FIRST LAYER',title:'Giải tầng đầu tiên',html:`<div class="lesson-content"><h3>Bước 1 — Tạo dấu cộng trắng</h3><ol><li>Tìm bốn viên cạnh có màu trắng (mỗi viên có hai màu).</li><li>Đưa từng viên cạnh trắng lên mặt trắng, đồng thời ghép màu còn lại trùng với tâm của mặt bên.</li><li>Kiểm tra dấu cộng: cả bốn cạnh phải khớp màu với bốn tâm xung quanh.</li></ol><h3>Bước 2 — Đưa bốn góc trắng vào đúng chỗ</h3><ol><li>Tìm viên góc có màu trắng và xác định vị trí đúng dựa trên hai màu còn lại.</li><li>Đưa vị trí cần lắp xuống góc trước-phải-dưới, đặt viên góc ngay phía trên nó.</li><li>Lặp công thức bên dưới đến khi góc vào đúng vị trí. Xoay U để chuyển sang góc tiếp theo.</li></ol><div class="lesson-tip">Giữ mặt trắng ở dưới khi lắp góc. Nếu viên góc đã nằm dưới nhưng sai hướng, vẫn có thể dùng công thức để đưa nó lên rồi lắp lại.</div></div>`},
- second:{tag:'02 · SECOND LAYER',title:'Giải tầng thứ hai',html:`<div class="lesson-content"><h3>Bước 1 — Tìm viên cạnh phù hợp</h3><ol><li>Giữ mặt trắng ở dưới và mặt vàng ở trên.</li><li>Tìm trên tầng trên một viên cạnh không có màu vàng.</li><li>Xoay U để màu hướng ra trước trùng với tâm mặt trước.</li><li>Nhìn màu còn lại của viên cạnh: nếu cần đưa sang phải, dùng công thức phải; nếu cần đưa sang trái, dùng công thức trái.</li></ol><h3>Đưa cạnh sang phải</h3><h3>Đưa cạnh sang trái</h3><div class="lesson-tip">Nếu tầng giữa có viên cạnh bị lắp sai, dùng một trong hai công thức để đẩy viên đó lên tầng trên, sau đó lắp lại đúng cách.</div></div>`},
- last:{tag:'03 · LAST LAYER',title:'Giải tầng cuối',html:`<div class="lesson-content"><p>Giữ mặt vàng ở trên trong suốt bài học. Hoàn thành lần lượt từng mục; sau mỗi công thức, quan sát khối rồi mới làm tiếp.</p><h3>Bước 1 — Tạo dấu cộng vàng</h3><p>Dùng công thức dưới đây để chuyển từ chấm vàng hoặc hình chữ L thành dấu cộng. Có thể cần xoay U và lặp lại tùy trạng thái.</p><h3>Bước 2 — Đưa bốn góc vàng về hướng đúng</h3><p>Đặt một góc chưa đúng hướng ở vị trí trước-phải-trên, thực hiện công thức Sune. Xoay U để đưa góc tiếp theo vào vị trí đó và lặp lại khi cần.</p><h3>Bước 3 — Sắp xếp vị trí góc và cạnh</h3><ol><li>Quan sát các viên góc và cạnh tầng trên.</li><li>Tiếp tục căn chỉnh theo hướng dẫn nhận được từ Camera Scan Auto Solver.</li></ol><div class="lesson-tip">Tầng cuối có nhiều trường hợp khác nhau. Hai công thức phía trên xử lý dấu cộng và hướng góc; chúng không tự giải mọi trường hợp hoán vị cuối cùng. Auto Solver có thể hỗ trợ kiểm tra phần còn lại.</div></div>`}
+ first:{tag:'01 · FIRST LAYER',title:'Giải tầng đầu tiên',html:`<div class="lesson-content"><h3>Bước 1 — Tạo dấu cộng trắng</h3><ol><li>Tìm bốn viên cạnh có màu trắng (mỗi viên có hai màu).</li><li>Đưa từng viên cạnh trắng lên mặt trắng, đồng thời ghép màu còn lại trùng với tâm của mặt bên.</li><li>Kiểm tra dấu cộng: cả bốn cạnh phải khớp màu với bốn tâm xung quanh.</li></ol><h3>Bước 2 — Đưa bốn góc trắng vào đúng chỗ</h3><ol><li>Tìm viên góc có màu trắng và xác định vị trí đúng dựa trên hai màu còn lại.</li><li>Đưa vị trí cần lắp xuống góc trước-phải-dưới, đặt viên góc ngay phía trên nó.</li><li>Điều chỉnh góc cho đến khi cả ba màu trùng với ba mặt tâm xung quanh. Xoay U để chuyển sang góc tiếp theo.</li></ol><div class="lesson-tip">Giữ mặt trắng ở dưới khi lắp góc. Nếu viên góc đã nằm dưới nhưng sai hướng, vẫn có thể dùng công thức để đưa nó lên rồi lắp lại.</div></div>`},
+ second:{tag:'02 · SECOND LAYER',title:'Giải tầng thứ hai',html:`<div class="lesson-content"><h3>Bước 1 — Tìm viên cạnh phù hợp</h3><ol><li>Giữ mặt trắng ở dưới và mặt vàng ở trên.</li><li>Tìm trên tầng trên một viên cạnh không có màu vàng.</li><li>Xoay U để màu hướng ra trước trùng với tâm mặt trước.</li><li>Nhìn màu còn lại của viên cạnh: nếu cần đưa sang phải hoặc trái, hãy dùng hướng dẫn giải từ Camera Scan Auto Solver sau khi quét đủ sáu mặt.</li></ol><h3>Đưa cạnh sang phải</h3><h3>Đưa cạnh sang trái</h3><div class="lesson-tip">Nếu tầng giữa có viên cạnh bị lắp sai, dùng một trong hai công thức để đẩy viên đó lên tầng trên, sau đó lắp lại đúng cách.</div></div>`},
+ last:{tag:'03 · LAST LAYER',title:'Giải tầng cuối',html:`<div class="lesson-content"><p>Giữ mặt vàng ở trên trong suốt bài học. Hoàn thành lần lượt từng mục; sau mỗi công thức, quan sát khối rồi mới làm tiếp.</p><h3>Bước 1 — Tạo dấu cộng vàng</h3><p>Chọn hướng của mặt vàng theo trạng thái hiện tại. Camera Scan Auto Solver có thể đưa ra chuỗi nước đi phù hợp sau khi quét đủ sáu mặt.</p><h3>Bước 2 — Đưa bốn góc vàng về hướng đúng</h3><p>Đưa từng góc về đúng hướng theo chuỗi nước đi mà Auto Solver cung cấp. Xoay U theo đúng hướng dẫn để chuyển sang góc tiếp theo.</p><h3>Bước 3 — Sắp xếp vị trí góc và cạnh</h3><ol><li>Quan sát các viên góc và cạnh tầng trên.</li><li>Tiếp tục căn chỉnh theo hướng dẫn nhận được từ Camera Scan Auto Solver.</li></ol><div class="lesson-tip">Tầng cuối có nhiều trường hợp khác nhau. Để tránh nhầm thứ tự các mặt, hãy quét đủ sáu mặt và làm theo hướng dẫn Auto Solver ở Camera Scan.</div></div>`}
 };
 function openLesson(key){
  const lesson=lessonData[key];if(!lesson)return;
