@@ -177,6 +177,60 @@ body.dark .scan-step-track span{background:#29374a;color:#c4cedb}
 body.dark .scan-step-track span.current{background:#29436c;color:#dceaff}
 @media(max-width:620px){.scan-puzzle-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scan-puzzle{min-height:120px}.scan-picker-head{flex-direction:column}}
 
+
+/* CubeLab D / 3D Motion visual system */
+:root{--motion-ink:#172338;--motion-blue:#5279d8;--motion-cyan:#66d8e8;--motion-violet:#9b8af2}
+body{background:radial-gradient(ellipse at 12% 8%,#edf4ff 0,transparent 34%),radial-gradient(ellipse at 88% 18%,#f2edff 0,transparent 30%),#f7f9fd}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(#8ba6d00a 1px,transparent 1px),linear-gradient(90deg,#8ba6d00a 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,#000 0%,transparent 80%)}
+header,main,footer{position:relative;z-index:1}
+header{background:#ffffffd9;box-shadow:0 8px 30px #243d6510}
+.home-intro{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#eef4ff 55%,#f6f0ff 100%);box-shadow:0 24px 70px #3b5b9218}
+.home-intro:before,.home-intro:after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(2px);pointer-events:none}
+.home-intro:before{width:250px;height:250px;right:-75px;top:-115px;background:radial-gradient(circle,#7bc8f04a,transparent 68%);animation:floatOrb 8s ease-in-out infinite}
+.home-intro:after{width:190px;height:190px;right:24%;bottom:-140px;background:radial-gradient(circle,#a99af44a,transparent 70%);animation:floatOrb 10s ease-in-out infinite reverse}
+.home-kicker{color:#5977bd}
+.home-feature{position:relative;overflow:hidden;transform-style:preserve-3d;perspective:900px;box-shadow:0 9px 24px #304d7810}
+.home-feature:after{content:"";position:absolute;width:110px;height:110px;right:-46px;top:-46px;border-radius:30px;background:linear-gradient(135deg,#c6e9ff8a,#cfc2ff70);transform:rotate(28deg);transition:transform .35s}
+.home-feature:hover{transform:translateY(-6px) rotateX(2deg) rotateY(-2deg);box-shadow:0 20px 38px #395b941c}
+.home-feature:hover:after{transform:rotate(48deg) scale(1.2)}
+.home-feature:nth-child(2n){transform:translateY(5px)}
+.home-feature:nth-child(2n):hover{transform:translateY(-3px) rotateX(2deg) rotateY(2deg)}
+.stage{background:radial-gradient(ellipse at 50% 48%,#fff 0,#eaf1ff 60%,#e4eafa 100%);box-shadow:inset 0 0 50px #8ea9e51c}
+.stage:after{content:"";position:absolute;inset:12%;border:1px solid #7ca5e522;border-radius:50%;transform:rotateX(68deg);pointer-events:none;animation:orbitGlow 12s linear infinite}
+#scene{position:relative;z-index:1;filter:drop-shadow(0 20px 20px #334d7720)}
+.card,.step,.scan-picker,.solver-panel{transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .28s,border-color .28s}
+.card{box-shadow:0 12px 36px #2e4b7410}
+#cube:hover{transform:translateY(-3px);box-shadow:0 20px 48px #304c7819}
+.scan-video-wrap{border:1px solid #526a91;box-shadow:0 12px 30px #14243b26}
+.scan-guide{border:2px solid #8ee9ff;border-radius:14px;box-shadow:0 0 0 999px #08142436,0 0 18px #63dfffaa,inset 0 0 18px #63dfff24;animation:scanPulse 2.8s ease-in-out infinite}
+.scan-guide:before{content:"";position:absolute;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,transparent,#a8f4ff,transparent);box-shadow:0 0 14px #6ee7ff;animation:scanBeam 2.8s ease-in-out infinite}
+.scan-guide:after{bottom:-34px;color:#e7faff;font-weight:750;letter-spacing:.04em}
+.scan-cell{transition:transform .18s,box-shadow .18s,border-color .18s}
+.scan-cell:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 5px 12px #152a4933;border-color:#7bdcf4}
+.scan-puzzle{transform-style:preserve-3d;box-shadow:0 8px 22px #304d7810}
+.scan-puzzle:not(:disabled):hover{transform:translateY(-5px) rotateX(3deg) rotateY(-3deg);box-shadow:0 18px 32px #42639b24}
+.scan-puzzle .puzzle-icon{filter:drop-shadow(0 5px 4px #405b8a20);transition:transform .35s}
+.scan-puzzle:not(:disabled):hover .puzzle-icon{transform:translateY(-3px) rotate(-8deg) scale(1.12)}
+.scan-step-track span{transition:background .25s,transform .25s}
+.solver-panel.scan-success{border-color:#8ed9bd;box-shadow:0 0 0 3px #6bd7a21c,0 16px 42px #39a8791c;animation:successPop .55s cubic-bezier(.2,.8,.2,1)}
+.solver-panel.scan-success:before{content:"✓ HOÀN THÀNH";float:right;color:#16845a;font-size:9px;font-weight:900;letter-spacing:.1em}
+#particleField{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.58}
+body.dark{background:radial-gradient(ellipse at 12% 8%,#20304b 0,transparent 36%),radial-gradient(ellipse at 90% 20%,#30264d 0,transparent 30%),#111722}
+body.dark:before{background-image:linear-gradient(#a9c5ef0a 1px,transparent 1px),linear-gradient(90deg,#a9c5ef0a 1px,transparent 1px)}
+body.dark header{background:#151e2bdc}
+body.dark .home-intro{background:linear-gradient(135deg,#1b293c 0%,#1c2b43 55%,#2a2441 100%);box-shadow:0 24px 70px #0003}
+body.dark .home-feature{box-shadow:0 10px 26px #0002}
+body.dark .stage{background:radial-gradient(ellipse at 50% 48%,#34445d 0,#26354b 60%,#1b283b 100%)}
+body.dark .scan-guide{box-shadow:0 0 0 999px #02081465,0 0 20px #63dfffaa,inset 0 0 18px #63dfff24}
+body.dark .solver-panel.scan-success{border-color:#397b63;box-shadow:0 0 0 3px #6bd7a218,0 16px 42px #0003}
+@keyframes scanPulse{0%,100%{box-shadow:0 0 0 999px #08142436,0 0 12px #63dfff66,inset 0 0 10px #63dfff18}50%{box-shadow:0 0 0 999px #08142436,0 0 25px #63dfffbb,inset 0 0 22px #63dfff36}}
+@keyframes scanBeam{0%,100%{top:0;opacity:.45}50%{top:100%;opacity:1}}
+@keyframes floatOrb{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-16px,18px,0)}}
+@keyframes orbitGlow{to{transform:rotateX(68deg) rotateZ(360deg)}}
+@keyframes successPop{0%{transform:scale(.985);opacity:.75}70%{transform:scale(1.012)}100%{transform:scale(1);opacity:1}}
+@media(max-width:780px){.home-feature:nth-child(2n){transform:none}.home-feature:nth-child(2n):hover{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 <script type="importmap">
 {
@@ -385,6 +439,18 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 const $=id=>document.getElementById(id);
+
+// Subtle ambient particle field for the 3D Motion theme.
+(()=>{
+ const canvas=document.createElement('canvas');canvas.id='particleField';canvas.setAttribute('aria-hidden','true');document.body.prepend(canvas);
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ let width=0,height=0,particles=[],raf=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);width=innerWidth;height=innerHeight;canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);canvas.style.width=width+'px';canvas.style.height=height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(58,Math.max(22,Math.round(width*height/26000)));particles=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:Math.random()*1.8+.5,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.2,a:Math.random()*.34+.12}));}
+ function draw(){ctx.clearRect(0,0,width,height);const dark=document.body.classList.contains('dark');for(const p of particles){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>width)p.vx*=-1;if(p.y<0||p.y>height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=dark?'rgba(151,190,255,'+p.a+')':'rgba(91,126,190,'+p.a+')';ctx.fill();}if(!reduced)raf=requestAnimationFrame(draw);}
+ addEventListener('resize',resize,{passive:true});resize();draw();
+})();
+
 
 function navigatePage(name){
  const target=document.getElementById('page-'+name);if(!target)return;
@@ -595,6 +661,7 @@ function renderScanSolution(){
  $('scanStepGuide').textContent=scannedSolution.length
   ?(scannedStep>=scannedSolution.length?'Hoàn tất hướng dẫn! Rubik đã được giải theo chuỗi nước đi ở trên.':'Đang ở bước '+(scannedStep+1)+' / '+scannedSolution.length+': '+describeScanMove(scannedSolution[scannedStep]))
   :'';
+ $('scanSolverPanel').classList.toggle('scan-success',scannedSolution.length>0&&scannedStep>=scannedSolution.length);
  $('scanStepBack').disabled=!scannedSolution.length||scannedStep<=0;
  $('scanStepNext').disabled=!scannedSolution.length||scannedStep>=scannedSolution.length;
  $('scanPlayAll').disabled=!scannedSolution.length||scannedStep>=scannedSolution.length;
