@@ -35,6 +35,8 @@ jobs:
         with:
           name: github-pages
           path: ./cubelab
+      - name: Wait for artifact metadata
+        run: sleep 10
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
