@@ -357,7 +357,7 @@ function navigatePage(name){
  const target=document.getElementById('page-'+name);if(!target)return;
  document.querySelectorAll('.app-page').forEach(page=>page.classList.toggle('active',page===target));
  document.querySelector('.site-menu')?.removeAttribute('open');
- if(name!=='camera'&&typeof stopCamera==='function'&&scanStream)stopCamera();
+ if(name!=='camera'&&typeof stopScanCamera==='function'&&scanStream)stopScanCamera('Camera tự tắt khi chuyển sang trang khác.');
  window.scrollTo({top:0,behavior:'smooth'});
  if(name==='rubik')requestAnimationFrame(()=>{if(typeof resize==='function')resize();});
 }
