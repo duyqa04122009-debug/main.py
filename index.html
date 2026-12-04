@@ -242,7 +242,19 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 @media(max-width:720px){.scan-hero{grid-template-columns:1fr}.scan-preview{min-height:230px}.scan-cube{--cube:126px}.scan-actions{grid-template-columns:1fr 1fr}.scan-actions [data-a="shot"]{grid-column:1/-1}.scan-progress{gap:4px}.scan-progress button{font-size:10px;padding:8px 1px}}
 @media(prefers-reduced-motion:reduce){.scan-cube{animation:none}.scan-progress button,.scan-editor .fc button,.scan-editor .pal button{transition:none}}
 
-</style>
+
+.scan-select{display:flex;align-items:center;gap:14px;padding:12px 16px;margin:12px 0 18px}
+.scan-select label{font-weight:800;color:var(--muted);font-size:13px}
+.scan-select select{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:10px 14px;border-radius:12px;font:inherit;font-weight:750;min-width:180px}
+.solution-stage{height:290px;margin:12px 0 18px;border-radius:18px;overflow:hidden;background:radial-gradient(circle,#f4f7fc,#dce6f3)}
+.solution-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.solution-faces>div{padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.solution-faces b{display:block;margin-bottom:7px}
+.solution-faces .fc{max-width:112px}
+#langBtn{font-weight:850;font-size:11px;min-width:38px}
+:root[data-theme="dark"] .solution-stage{background:radial-gradient(circle,#344966,#17243b)}
+@media(max-width:520px){.solution-faces{grid-template-columns:repeat(2,minmax(0,1fr))}.solution-stage{height:240px}.scan-select{align-items:stretch;flex-direction:column;gap:8px}}
+\n</style>
 </head>
 <body>
 <header>
@@ -259,7 +271,7 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
   <div class="drawer" id="drawer"></div>
 </header>
 <main><div class="wrap" id="app"></div><noscript><div class="wrap"><p class="note">CubeLab cần bật JavaScript để hoạt động.</p></div></noscript></main>
-<footer><div class="wrap fl"><span><b>CubeLab</b> – học, mô phỏng và giải Rubik trực tuyến.</span></div></footer>
+<footer><div class="wrap fl"><span id="footerCopy"><b>CubeLab</b> – học, mô phỏng và giải Rubik trực tuyến.</span></div></footer>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js"></script>
@@ -443,7 +455,7 @@ function room3d(app){
   if(busy||!queue.length)return;
   var q=queue.shift(),m=q.m,ax=FA[m[0]][0],sg=FA[m[0]][1],pr=m.length>1;
   var ang=-sg*(pr?-1:1)*Math.PI/2,pv=new T.Group();cube.add(pv);
-  var sel=cubies.filter(function(c){return Math.round(c.position[ax])===sg});
+  var sel=cubies.filter(function(c){return dim===2?c.position[ax]*sg>0.1:Math.round(c.position[ax])===sg});
   sel.forEach(function(c){pv.attach(c)});
   var dur=q.fast?110:[0,700,450,300,170,80][+spd.value],t0=performance.now();busy=true;
   function step(now){
@@ -570,91 +582,112 @@ function classify(r,g,b){
  if(sa<.28&&v>.4)return 0;
  if(h<14||h>=345)return 3;if(h<40)return 2;if(h<75)return 1;if(h<170)return 4;if(h<270)return 5;return 3}
 function scan(app){
- var grid={},cur=0,brush=0,stream=null,facing="environment",moves=[],step=0,fs="",timer=0,inited=false,cof={};
- SCAN.forEach(function(f){grid[f]=[-1,-1,-1,-1,-1,-1,-1,-1,-1]});
- app.innerHTML='<div class="scan-card-title"><div><span class="scan-kicker">CUBELAB · SMART SCANNER</span><h1>Camera Scan</h1></div><span class="scan-pill">3D · 6 MẶT</span></div><p class="lead">Quét từng mặt Rubik, xem mô hình 3D cập nhật theo màu và chỉnh sửa mọi ô trước khi giải.</p>'+
+ var size=3,grid={},cur=0,brush=0,stream=null,facing="environment",moves=[],step=0,fs="",timer=0,inited=false,cof={},solution3d=null;
+ function resetGrid(){grid={};SCAN.forEach(function(f){grid[f]=Array(size*size).fill(-1)})}resetGrid();
+ var EN=SITE_LANG==="en",labels=EN?{title:"Camera Scan & Solver",lead:"Choose a cube, scan its six faces, then follow the animated 3D solution.",cube:"Cube type",cube3:"3×3 Cube",cube2:"2×2 Pocket Cube",scan:"Scan faces",camera:"Start camera",flip:"Flip camera",shot:"Capture face",editor:"Color editor",hint:"Choose a color, then tap a sticker to correct it.",solve:"Solve cube",clear:"Clear scan",solution:"Solution",ready:"Ready",back:"Back to start",prev:"Previous",next:"Next",auto:"Auto play",stop:"Pause",done:"Solved!",orient:"Follow the 3D cube. Turn your real cube to match the highlighted move, then continue.",manual:"Camera unavailable. You can still enter colors manually."}:{title:"Camera Scan & Giải Rubik",lead:"Chọn loại Rubik, quét sáu mặt rồi làm theo lời giải mô phỏng 3D.",cube:"Chọn loại Rubik",cube3:"Rubik 3×3",cube2:"Rubik 2×2",scan:"Quét từng mặt",camera:"Bật camera",flip:"Đổi camera",shot:"Chụp mặt này",editor:"Chỉnh sửa màu",hint:"Chọn màu rồi chạm vào ô cần sửa nếu camera nhận diện sai.",solve:"Giải Rubik",clear:"Xóa dữ liệu",solution:"Lời giải",ready:"Sẵn sàng",back:"Về đầu",prev:"Lùi",next:"Tiếp",auto:"Tự chạy",stop:"Tạm dừng",done:"Đã giải xong!",orient:"Quan sát mô phỏng 3D, xoay khối Rubik thật theo hướng dẫn rồi chuyển sang bước tiếp.",manual:"Không dùng được camera. Bạn vẫn có thể nhập màu thủ công."};
+ var faceName=EN?{U:"top",D:"bottom",F:"front",B:"back",R:"right",L:"left"}:FV;
+ function dispose3d(){if(solution3d){solution3d.dispose();solution3d=null}}
+ app.innerHTML='<div class="scan-card-title"><div><span class="scan-kicker">CUBELAB · SMART SCANNER</span><h1>'+labels.title+'</h1></div><span class="scan-pill">3D · 2×2 / 3×3</span></div><p class="lead">'+labels.lead+'</p>'+
+ '<div class="scan-glass scan-select"><label for="cubeType">'+labels.cube+'</label><select id="cubeType"><option value="3">'+labels.cube3+'</option><option value="2">'+labels.cube2+'</option></select></div>'+
  '<div class="scan-hero"><div class="scan-preview scan-glass"><span class="scan-preview-label">LIVE 3D PREVIEW</span><div class="scan-cube" id="scanCube"></div></div>'+
- '<div class="scan-camera-card scan-glass"><div class="scan-card-title"><div><span class="scan-kicker">01 / CAMERA</span><h3>Quét từng mặt</h3></div><span class="scan-pill" id="scanCount">0 / 6</span></div><div class="scan-progress" id="chips"></div><p id="tip" class="scan-hint"></p>'+
+ '<div class="scan-camera-card scan-glass"><div class="scan-card-title"><div><span class="scan-kicker">01 / CAMERA</span><h3>'+labels.scan+'</h3></div><span class="scan-pill" id="scanCount">0 / 6</span></div><div class="scan-progress" id="chips"></div><p id="tip" class="scan-hint"></p>'+
  '<div class="cam"><video id="vid" playsinline muted autoplay></video><div class="ov"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'+
- '<div class="scan-actions"><button class="btn" data-a="cam">Bật camera</button><button class="btn" data-a="flip">Đổi camera</button><button class="btn pri" data-a="shot">Chụp mặt này</button></div></div></div>'+
- '<div class="scan-editor scan-glass"><div class="scan-card-title"><div><span class="scan-kicker">02 / COLOR EDITOR</span><h3>Kiểm tra và sửa màu</h3></div><span class="scan-pill">CHẠM ĐỂ SỬA</span></div><p class="scan-hint">Chọn màu bên dưới rồi chạm vào ô cần sửa. Mô hình 3D sẽ cập nhật ngay lập tức.</p><div class="pal" id="pal"></div><div class="faces" id="net"></div>'+
- '<div class="row" style="margin-top:16px"><button class="btn pri" data-a="solve">Kiểm tra và giải</button><button class="btn" data-a="clear">Xóa hết</button></div><div class="msg" id="msg"></div></div>'+
- '<div class="card scan-glass" style="margin-top:16px;padding:20px" id="out"><h3>03 / Lời giải</h3><span style="color:var(--muted)">Chưa có lời giải.</span></div>';
+ '<div class="scan-actions"><button class="btn" data-a="cam">'+labels.camera+'</button><button class="btn" data-a="flip">'+labels.flip+'</button><button class="btn pri" data-a="shot">'+labels.shot+'</button></div></div></div>'+
+ '<div class="scan-editor scan-glass"><div class="scan-card-title"><div><span class="scan-kicker">02 / COLOR EDITOR</span><h3>'+labels.editor+'</h3></div><span class="scan-pill">TAP TO EDIT</span></div><p class="scan-hint">'+labels.hint+'</p><div class="pal" id="pal"></div><div class="faces" id="net"></div>'+
+ '<div class="row" style="margin-top:16px"><button class="btn pri" data-a="solve">'+labels.solve+'</button><button class="btn" data-a="clear">'+labels.clear+'</button></div><div class="msg" id="msg"></div></div>'+
+ '<div class="card scan-glass" style="margin-top:16px;padding:20px" id="out"><h3>03 / '+labels.solution+'</h3><span style="color:var(--muted)">'+labels.ready+'</span></div>';
  var vid=app.querySelector("#vid"),M=app.querySelector("#msg");
  function msg(t,k){M.textContent=t||"";M.className="msg"+(k?" "+k:"")}
+ function colorCount(){var n=0;SCAN.forEach(function(f){grid[f].forEach(function(c){if(c>=0)n++})});return n}
  function render(){
   var done=SCAN.filter(function(f){return grid[f].every(function(c){return c>=0})}).length;
   app.querySelector("#scanCount").textContent=done+" / 6";
-  app.querySelector("#chips").innerHTML=SCAN.map(function(f,i){var d=grid[f].every(function(c){return c>=0});return '<button class="'+(i===cur?"on ":"")+(d?"done":"")+'" data-f="'+i+'">'+f+'<span>'+(d?"Hoàn tất":"Mặt "+(i+1))+'</span></button>'}).join("");
-  app.querySelector("#tip").textContent=TIP[SCAN[cur]];
+  app.querySelector("#chips").innerHTML=SCAN.map(function(f,i){var d=grid[f].every(function(c){return c>=0});return '<button class="'+(i===cur?"on ":"")+(d?"done":"")+'" data-f="'+i+'">'+f+'<span>'+(d?(EN?"Done":"Hoàn tất"):(EN?"Face ":"Mặt ")+(i+1))+'</span></button>'}).join("");
+  var tip=TIP[SCAN[cur]];
+  if(EN){var trans={F:"Front face: point this side toward the camera, with U on top.",R:"Right face: rotate the whole cube so its right side faces the camera; keep U on top.",B:"Back face: rotate the cube further until its back faces the camera; keep U on top.",L:"Left face: rotate until its left side faces the camera; keep U on top.",U:"Top face: tilt the top toward the camera while keeping the front edge at the bottom.",D:"Bottom face: tilt the bottom toward the camera while keeping the front edge at the top."};tip=trans[SCAN[cur]]}
+  if(size===2)tip+=(EN?" Use the standard color scheme: white top, green front, red right.":" Với 2×2, giữ quy ước màu chuẩn: trắng trên, lục trước, đỏ phải.");
+  app.querySelector("#tip").textContent=tip;
   app.querySelector("#pal").innerHTML=CN.map(function(n,i){return '<button data-b="'+i+'" class="'+(i===brush?"on":"")+'" style="background:'+CH[i]+'" aria-label="'+n+'" title="'+n+'"></button>'}).join("");
-  app.querySelector("#net").innerHTML=FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b> <small style="color:var(--muted)">(mặt '+FV[f]+')</small><div class="fc">'+grid[f].map(function(c,i){return '<button data-c="'+f+'" data-i="'+i+'" style="background:'+(c<0?"#64748b":CH[c])+'" aria-label="'+(c<0?"chưa quét":CN[c])+'"></button>'}).join("")+'</div></div>'}).join("");
+  app.querySelector("#net").innerHTML=FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b> <small style="color:var(--muted)">('+faceName[f]+')</small><div class="fc" style="grid-template-columns:repeat('+size+',1fr)">'+grid[f].map(function(c,i){return '<button data-c="'+f+'" data-i="'+i+'" style="background:'+(c<0?"#64748b":CH[c])+'" aria-label="'+(c<0?"unscanned":CN[c])+'"></button>'}).join("")+'</div></div>'}).join("");
   var faceClass={F:"front",B:"back",R:"right",L:"left",U:"top",D:"bottom"},cube=app.querySelector("#scanCube");
-  cube.innerHTML=SCAN.map(function(f){var vals=grid[f];return '<div class="scan-face '+faceClass[f]+'">'+vals.map(function(c){return '<i style="background:'+(c<0?"linear-gradient(135deg,#64748b,#334155)":CH[c])+'"></i>'}).join("")+'</div>'}).join("");
+  cube.innerHTML=SCAN.map(function(f){return '<div class="scan-face '+faceClass[f]+'" style="grid-template-columns:repeat('+size+',1fr)">'+grid[f].map(function(c){return '<i style="background:'+(c<0?"linear-gradient(135deg,#64748b,#334155)":CH[c])+'"></i>'}).join("")+'</div>'}).join("");
  }
  function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
  function startCam(){
   stopCam();
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Trình duyệt hoặc trang này không hỗ trợ camera (cần mở bằng https). Bạn vẫn có thể tô màu thủ công bên dưới.","err");return}
-  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false}).then(function(st){stream=st;vid.srcObject=st;var pp=vid.play();if(pp&&pp.catch)pp.catch(function(){});msg("")}).catch(function(e){var n=e&&e.name;msg(n==="NotAllowedError"?"Bạn đã từ chối quyền camera. Hãy cho phép camera trong cài đặt trình duyệt, hoặc tô màu thủ công.":n==="NotFoundError"?"Không tìm thấy camera trên thiết bị. Bạn vẫn có thể tô màu thủ công.":"Không mở được camera ("+(n||"lỗi")+"). Bạn vẫn có thể tô màu thủ công.","err")})}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg(labels.manual,"err");return}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false}).then(function(st){stream=st;vid.srcObject=st;var pp=vid.play();if(pp&&pp.catch)pp.catch(function(){});msg("")}).catch(function(e){var n=e&&e.name;msg(n==="NotAllowedError"?(EN?"Camera permission denied. Allow camera access or enter colors manually.":"Bạn đã từ chối quyền camera. Hãy cấp quyền hoặc tô màu thủ công."):n==="NotFoundError"?(EN?"No camera found. You can enter colors manually.":"Không tìm thấy camera. Bạn có thể tô màu thủ công."):(EN?"Could not start camera.":"Không mở được camera."),"err")})}
  function shot(){
-  if(!stream||!vid.videoWidth){msg("Hãy bật camera trước khi chụp.","err");return}
+  if(!stream||!vid.videoWidth){msg(EN?"Start the camera before capturing.":"Hãy bật camera trước khi chụp.","err");return}
   var vw=vid.videoWidth,vh=vid.videoHeight,side=Math.min(vw,vh),g=side*.66,ox=(vw-g)/2,oy=(vh-g)/2,cv=document.createElement("canvas");
   cv.width=vw;cv.height=vh;var cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(vid,0,0,vw,vh);
-  var cell=g/3,sz=Math.max(2,Math.floor(cell*.3)),res=[],r,c,k;
-  for(r=0;r<3;r++)for(c=0;c<3;c++){
-   var d=cx.getImageData(Math.floor(ox+c*cell+cell*.35),Math.floor(oy+r*cell+cell*.35),sz,sz).data,R=0,G=0,B=0,n=d.length/4;
-   for(k=0;k<d.length;k+=4){R+=d[k];G+=d[k+1];B+=d[k+2]}
-   res.push(classify(R/n,G/n,B/n))}
+  var cell=g/size,sz=Math.max(2,Math.floor(cell*.3)),res=[],r,c,k;
+  for(r=0;r<size;r++)for(c=0;c<size;c++){var d=cx.getImageData(Math.floor(ox+c*cell+cell*.35),Math.floor(oy+r*cell+cell*.35),sz,sz).data,R=0,G=0,B=0,n=d.length/4;for(k=0;k<d.length;k+=4){R+=d[k];G+=d[k+1];B+=d[k+2]}res.push(classify(R/n,G/n,B/n))}
   grid[SCAN[cur]]=res;
   for(k=1;k<=6;k++){var j=(cur+k)%6;if(grid[SCAN[j]].some(function(x){return x<0})){cur=j;break}}
-  render();msg("Đã quét mặt "+SCAN[(cur+5)%6]+". Kiểm tra màu ở bước 2, sửa nếu cần.","ok")}
+  render();msg((EN?"Captured face ":"Đã quét mặt ")+SCAN[(cur+5)%6]+". "+(EN?"Review the colors before solving.":"Kiểm tra màu trước khi giải."),"ok")}
+ function make2x2Facelets(){
+  var colors={U:0,R:3,F:4,D:1,L:2,B:5},letters={},f,i,j;
+  for(f in colors)letters[colors[f]]=f;
+  var str=FACEORDER.split("").map(function(x){return x.repeat(9)}).join("").split(""),cornerPositions=[1,3,7,9];
+  SCAN.forEach(function(face){for(i=0;i<4;i++){var col=grid[face][i],idx=FACEORDER.indexOf(face)*9+cornerPositions[i]-1;str[idx]=letters[col]||"?"}});
+  var result=str.join(""),err=validateCube(result);
+  if(err&&err.indexOf("hai khối bị hoán đổi")>=0){
+   var slots=[["U6","R2"],["U8","F2"]],pieces=["UR","UF"],out=result.split("");
+   function ix(F,n){return FACEORDER.indexOf(F)*9+n-1}
+   for(j=0;j<2;j++){var other=1-j;out[ix(slots[j][0][0],+slots[j][0][1])]=pieces[other][0];out[ix(slots[j][1][0],+slots[j][1][1])]=pieces[other][1]}
+   result=out.join("");err=validateCube(result)
+  }
+  return err?{e:err}:{f:result}
+ }
  function check(){
-  var f,i,cnt=0;
-  for(f in grid)for(i=0;i<9;i++)if(grid[f][i]>=0)cnt++;
-  if(cnt<54)return{e:"Chưa đủ 54 ô. Còn "+(54-cnt)+" ô chưa có màu."};
-  var seen={};cof={};
-  for(i=0;i<6;i++){var cc=grid[FACEORDER[i]][4];if(seen[cc])return{e:"Tâm các mặt phải có 6 màu khác nhau. Hãy kiểm tra lại ô giữa của mỗi mặt."};seen[cc]=1;cof[FACEORDER[i]]=cc}
+  var cnt={},f,i,need=size*size*6;
+  if(colorCount()<need)return{e:(EN?"Missing ":"Chưa đủ ")+(need-colorCount())+(EN?" stickers.":" ô màu.")};
+  if(size===2){
+   SCAN.forEach(function(face){grid[face].forEach(function(c){cnt[c]=(cnt[c]||0)+1})});
+   for(i=0;i<6;i++)if(cnt[i]!==4)return{e:EN?"Each color must appear exactly four times on a 2×2 cube.":"Rubik 2×2 cần đúng 4 ô cho mỗi màu. Hãy kiểm tra lại màu."};
+   var r2=make2x2Facelets();if(r2.e)return{e:r2.e};cof={U:0,R:3,F:4,D:1,L:2,B:5};return r2
+  }
+  for(f in grid)for(i=0;i<9;i++)if(grid[f][i]>=0)cnt[grid[f][i]]=(cnt[grid[f][i]]||0)+1;
+  for(i=0;i<6;i++)if(cnt[i]!==9)return{e:EN?"Each color must appear exactly nine times.":"Mỗi màu phải có đúng 9 ô. Hãy sửa lại các ô bị nhận sai màu."};
+  cof={};FACEORDER.split("").forEach(function(face){cof[face]=grid[face][4]});
+  var seen={};for(i=0;i<6;i++){var cc=cof[FACEORDER[i]];if(seen[cc])return{e:EN?"Each face center must have a different color.":"Tâm các mặt phải có 6 màu khác nhau."};seen[cc]=1}
   var lo={};for(f in cof)lo[cof[f]]=f;
-  var str=FACEORDER.split("").map(function(f){return grid[f].map(function(c){return lo[c]}).join("")}).join("");
-  var e=validateCube(str);return e?{e:e}:{f:str}}
- function ex(m){var f=m[0],sf=m[1]||"",d=sf==="2"?"180°":sf==="'"?"90° ngược chiều kim đồng hồ":"90° theo chiều kim đồng hồ";return "Xoay mặt "+FV[f]+" (tâm "+CN[cof[f]].toLowerCase()+") "+d+", nhìn thẳng vào mặt đó."}
+  var str=FACEORDER.split("").map(function(face){return grid[face].map(function(c){return lo[c]}).join("")}).join("");
+  var er=validateCube(str);return er?{e:er}:{f:str}
+ }
+ function ex(m){var f=m[0],sf=m[1]||"",d=sf==="2"?"180°":sf==="'"?"90° ngược chiều kim đồng hồ":"90° theo chiều kim đồng hồ";return (EN?"Turn the ":"Xoay mặt ")+(EN?faceName[f]:FV[f])+(EN?" face ":" (tâm "+CN[cof[f]].toLowerCase()+") ")+d+"."}
+ function inverseMoves(list){return list.slice().reverse().map(function(m){return m[1]==="'"?m[0]:m[1]==="2"?m:m[0]+"'"})}
  function show(){
-  var o=app.querySelector("#out"),n=moves.length,c=Cube.fromString(fs);if(step)c.move(moves.slice(0,step).join(" "));
-  var st=c.asString();
-  function nf(off){var h="";for(var i=0;i<9;i++)h+='<i style="background:'+CH[cof[st[off+i]]]+'"></i>';return '<div class="fc">'+h+'</div>'}
-  var net='<div class="net4"><span></span>'+nf(0)+'<span></span><span></span>'+nf(36)+nf(18)+nf(9)+nf(45)+'<span></span>'+nf(27)+'<span></span><span></span></div>';
-  var info=step<n?'Nước tiếp theo ('+(step+1)+'/'+n+'): <b>'+moves[step]+'</b><br><span style="color:var(--muted)">'+ex(moves[step])+'</span>':'<b>Đã giải xong!</b>';
-  o.innerHTML='<h3>3. Lời giải ('+n+' nước)</h3><p class="alg">'+moves.map(function(m,i){return i===step?'<span class="hi">'+m+'</span>':m}).join(" ")+'</p><p>Cầm khối đúng hướng lúc quét: mặt F quay vào bạn, mặt U ở trên. Sơ đồ bên dưới là trạng thái hiện tại.</p>'+net+'<p>'+info+'</p>'+
-  '<div class="row"><button class="btn" data-a="first">⟲ Về đầu</button><button class="btn" data-a="prev">‹ Lùi</button><button class="btn" data-a="next">Tiếp ›</button><button class="btn pri" data-a="auto">'+(timer?"Dừng":"Tự chạy")+'</button></div>'}
+  dispose3d();var o=app.querySelector("#out"),n=moves.length,c=Cube.fromString(fs);if(step)c.move(moves.slice(0,step).join(" "));
+  var st=c.asString(),indices=size===2?[1,3,7,9]:[0,1,2,3,4,5,6,7,8];
+  function nf(off){var h="";indices.forEach(function(ix){h+='<i style="background:'+CH[cof[st[off+ix]]]+'"></i>'});return '<div class="fc" style="grid-template-columns:repeat('+size+',1fr)">'+h+'</div>'}
+  var net=size===2?'<div class="solution-faces">'+FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b>'+nf(FACEORDER.indexOf(f)*9)+'</div>'}).join("")+'</div>':'<div class="net4"><span></span>'+nf(0)+'<span></span><span></span>'+nf(36)+nf(18)+nf(9)+nf(45)+'<span></span>'+nf(27)+'<span></span><span></span></div>';
+  var info=step<n?'<b>'+(EN?"Next move ":"Nước tiếp theo ")+(step+1)+"/"+n+': '+moves[step]+'</b><br><span style="color:var(--muted)">'+ex(moves[step])+'</span>':'<b>'+labels.done+'</b>';
+  o.innerHTML='<h3>03 / '+labels.solution+' ('+n+' moves)</h3><p class="alg">'+moves.map(function(m,i){return i===step?'<span class="hi">'+m+'</span>':m}).join(" ")+'</p><p>'+labels.orient+'</p><div id="solutionStage" class="stage solution-stage"></div>'+net+'<p>'+info+'</p>'+
+  '<div class="row"><button class="btn" data-a="first">'+labels.back+'</button><button class="btn" data-a="prev">‹ '+labels.prev+'</button><button class="btn" data-a="next">'+labels.next+' ›</button><button class="btn pri" data-a="auto">'+(timer?labels.stop:labels.auto)+'</button></div>';
+  solution3d=cube3d(app.querySelector("#solutionStage"),size);
+  if(solution3d){var seq=inverseMoves(moves).concat(moves.slice(0,step));if(seq.length)solution3d.play(seq.join(" "))}
+ }
  function stopAuto(){if(timer){clearInterval(timer);timer=0}}
  function solve(){
-  stopAuto();var r=check();
-  if(r.e){msg(r.e,"err");return}
-  if(!window.Cube||!Cube.initSolver){msg("Không tải được thư viện giải (cần internet để tải từ cdn.jsdelivr.net).","err");return}
-  fs=r.f;msg(inited?"Đang tìm lời giải...":"Đang chuẩn bị bộ giải, có thể mất vài giây...");
-  setTimeout(function(){
-   try{if(!inited){Cube.initSolver();inited=true}
-    var sol=(Cube.fromString(fs).solve()||"").trim();moves=sol?sol.split(/\s+/):[];step=0;
-    msg(moves.length?"Trạng thái hợp lệ. Đã tìm được lời giải "+moves.length+" nước.":"Khối đã ở trạng thái giải xong.","ok");show()
-   }catch(e){msg("Không giải được trạng thái này. Hãy kiểm tra lại màu các ô.","err")}},30)}
+  stopAuto();var r=check();if(r.e){msg(r.e,"err");return}
+  if(!window.Cube||!Cube.initSolver){msg(EN?"Solver library unavailable. Check your internet connection.":"Không tải được thư viện giải. Hãy kiểm tra kết nối internet.","err");return}
+  fs=r.f;msg(inited?(EN?"Finding solution...":"Đang tìm lời giải..."):(EN?"Preparing solver...":"Đang chuẩn bị bộ giải..."));
+  setTimeout(function(){try{if(!inited){Cube.initSolver();inited=true}var sol=(Cube.fromString(fs).solve()||"").trim();moves=sol?sol.split(/\s+/):[];step=0;msg((EN?"Solution found: ":"Đã tìm được lời giải: ")+moves.length+(EN?" moves.":" nước."),"ok");show()}catch(e){msg(EN?"Could not solve this state. Check sticker colors and orientation.":"Không giải được trạng thái này. Hãy kiểm tra lại màu và hướng các mặt.","err")}},30)
+ }
  function onClick(e){
   var b=e.target.closest("button");if(!b||!app.contains(b))return;
   var a=b.getAttribute("data-a"),f=b.getAttribute("data-f"),bb=b.getAttribute("data-b"),c=b.getAttribute("data-c");
-  if(f!==null){cur=+f;render()}
-  else if(bb!==null){brush=+bb;render()}
-  else if(c!==null){grid[c][+b.getAttribute("data-i")]=brush;render()}
-  else if(a==="cam")startCam();
-  else if(a==="flip"){facing=facing==="environment"?"user":"environment";startCam()}
-  else if(a==="shot")shot();
-  else if(a==="solve")solve();
-  else if(a==="clear"){stopAuto();SCAN.forEach(function(x){grid[x]=[-1,-1,-1,-1,-1,-1,-1,-1,-1]});cur=0;moves=[];step=0;app.querySelector("#out").innerHTML='<h3>3. Lời giải</h3><span style="color:var(--muted)">Chưa có lời giải.</span>';msg("");render()}
-  else if(a==="first"){stopAuto();step=0;show()}
-  else if(a==="prev"){stopAuto();if(step>0)step--;show()}
-  else if(a==="next"){stopAuto();if(step<moves.length)step++;show()}
-  else if(a==="auto"){if(timer){stopAuto()}else{if(step>=moves.length)step=0;timer=setInterval(function(){if(step<moves.length)step++;if(step>=moves.length)stopAuto();show()},1100)}show()}}
+  if(f!==null){cur=+f;render()}else if(bb!==null){brush=+bb;render()}else if(c!==null){grid[c][+b.getAttribute("data-i")]=brush;render()}
+  else if(a==="cam")startCam();else if(a==="flip"){facing=facing==="environment"?"user":"environment";startCam()}else if(a==="shot")shot();else if(a==="solve")solve();
+  else if(a==="clear"){stopAuto();dispose3d();resetGrid();cur=0;moves=[];step=0;app.querySelector("#out").innerHTML='<h3>03 / '+labels.solution+'</h3><span style="color:var(--muted)">'+labels.ready+'</span>';msg("");render()}
+  else if(a==="first"){stopAuto();step=0;show()}else if(a==="prev"){stopAuto();if(step>0)step--;show()}else if(a==="next"){stopAuto();if(step<moves.length)step++;show()}
+  else if(a==="auto"){if(timer){stopAuto()}else{if(step>=moves.length)step=0;timer=setInterval(function(){if(step<moves.length)step++;if(step>=moves.length)stopAuto();show()},1300)}show()}
+ }
+ app.querySelector("#cubeType").addEventListener("change",function(){size=+this.value;stopAuto();dispose3d();resetGrid();cur=0;moves=[];step=0;app.querySelector("#out").innerHTML='<h3>03 / '+labels.solution+'</h3><span style="color:var(--muted)">'+labels.ready+'</span>';msg("");render()});
  app.addEventListener("click",onClick);render();
- return function(){stopAuto();stopCam();app.removeEventListener("click",onClick)}
+ return function(){stopAuto();dispose3d();stopCam();app.removeEventListener("click",onClick)}
 }
 
 function cube3d(stage){
@@ -672,7 +705,7 @@ function cube3d(stage){
   sc.add(cube)}
  function place(){cam.position.set(9*Math.sin(ph)*Math.sin(th),9*Math.cos(ph),9*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0)}
  function fit(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- function snap(c){c.position.set(Math.round(c.position.x),Math.round(c.position.y),Math.round(c.position.z));var mt=new T.Matrix4().makeRotationFromQuaternion(c.quaternion);for(var i=0;i<16;i++)mt.elements[i]=Math.round(mt.elements[i]);c.quaternion.setFromRotationMatrix(mt)}
+ function snap(c){var unit=dim===2?.5:1;c.position.set(Math.round(c.position.x/unit)*unit,Math.round(c.position.y/unit)*unit,Math.round(c.position.z/unit)*unit);var mt=new T.Matrix4().makeRotationFromQuaternion(c.quaternion);for(var i=0;i<16;i++)mt.elements[i]=Math.round(mt.elements[i]);c.quaternion.setFromRotationMatrix(mt)}
  function run(){
   if(busy||!queue.length)return;var m=queue.shift(),ax=FA[m[0]][0],sg=FA[m[0]][1],ang=-sg*(m.length>1?-1:1)*Math.PI/2,pv=new T.Group();cube.add(pv);
   var sel=cubies.filter(function(c){return Math.round(c.position[ax])===sg});sel.forEach(function(c){pv.attach(c)});
@@ -734,13 +767,20 @@ function route(){
  if(id==='thu-vien')cleanup=initLibrary(app);else if(id==='phong-3d')cleanup=room3d(app);else if(id==='speed-timer')cleanup=timer(app);else if(id==='camera-scan')cleanup=scan(app);else if(id==='hoc-rubik')cleanup=learn(app);
  var on=c?"thu-vien":id;
  [].forEach.call(document.querySelectorAll("#nav a,#drawer a"),function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+on)});
- closeMenu();window.scrollTo(0,0);document.title=(c?c.n:(PAGES.filter(function(p){return p[0]===id})[0]||["","CubeLab"])[1])+" – CubeLab";
+ closeMenu();window.scrollTo(0,0);document.title=(c?c.n:(PAGES.filter(function(p){return p[0]===id})[0]||["","CubeLab"])[SITE_LANG==="en"?0:1])+" – CubeLab";
 }
 var burger=document.getElementById("burger"),drawer=document.getElementById("drawer");
 function closeMenu(){drawer.classList.remove("open");burger.setAttribute("aria-expanded","false");burger.setAttribute("aria-label","Mở menu")}
 burger.addEventListener("click",function(){var o=drawer.classList.toggle("open");burger.setAttribute("aria-expanded",o);burger.setAttribute("aria-label",o?"Đóng menu":"Mở menu")});
-var links=PAGES.map(function(p){return '<a href="#'+p[0]+'">'+p[1]+'</a>'}).join("");
-document.getElementById("nav").innerHTML=links;drawer.innerHTML=links;
+function renderNav(){
+ var en=SITE_LANG==="en",names=en?["Home","Rubik Library","3D Room","Camera Scan","Speed Timer","Learn Rubik","Settings"]:PAGES.map(function(p){return p[1]});
+ var links=PAGES.map(function(p,i){return '<a href="#'+p[0]+'">'+names[i]+'</a>'}).join("");
+ document.getElementById("nav").innerHTML=links;drawer.innerHTML=links;
+ var lb=document.getElementById("langBtn");if(lb)lb.textContent=en?"EN":"VI";
+ var ft=document.getElementById("footerCopy");if(ft)ft.innerHTML=en?"<b>CubeLab</b> – learn, simulate and solve Rubik's cubes online.":"<b>CubeLab</b> – học, mô phỏng và giải Rubik trực tuyến.";
+}
+renderNav();
+document.getElementById("langBtn").addEventListener("click",function(){SITE_LANG=SITE_LANG==="vi"?"en":"vi";try{localStorage.setItem("cubelab-lang",SITE_LANG)}catch(e){}renderNav();route()});
 document.getElementById("themeBtn").addEventListener("click",function(){
  var d=document.documentElement.getAttribute("data-theme");
  var dark=d?d==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
