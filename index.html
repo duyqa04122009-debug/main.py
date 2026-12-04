@@ -270,6 +270,41 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 .cam .ov.skewb-overlay{box-shadow:none;background:transparent}
 .cam .ov.skewb-overlay svg{overflow:visible}
 .skewb-scan-face svg{background:#172033;border:2px solid #172033}
+/* CubeLab interface and mobile refresh */
+:root{--accent:#5579bd;--accent2:#7f9bd0}
+.btn,.ib,.seg button,.puzzle-filter{font-family:inherit;font-weight:750;transition:transform .18s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
+.btn{box-shadow:0 2px 5px rgba(26,48,82,.04)}.btn:active,.ib:active,.seg button:active{transform:scale(.97)}
+.btn.pri{box-shadow:0 8px 18px rgba(73,110,182,.2)}.btn.pri:hover{box-shadow:0 12px 24px rgba(73,110,182,.28)}
+.ib:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.page-heading{margin:8px 0 24px}.page-heading h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.045em;margin:7px 0}
+.eyebrow{display:inline-block;color:var(--accent);font-size:.72rem;font-weight:900;letter-spacing:.16em}.muted{color:var(--muted)}
+.home-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding:26px 0 30px}
+.home-copy h1{font-size:clamp(2.2rem,5.4vw,3.8rem);line-height:1.08;letter-spacing:-.055em;margin:12px 0 16px}.home-copy .lead{max-width:590px}
+.home-trust{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:22px;color:var(--muted);font-size:.82rem;font-weight:650}
+.home-art{position:relative;min-height:300px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#fff,#eaf0f9 72%);border-radius:28px}
+.home-art svg{width:min(90%,340px);filter:drop-shadow(0 18px 15px #1b2c4528)}
+.floating-chip{position:absolute;padding:8px 12px;border:1px solid #ffffffd9;border-radius:999px;background:#ffffffd9;color:#4c6387;font-size:.65rem;font-weight:900;letter-spacing:.08em;box-shadow:0 8px 20px #25395512}
+.chip-one{top:20px;right:16px}.chip-two{bottom:18px;left:16px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 42px}
+.quick-card{position:relative;display:flex;flex-direction:column;gap:7px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.quick-card:hover{transform:translateY(-4px);border-color:var(--accent2)}.quick-icon{font-size:1.55rem}.quick-card b{font-size:1rem}
+.quick-card small{color:var(--muted);font-size:.8rem;line-height:1.45}.quick-arrow{position:absolute;right:15px;top:15px;color:var(--accent)}
+.home-section{margin:38px 0}.section-heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:16px}
+.section-heading h2{font-size:clamp(1.5rem,3vw,2rem);margin:5px 0}.section-heading p{margin:0;color:var(--muted)}.section-heading>a{color:var(--accent);font-weight:800;white-space:nowrap}
+.home-steps{padding:22px 26px}.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.settings-card{margin:0;padding:22px}.settings-card p{color:var(--muted);min-height:48px}
+.settings-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--bg);color:var(--accent);font-size:1.3rem;margin-bottom:12px}
+.scramble-layout{display:grid;grid-template-columns:1.25fr .75fr;gap:16px;align-items:start}
+.scramble-card,.scramble-help{padding:22px}
+.scramble-select{display:block;width:100%;margin:10px 0 18px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit}
+.scramble-display{min-height:150px;display:flex;align-items:center;justify-content:center;padding:22px;border:1px dashed var(--accent2);border-radius:18px;background:var(--bg);font:800 clamp(1.1rem,2.8vw,1.65rem)/1.8 ui-monospace,monospace;text-align:center;overflow-wrap:anywhere}
+.scramble-help .steps{margin:14px 0 20px}.scramble-help .note{font-size:.85rem}
+:root[data-theme="dark"] .home-art{background:radial-gradient(circle at 50% 42%,#344761,#202c3c 75%)}
+:root[data-theme="dark"] .floating-chip{background:#26364bdc;color:#dce6f5;border-color:#45566e}
+:root[data-theme="dark"] .scramble-display,:root[data-theme="dark"] .scramble-select{background:#172438}
+@media(max-width:760px){.home-hero{grid-template-columns:1fr;gap:20px;padding-top:8px}.home-art{min-height:220px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.quick-card{padding:14px}.scramble-layout,.settings-grid{grid-template-columns:1fr}.settings-card p{min-height:0}}
+@media(max-width:420px){.quick-card small{font-size:.74rem}.home-copy h1{font-size:2.25rem}.home-trust{font-size:.74rem;gap:8px 12px}.scramble-card,.scramble-help{padding:16px}.btn{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){.btn,.ib,.quick-card,.home-art svg{transition:none!important}}
 </style>
 </head>
 <body>
@@ -736,9 +771,9 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 var SITE_LANG="vi";try{SITE_LANG=localStorage.getItem("cubelab-lang")||"vi"}catch(e){}
 var PAGES=[
  ["home","Trang chủ"],["thu-vien","Thư viện Rubik"],["phong-3d","Phòng 3D"],
- ["camera-scan","Camera Scan"],["speed-timer","Speed Timer"],["hoc-rubik","Học Rubik"],["cai-dat","Cài đặt"]
+ ["camera-scan","Camera Scan"],["speed-timer","Speed Timer"],["scramble","Scramble"],["hoc-rubik","Học Rubik"],["cai-dat","Cài đặt"]
 ];
-var PHASE={};var cleanup=null;
+var PHASE={clock:true,"square-1":true};var cleanup=null;
 var CUBES=[
  {id:"cube-2x2",n:"Rubik 2×2 – Pocket Cube",lv:"Dễ",d:"Khối nhỏ gọn chỉ có 8 góc, không có cạnh hay tâm. Rất hợp để làm quen với cách xoay và các bước giải đầu tiên.",k:"grid",g:2},
  {"id":"cube-3x3",n:"Rubik 3×3",lv:"Trung bình",d:"Khối Rubik kinh điển với 6 mặt và 26 mảnh. Đây là loại chính của CubeLab: mô phỏng 3D, quét camera và giải tự động đều dựa trên khối này.",k:"grid",g:3},
@@ -801,22 +836,7 @@ function art(c){return c.k==="grid"?isoCube(c.g):c.k==="mirror"?isoCube(3,"mirro
 
 function home(){
  var cube=CUBES[1];
- return '<div class="hero"><div><h1>Học, luyện tập và <span class="grad">giải Rubik</span> ngay trên trình duyệt</h1>'+
- '<p class="lead">Khám phá thế giới Rubik, luyện tập kỹ thuật xoay và cải thiện tốc độ giải ngay trên trình duyệt.</p>'+
- '<div class="row"><a class="btn pri" href="#thu-vien">Bắt đầu khám phá</a><a class="btn" href="#hoc-rubik">Hướng dẫn người mới</a></div></div>'+
- '<div class="card art" style="margin:0">'+art(cube)+'</div></div>'+
- '<div class="stats"><div class="card stat"><b class="grad">7</b><span>Loại Rubik trong thư viện</span></div><div class="card stat"><b class="grad">7</b><span>Trang chức năng</span></div><div class="card stat"><b class="grad">2</b><span>Chế độ sáng / tối</span></div></div>'+
- '<section><h2>Tính năng sẽ có</h2><div class="grid">'+
- feat("Phòng Rubik 3D","Mô phỏng Three.js với trạng thái khối nhất quán, xoay bằng nút, cảm ứng và bàn phím.","phong-3d")+
- feat("Speed Timer","Inspection 15 giây, DNF, +2, Best, Ao3 và lịch sử lưu trên máy.","speed-timer")+
- feat("Camera Scan","Quét từng mặt, sửa màu thủ công và kiểm tra trạng thái hợp lệ.","camera-scan")+
- feat("Auto Solver","Lời giải thật từ thư viện giải Rubik, giải thích từng bước bằng tiếng Việt.","camera-scan")+
- '</div></section>'+
- '<section><h2>Người mới nên bắt đầu thế nào?</h2><ol class="steps card">'+
- '<li><div><b>Chọn loại Rubik.</b><br><span style="color:var(--muted)">Nên bắt đầu với 3×3 hoặc 2×2 trong Thư viện.</span></div></li>'+
- '<li><div><b>Học ký hiệu R, L, U, D, F, B.</b><br><span style="color:var(--muted)">Mỗi chữ là một mặt: Right, Left, Up, Down, Front, Back.</span></div></li>'+
- '<li><div><b>Luyện trong phòng 3D, rồi bấm giờ.</b><br><span style="color:var(--muted)">Cả hai trang này đã sẵn sàng.</span></div></li></ol></section>'+
- '';
+ return '<section class="home-hero"><div class="home-copy"><span class="eyebrow">YOUR RUBIK WORKSPACE</span><h1>Luyện tập thông minh.<br><span class="grad">Chinh phục từng khối Rubik.</span></h1><p class="lead">Một không gian để khám phá, mô phỏng, học cách giải và theo dõi tốc độ của bạn.</p><div class="row"><a class="btn pri" href="#thu-vien">Khám phá thư viện</a><a class="btn" href="#scramble">Tạo Scramble</a></div><div class="home-trust"><span>✦ Bộ giải chuyên dụng</span><span>✦ Mô phỏng 3D</span><span>✦ Luyện tập miễn phí</span></div></div><div class="home-art card">'+art(cube)+'<div class="floating-chip chip-one">3D · INTERACTIVE</div><div class="floating-chip chip-two">CUBELAB</div></div></section><div class="quick-grid"><a class="quick-card" href="#speed-timer"><span class="quick-icon">⏱</span><b>Speed Timer</b><small>Bấm giờ và theo dõi thành tích</small><span class="quick-arrow">↗</span></a><a class="quick-card" href="#scramble"><span class="quick-icon">🔀</span><b>Scramble</b><small>Tạo công thức xáo trộn</small><span class="quick-arrow">↗</span></a><a class="quick-card" href="#camera-scan"><span class="quick-icon">▦</span><b>Camera Scan</b><small>Quét màu và tìm lời giải</small><span class="quick-arrow">↗</span></a><a class="quick-card" href="#hoc-rubik"><span class="quick-icon">📘</span><b>Học Rubik</b><small>Hướng dẫn từng bước</small><span class="quick-arrow">↗</span></a></div><section class="home-section"><div class="section-heading"><div><span class="eyebrow">EXPLORE</span><h2>Khám phá CubeLab</h2><p>Chọn công cụ phù hợp với buổi luyện tập hôm nay.</p></div><a href="#thu-vien">Xem tất cả ↗</a></div><div class="grid">'+feat("Phòng Rubik 3D","Xoay khối trực tiếp, dùng nút bấm hoặc bàn phím và thử scramble.","phong-3d")+feat("Thư viện Rubik","Khám phá các loại puzzle và tình trạng hỗ trợ.","thu-vien")+feat("Cài đặt giao diện","Chọn sáng, tối, âm thanh và tùy chỉnh trải nghiệm.","cai-dat")+'</div></section><section class="home-section"><div class="section-heading"><div><span class="eyebrow">START HERE</span><h2>Lộ trình cho người mới</h2><p>Đi từ những thao tác cơ bản đến lần giải đầu tiên.</p></div></div><ol class="steps card home-steps"><li><div><b>Chọn Rubik phù hợp.</b><br><span class="muted">Bắt đầu với 2×2 hoặc 3×3 trong thư viện.</span></div></li><li><div><b>Làm quen ký hiệu xoay.</b><br><span class="muted">R, L, U, D, F, B là các mặt của khối Rubik.</span></div></li><li><div><b>Học từng bước và luyện tập.</b><br><span class="muted">Dùng hướng dẫn, scramble và Speed Timer để tiến bộ.</span></div></li></ol></section>';
 }
 function feat(t,d,r){return '<a class="card" href="#'+r+'"><h3>'+t+'</h3><p style="color:var(--muted);margin:0 0 10px">'+d+'</p><span class="badge ok">Sẵn sàng</span></a>'}
 function library(){
@@ -827,10 +847,12 @@ function library(){
  {id:"pyraminx",name:"Pyraminx",key:"pyraminx pyra tam giac",status:"ready",level:"BIẾN THỂ TAM GIÁC",desc:"Khối chóp tứ diện 4 mặt, có bộ giải và mô phỏng xoay riêng.",art:"art-pyr",emoji:"🔺",tag:"PYRA"},
  {id:"skewb",name:"Skewb",key:"skewb",status:"soon",level:"BIẾN THỂ GÓC XOAY",desc:"Thử thách xoay theo các góc chéo độc đáo.",art:"art-skewb",emoji:"💠",tag:"SKEWB"},
  {id:"megaminx",name:"Megaminx",key:"megaminx mega 12 mat",status:"soon",level:"THỬ THÁCH LỚN",desc:"Khối đa diện 12 mặt, dành cho người thích thử thách dài hơi.",art:"art-mega",emoji:"⬡",tag:"MEGA"},
- {id:"mirror-cube",name:"Mirror Cube",key:"mirror cube",status:"soon",level:"BIẾN THỂ HÌNH DẠNG",desc:"Khối Rubik cùng màu kim loại, giải dựa trên hình dạng các mảnh.",art:"art-mirror",emoji:"🔷",tag:"MIRROR"}
+ {id:"mirror-cube",name:"Mirror Cube",key:"mirror cube",status:"soon",level:"BIẾN THỂ HÌNH DẠNG",desc:"Khối Rubik cùng màu kim loại, giải dựa trên hình dạng các mảnh.",art:"art-mirror",emoji:"🔷",tag:"MIRROR"},
+ {id:"clock",name:"Rubik Clock",key:"clock dong ho",status:"soon",level:"PUZZLE CƠ HỌC",desc:"Biến thể với các mặt đồng hồ và bánh răng, đang được lên kế hoạch bổ sung.",art:"art-clock",emoji:"🕒",tag:"CLOCK"},
+ {id:"square-1",name:"Square-1",key:"square 1 square one",status:"soon",level:"BIẾN THỂ ĐỔI HÌNH",desc:"Khối xoay có thể thay đổi hình dạng trong lúc giải, dự kiến bổ sung sau.",art:"art-square",emoji:"◩",tag:"SQ-1"}
  ];
  var cards=items.map(function(c){var model=CUBES.filter(function(x){return x.id===c.id})[0];return '<a class="puzzle-showcase-card '+((c.id==="cube-3x3"||c.id==="cube-2x2"||c.id==="pyraminx")?"featured":"")+'" data-name="'+c.key+'" data-status="'+c.status+'" href="#'+c.id+'"><div class="puzzle-art '+c.art+'">'+(model?art(model):'')+'<i>'+c.tag+'</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">'+c.level+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><span class="'+(c.status==="ready"?"":"puzzle-coming")+'">'+(c.status==="ready"?(c.id==="pyraminx"?"Mở bộ giải Pyraminx ↗":"Mở mô phỏng & Camera Scan ↗"):"ĐANG LÊN KẾ HOẠCH")+'</span></div><span class="puzzle-status '+(c.status==="ready"?"ready":"")+'">'+(c.status==="ready"?"ĐANG HỖ TRỢ":"SẮP RA MẮT")+'</span></a>'}).join("");
- return '<div class="puzzle-showcase"><div class="puzzle-showcase-heading"><div><span class="home-kicker">EXPLORE THE PUZZLES</span><h1>Thư viện Rubik</h1><p>Khám phá các khối Rubik từ cơ bản đến nâng cao. Chọn một khối để xem thông tin và tình trạng hỗ trợ trên CubeLab.</p></div><span class="puzzle-count">07 PUZZLES</span></div><div class="puzzle-library-tools"><label class="puzzle-search"><span>⌕</span><input id="puzzleSearch" type="search" placeholder="Tìm Rubik: 2×2, Pyraminx..." autocomplete="off" aria-label="Tìm loại Rubik"></label><div class="puzzle-filters"><button class="puzzle-filter active" data-filter="all" aria-pressed="true">Tất cả</button><button class="puzzle-filter" data-filter="ready" aria-pressed="false">Đang hỗ trợ</button><button class="puzzle-filter" data-filter="soon" aria-pressed="false">Sắp ra mắt</button></div></div><p class="puzzle-empty" id="puzzleEmpty" hidden>Không tìm thấy loại Rubik phù hợp.</p><div class="puzzle-showcase-grid">'+cards+'</div><p class="note">Hiện tại CubeLab hỗ trợ mô phỏng 3D và Camera Scan cho Rubik 3×3. Các biến thể khác đang được giới thiệu trong thư viện, chưa có bộ giải riêng.</p></div>';
+ return '<div class="puzzle-showcase"><div class="puzzle-showcase-heading"><div><span class="home-kicker">EXPLORE THE PUZZLES</span><h1>Thư viện Rubik</h1><p>Khám phá các khối Rubik từ cơ bản đến nâng cao. Chọn một khối để xem thông tin và tình trạng hỗ trợ trên CubeLab.</p></div><span class="puzzle-count">09 PUZZLES</span></div><div class="puzzle-library-tools"><label class="puzzle-search"><span>⌕</span><input id="puzzleSearch" type="search" placeholder="Tìm Rubik: 2×2, Pyraminx..." autocomplete="off" aria-label="Tìm loại Rubik"></label><div class="puzzle-filters"><button class="puzzle-filter active" data-filter="all" aria-pressed="true">Tất cả</button><button class="puzzle-filter" data-filter="ready" aria-pressed="false">Đang hỗ trợ</button><button class="puzzle-filter" data-filter="soon" aria-pressed="false">Sắp ra mắt</button></div></div><p class="puzzle-empty" id="puzzleEmpty" hidden>Không tìm thấy loại Rubik phù hợp.</p><div class="puzzle-showcase-grid">'+cards+'</div><p class="note">Hiện tại CubeLab hỗ trợ mô phỏng 3D và Camera Scan cho Rubik 3×3. Các biến thể khác đang được giới thiệu trong thư viện, chưa có bộ giải riêng.</p></div>';
 }
 function initLibrary(app){
  var search=app.querySelector("#puzzleSearch"),filters=app.querySelectorAll("[data-filter]"),cards=app.querySelectorAll(".puzzle-showcase-card"),empty=app.querySelector("#puzzleEmpty"),active="all";
@@ -858,13 +880,14 @@ function detail(c){
  return '<p><a href="#thu-vien" class="btn">← Thư viện</a></p><div class="hero"><div class="card art" style="margin:0">'+art(c)+'</div><div><h1>'+c.n+'</h1><p><span class="badge">Độ khó: '+c.lv+'</span><span class="badge '+(supported?'ok">Hỗ trợ giải':'wip">Chưa hỗ trợ giải')+'</span></p><p class="lead">'+c.d+'</p><p class="note">'+note+'</p>'+(c.id==="pyraminx"?'<p><a class="btn pri" href="#pyraminx-solver">Mở bộ giải Pyraminx ↗</a></p>':(c.id==="skewb"?'<p><a class="btn pri" href="#skewb-solver">Mở bộ giải Skewb ↗</a></p>':''))+'</div></div>';
 }
 function todo(id){
- var name=PAGES.filter(function(p){return p[0]===id})[0][1];
+ var p=PAGES.filter(function(p){return p[0]===id})[0],name=p?p[1]:(id==="clock"?"Rubik Clock":"Square-1");
  return '<h1>'+name+'</h1><div class="card"><p class="lead" style="margin:10px 0 0">Mục này hiện chưa khả dụng. Bạn có thể khám phá thư viện Rubik hoặc quay lại sau.</p></div><p><a class="btn" href="#thu-vien">Xem Thư viện Rubik</a></p>';
 }
 function settings(){
- var cur=document.documentElement.getAttribute("data-theme")||"auto";
+ var cur=document.documentElement.getAttribute("data-theme")||"auto",sound=true;
+ try{sound=localStorage.getItem("cubelab-sound")!=="off"}catch(e){}
  function b(v,l){return '<button data-t="'+v+'" class="'+(cur===v?"on":"")+'">'+l+'</button>'}
- return '<h1>Cài đặt</h1><div class="card"><h3>Giao diện</h3><div class="seg">'+b("auto","Theo thiết bị")+b("light","Sáng")+b("dark","Tối")+'</div></div>';
+ return '<div class="page-heading"><span class="eyebrow">PERSONALIZE YOUR SPACE</span><h1>Cài đặt CubeLab</h1><p class="lead">Tùy chỉnh giao diện và trải nghiệm luyện tập.</p></div><div class="settings-grid"><section class="card settings-card"><div class="settings-icon">◐</div><h3>Giao diện</h3><p>Chọn giao diện phù hợp hoặc đồng bộ với thiết bị.</p><div class="seg">'+b("auto","Theo thiết bị")+b("light","Sáng")+b("dark","Tối")+'</div></section><section class="card settings-card"><div class="settings-icon">♫</div><h3>Âm thanh thao tác</h3><p>Bật hoặc tắt âm báo nhẹ khi nhấn nút.</p><div class="seg"><button data-sound="on" class="'+(sound?"on":"")+'">Bật âm thanh</button><button data-sound="off" class="'+(!sound?"on":"")+'">Tắt âm thanh</button></div></section><section class="card settings-card"><div class="settings-icon">⌘</div><h3>Phím tắt</h3><p>Trong Phòng 3D, dùng R L U D F B để xoay mặt. Giữ Shift để xoay ngược.</p><a class="btn" href="#phong-3d">Mở Phòng 3D</a></section><section class="card settings-card"><div class="settings-icon">🌐</div><h3>Ngôn ngữ</h3><p>Chuyển đổi tiếng Việt và tiếng Anh bằng nút VI / EN trên thanh đầu trang.</p><a class="btn" href="#home">Về trang chủ</a></section></div>';
 }
 function setTheme(v){
  var r=document.documentElement;
@@ -947,6 +970,20 @@ function room3d(app){
  return function(){cancelAnimationFrame(raf);cancelAnimationFrame(anim);app.removeEventListener("click",onClick);window.removeEventListener("keydown",onKey);window.removeEventListener("resize",fit);R.dispose();if(R.forceContextLoss)R.forceContextLoss()}
 }
 
+function scramblePage(app){
+ var type="3",seq="",lengths={"2":11,"3":20,"4":40};
+ function make(){
+  var faces=type==="2"?["R","U","F"]:type==="4"?["R","L","U","D","F","B","Rw","Lw","Uw","Dw","Fw","Bw"]:["R","L","U","D","F","B"],out=[],lastAxis="";
+  for(var i=0;i<lengths[type];i++){var m,axis;do{m=faces[Math.floor(Math.random()*faces.length)];axis=m.charAt(0);axis=axis==="R"||axis==="L"?"x":axis==="U"||axis==="D"?"y":"z"}while(axis===lastAxis);lastAxis=axis;out.push(m+["","'","2"][Math.floor(Math.random()*3)])}
+  seq=out.join(" ");app.querySelector("#scrambleText").textContent=seq;app.querySelector("#scrambleStatus").textContent="Đã tạo scramble mới · "+lengths[type]+" lượt xoay";
+ }
+ app.innerHTML='<div class="page-heading"><span class="eyebrow">READY · SET · SCRAMBLE</span><h1>Tạo Scramble</h1><p class="lead">Tạo công thức xáo trộn ngẫu nhiên để luyện tập.</p></div><div class="scramble-layout"><section class="card scramble-card"><label for="scrambleType"><b>Chọn loại Rubik</b></label><select id="scrambleType" class="scramble-select"><option value="3">Rubik 3×3 · 20 lượt</option><option value="2">Rubik 2×2 · 11 lượt</option><option value="4">Rubik 4×4 · 40 lượt</option></select><div class="scramble-display" id="scrambleText" aria-live="polite">Nhấn “Tạo scramble” để bắt đầu</div><p class="muted" id="scrambleStatus">Công thức được tạo ngẫu nhiên trong trình duyệt.</p><div class="row"><button class="btn pri" data-scramble="new">↻ Tạo scramble</button><button class="btn" data-scramble="copy">Sao chép</button></div></section><aside class="card scramble-help"><h3>Cách sử dụng</h3><ol class="steps"><li>Chọn loại Rubik bạn đang luyện.</li><li>Xoay khối theo thứ tự từ trái sang phải.</li><li>Mở Speed Timer để bấm giờ giải.</li></ol><a class="btn" href="#speed-timer">Mở Speed Timer →</a><p class="note">Bộ tạo scramble chưa tự đồng bộ trạng thái sang mô hình 3D.</p></aside></div>';
+ var sel=app.querySelector("#scrambleType");
+ function change(){type=sel.value;make()}
+ function click(e){var b=e.target.closest("[data-scramble]");if(!b)return;var a=b.getAttribute("data-scramble");if(a==="new")make();else if(a==="copy"&&seq){var st=app.querySelector("#scrambleStatus");if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(seq).then(function(){st.textContent="Đã sao chép công thức."}).catch(function(){st.textContent="Không thể sao chép tự động. Hãy chọn công thức để sao chép."});else st.textContent="Trình duyệt không hỗ trợ sao chép tự động."}}
+ sel.addEventListener("change",change);app.addEventListener("click",click);make();
+ return function(){sel.removeEventListener("change",change);app.removeEventListener("click",click)};
+}
 function timer(app){
  var KEY="cubelab-times",times=[],st="idle",t0=0,i0=0,raf=0,pen=0;
  try{var a=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(a))times=a.filter(function(x){return x&&typeof x.ms==="number"})}catch(e){}
@@ -1478,9 +1515,9 @@ function route(){
  if(cleanup){cleanup();cleanup=null}
  var id=(location.hash||"#home").slice(1),app=document.getElementById("app"),c=CUBES.filter(function(x){return x.id===id})[0],h;
  if(id==="home")h=home();else if(id==="thu-vien")h=library();else if(c)h=detail(c);
- else if(id==="phong-3d"||id==="speed-timer"||id==="camera-scan"||id==="hoc-rubik"||id==="pyraminx-solver"||id==="skewb-solver")h="";else if(PHASE[id])h=todo(id);else if(id==="cai-dat")h=settings();else{id="home";h=home()}
+ else if(id==="phong-3d"||id==="speed-timer"||id==="scramble"||id==="camera-scan"||id==="hoc-rubik"||id==="pyraminx-solver"||id==="skewb-solver")h="";else if(PHASE[id])h=todo(id);else if(id==="cai-dat")h=settings();else{id="home";h=home()}
  app.innerHTML=h;localizeTree(app);
- if(id==='thu-vien')cleanup=initLibrary(app);else if(id==='phong-3d')cleanup=room3d(app);else if(id==='speed-timer')cleanup=timer(app);else if(id==='camera-scan')cleanup=scan(app);else if(id==='hoc-rubik')cleanup=learn(app);else if(id==='pyraminx-solver')cleanup=pyraminxSolver(app);else if(id==='skewb-solver')cleanup=skewbSolver(app);
+ if(id==='thu-vien')cleanup=initLibrary(app);else if(id==='phong-3d')cleanup=room3d(app);else if(id==='speed-timer')cleanup=timer(app);else if(id==='scramble')cleanup=scramblePage(app);else if(id==='camera-scan')cleanup=scan(app);else if(id==='hoc-rubik')cleanup=learn(app);else if(id==='pyraminx-solver')cleanup=pyraminxSolver(app);else if(id==='skewb-solver')cleanup=skewbSolver(app);
  var on=c?"thu-vien":id;
  [].forEach.call(document.querySelectorAll("#nav a,#drawer a"),function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+on)});
  closeMenu();window.scrollTo(0,0);document.title=(c?c.n:(PAGES.filter(function(p){return p[0]===id})[0]||["","CubeLab"])[SITE_LANG==="en"?0:1])+" – CubeLab";
@@ -1488,8 +1525,10 @@ function route(){
 var burger=document.getElementById("burger"),drawer=document.getElementById("drawer");
 function closeMenu(){drawer.classList.remove("open");burger.setAttribute("aria-expanded","false");burger.setAttribute("aria-label","Mở menu")}
 burger.addEventListener("click",function(){var o=drawer.classList.toggle("open");burger.setAttribute("aria-expanded",o);burger.setAttribute("aria-label",o?"Đóng menu":"Mở menu")});
+function soundEnabled(){try{return localStorage.getItem("cubelab-sound")!=="off"}catch(e){return true}}
+function playUiSound(){if(!soundEnabled())return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var c=new AC(),o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=640;g.gain.setValueAtTime(.035,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.045);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.05);o.onended=function(){c.close()}}catch(e){}}
 function renderNav(){
- var en=SITE_LANG==="en",names=en?["Home","Rubik Library","3D Room","Camera Scan","Speed Timer","Learn Rubik","Settings"]:PAGES.map(function(p){return p[1]});
+ var en=SITE_LANG==="en",names=en?["Home","Rubik Library","3D Room","Camera Scan","Speed Timer","Scramble","Learn Rubik","Settings"]:PAGES.map(function(p){return p[1]});
  var links=PAGES.map(function(p,i){return '<a href="#'+p[0]+'">'+names[i]+'</a>'}).join("");
  document.getElementById("nav").innerHTML=links;drawer.innerHTML=links;
  var lb=document.getElementById("langBtn");if(lb)lb.textContent=en?"EN":"VI";
@@ -1503,7 +1542,8 @@ document.getElementById("themeBtn").addEventListener("click",function(){
  var dark=d?d==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
  setTheme(dark?"light":"dark");if(location.hash==="#cai-dat")route();
 });
-document.getElementById("app").addEventListener("click",function(e){var t=e.target.closest("[data-t]");if(t){setTheme(t.getAttribute("data-t"));route()}});
+document.getElementById("app").addEventListener("click",function(e){var t=e.target.closest("[data-t]"),snd=e.target.closest("[data-sound]");if(t){setTheme(t.getAttribute("data-t"));route()}else if(snd){try{localStorage.setItem("cubelab-sound",snd.getAttribute("data-sound")==="on"?"on":"off")}catch(x){}route()}});
+document.addEventListener("click",function(e){if(e.target.closest("button,.btn,.quick-card,.puzzle-showcase-card"))playUiSound()});
 try{var sv=localStorage.getItem("cubelab-theme");if(sv&&sv!=="auto")document.documentElement.setAttribute("data-theme",sv)}catch(e){}
 window.addEventListener("hashchange",route);
 window.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu()});
