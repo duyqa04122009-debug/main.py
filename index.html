@@ -147,6 +147,42 @@ button,.btn,a.card{touch-action:manipulation;-webkit-tap-highlight-color:transpa
 :root[data-theme="dark"] .puzzle-showcase-card.featured{background:linear-gradient(125deg,#202c3c,#26364b)}
 :root[data-theme="dark"] .puzzle-search,:root[data-theme="dark"] .puzzle-filter{background:#1b2533;border-color:#354255;color:#c4cedb}
 :root[data-theme="dark"] .puzzle-filter.active{background:#5475b6;color:#fff}
+
+/* CubeLab refresh: clean layout, clear puzzle artwork */
+:root{--bg:#f3f6fb;--surface:#fff;--text:#182438;--muted:#68778d;--line:#e1e8f1;--navy:#263d69;--cyan:#6b91d6;--violet:#496eb6;--shadow:0 12px 34px rgba(35,55,85,.09);--hdr:rgba(248,250,253,.94)}
+main{padding-top:34px}
+.hero{gap:34px;padding:24px 0 34px}
+.hero h1{letter-spacing:-.045em;max-width:650px}
+.lead{line-height:1.75}
+.card{border-radius:22px}
+.stats{gap:14px}
+.stat{border-radius:18px}
+.puzzle-showcase{padding:8px 0 26px}
+.puzzle-showcase-heading{display:flex;align-items:end;justify-content:space-between;gap:20px}
+.puzzle-showcase-heading h1{font-size:clamp(2rem,5vw,2.8rem);letter-spacing:-.045em;margin:8px 0}
+.puzzle-showcase-heading p{max-width:620px;color:var(--muted);margin:0}
+.puzzle-showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.puzzle-showcase-card{grid-template-columns:132px minmax(0,1fr);gap:18px;padding:15px;border-radius:19px;box-shadow:0 5px 18px rgba(35,55,85,.045)}
+.puzzle-showcase-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(35,55,85,.11)}
+.puzzle-art{height:132px;border-radius:15px;background:radial-gradient(circle at 50% 32%,#fff 0,#eef3fa 76%);isolation:isolate}
+.puzzle-art:before{display:none}
+.puzzle-art svg{position:relative;z-index:1;width:100%;height:100%;padding:7px;overflow:visible;filter:drop-shadow(0 9px 7px rgba(30,45,65,.18))}
+.puzzle-art i{z-index:2;right:8px;bottom:8px;background:#fff;color:#4a5e7b;border:1px solid #e4eaf2}
+.puzzle-showcase-copy h3{font-size:17px;letter-spacing:-.02em;margin:7px 0}
+.puzzle-showcase-copy p{font-size:12px;line-height:1.6;color:#748197;margin:0 0 10px}
+.puzzle-level{font-size:9px;letter-spacing:.12em;color:#6c83a9}
+.puzzle-status{font-size:8px}
+.puzzle-count{white-space:nowrap;border:1px solid #dfe7f2;background:#fff;border-radius:999px;padding:8px 12px;color:#62748f;font-size:10px;font-weight:800;letter-spacing:.08em}
+.puzzle-library-tools{margin:24px 0 18px}
+.puzzle-search{border-radius:12px;min-height:46px}
+.puzzle-filter{border-radius:10px;font-size:12px;padding:10px 14px}
+.puzzle-filter.active{background:#eaf0fa;border-color:#b8c9e4;color:#355b9a}
+footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
+:root[data-theme="dark"] .puzzle-art{background:radial-gradient(circle at 50% 30%,#33445c,#202c3c 78%)}
+:root[data-theme="dark"] .puzzle-art i{background:#253449;color:#dce6f5;border-color:#42536b}
+:root[data-theme="dark"] .puzzle-count{background:#202c3c;border-color:#354255;color:#c4cedb}
+@media(max-width:650px){.puzzle-showcase-grid{grid-template-columns:1fr}.puzzle-showcase-card{grid-template-columns:112px minmax(0,1fr);gap:13px;padding:12px}.puzzle-art{height:112px}.puzzle-showcase-heading{align-items:flex-start}.puzzle-count{margin-top:5px}.hero{padding-top:10px}}
+
 </style>
 </head>
 <body>
@@ -164,7 +200,7 @@ button,.btn,a.card{touch-action:manipulation;-webkit-tap-highlight-color:transpa
   <div class="drawer" id="drawer"></div>
 </header>
 <main><div class="wrap" id="app"></div><noscript><div class="wrap"><p class="note">CubeLab cần bật JavaScript để hoạt động.</p></div></noscript></main>
-<footer><div class="wrap fl"><span><b>CubeLab</b> – học, mô phỏng và giải Rubik trực tuyến.</span><span>Đã xong cả 7 giai đoạn.</span></div></footer>
+<footer><div class="wrap fl"><span><b>CubeLab</b> – học, mô phỏng và giải Rubik trực tuyến.</span></div></footer>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js"></script>
@@ -229,10 +265,10 @@ function art(c){return c.k==="grid"?isoCube(c.g):c.k==="mirror"?isoCube(3,"mirro
 function home(){
  var cube=CUBES[1];
  return '<div class="hero"><div><h1>Học, luyện tập và <span class="grad">giải Rubik</span> ngay trên trình duyệt</h1>'+
- '<p class="lead">CubeLab được xây dựng từng giai đoạn: từ thư viện các loại Rubik, phòng mô phỏng 3D, bộ đếm giờ, đến quét camera và giải tự động.</p>'+
+ '<p class="lead">Khám phá thế giới Rubik, luyện tập kỹ thuật xoay và cải thiện tốc độ giải ngay trên trình duyệt.</p>'+
  '<div class="row"><a class="btn pri" href="#thu-vien">Bắt đầu khám phá</a><a class="btn" href="#hoc-rubik">Hướng dẫn người mới</a></div></div>'+
  '<div class="card art" style="margin:0">'+art(cube)+'</div></div>'+
- '<div class="stats"><div class="card stat"><b class="grad">7</b><span>Loại Rubik trong thư viện</span></div><div class="card stat"><b class="grad">7</b><span>Trang chức năng</span></div><div class="card stat"><b class="grad">2</b><span>Chế độ sáng / tối</span></div><div class="card stat"><b class="grad">7/7</b><span>Giai đoạn đã xong</span></div></div>'+
+ '<div class="stats"><div class="card stat"><b class="grad">7</b><span>Loại Rubik trong thư viện</span></div><div class="card stat"><b class="grad">7</b><span>Trang chức năng</span></div><div class="card stat"><b class="grad">2</b><span>Chế độ sáng / tối</span></div></div>'+
  '<section><h2>Tính năng sẽ có</h2><div class="grid">'+
  feat("Phòng Rubik 3D","Mô phỏng Three.js với trạng thái khối nhất quán, xoay bằng nút, cảm ứng và bàn phím.","phong-3d")+
  feat("Speed Timer","Inspection 15 giây, DNF, +2, Best, Ao3 và lịch sử lưu trên máy.","speed-timer")+
@@ -243,7 +279,7 @@ function home(){
  '<li><div><b>Chọn loại Rubik.</b><br><span style="color:var(--muted)">Nên bắt đầu với 3×3 hoặc 2×2 trong Thư viện.</span></div></li>'+
  '<li><div><b>Học ký hiệu R, L, U, D, F, B.</b><br><span style="color:var(--muted)">Mỗi chữ là một mặt: Right, Left, Up, Down, Front, Back.</span></div></li>'+
  '<li><div><b>Luyện trong phòng 3D, rồi bấm giờ.</b><br><span style="color:var(--muted)">Cả hai trang này đã sẵn sàng.</span></div></li></ol></section>'+
- '<section><p class="note">Trung thực về tiến độ: chỉ những tính năng đã hoàn thành và kiểm tra mới được ghi là hỗ trợ.</p></section>';
+ '';
 }
 function feat(t,d,r){return '<a class="card" href="#'+r+'"><h3>'+t+'</h3><p style="color:var(--muted);margin:0 0 10px">'+d+'</p><span class="badge ok">Sẵn sàng</span></a>'}
 function library(){
@@ -256,7 +292,7 @@ function library(){
  {id:"megaminx",name:"Megaminx",key:"megaminx mega 12 mat",status:"soon",level:"THỬ THÁCH LỚN",desc:"Khối đa diện 12 mặt, dành cho người thích thử thách dài hơi.",art:"art-mega",emoji:"⬡",tag:"MEGA"},
  {id:"mirror-cube",name:"Mirror Cube",key:"mirror cube",status:"soon",level:"BIẾN THỂ HÌNH DẠNG",desc:"Khối Rubik cùng màu kim loại, giải dựa trên hình dạng các mảnh.",art:"art-mirror",emoji:"🔷",tag:"MIRROR"}
  ];
- var cards=items.map(function(c){return '<a class="puzzle-showcase-card '+(c.id==="cube-3x3"?"featured":"")+'" data-name="'+c.key+'" data-status="'+c.status+'" href="#'+c.id+'"><div class="puzzle-art '+c.art+'"><span>'+c.emoji+'</span><i>'+c.tag+'</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">'+c.level+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><span class="'+(c.status==="ready"?"":"puzzle-coming")+'">'+(c.status==="ready"?"Mở mô phỏng & Camera Scan ↗":"ĐANG LÊN KẾ HOẠCH")+'</span></div><span class="puzzle-status '+(c.status==="ready"?"ready":"")+'">'+(c.status==="ready"?"ĐANG HỖ TRỢ":"SẮP RA MẮT")+'</span></a>'}).join("");
+ var cards=items.map(function(c){var model=CUBES.filter(function(x){return x.id===c.id})[0];return '<a class="puzzle-showcase-card '+(c.id==="cube-3x3"?"featured":"")+'" data-name="'+c.key+'" data-status="'+c.status+'" href="#'+c.id+'"><div class="puzzle-art '+c.art+'">'+(model?art(model):'')+'<i>'+c.tag+'</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">'+c.level+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><span class="'+(c.status==="ready"?"":"puzzle-coming")+'">'+(c.status==="ready"?"Mở mô phỏng & Camera Scan ↗":"ĐANG LÊN KẾ HOẠCH")+'</span></div><span class="puzzle-status '+(c.status==="ready"?"ready":"")+'">'+(c.status==="ready"?"ĐANG HỖ TRỢ":"SẮP RA MẮT")+'</span></a>'}).join("");
  return '<div class="puzzle-showcase"><div class="puzzle-showcase-heading"><div><span class="home-kicker">EXPLORE THE PUZZLES</span><h1>Thư viện Rubik</h1><p>Khám phá các khối Rubik từ cơ bản đến nâng cao. Chọn một khối để xem thông tin và tình trạng hỗ trợ trên CubeLab.</p></div><span class="puzzle-count">07 PUZZLES</span></div><div class="puzzle-library-tools"><label class="puzzle-search"><span>⌕</span><input id="puzzleSearch" type="search" placeholder="Tìm Rubik: 2×2, Pyraminx..." autocomplete="off" aria-label="Tìm loại Rubik"></label><div class="puzzle-filters"><button class="puzzle-filter active" data-filter="all" aria-pressed="true">Tất cả</button><button class="puzzle-filter" data-filter="ready" aria-pressed="false">Đang hỗ trợ</button><button class="puzzle-filter" data-filter="soon" aria-pressed="false">Sắp ra mắt</button></div></div><p class="puzzle-empty" id="puzzleEmpty" hidden>Không tìm thấy loại Rubik phù hợp.</p><div class="puzzle-showcase-grid">'+cards+'</div><p class="note">Hiện tại CubeLab hỗ trợ mô phỏng 3D và Camera Scan cho Rubik 3×3. Các biến thể khác đang được giới thiệu trong thư viện, chưa có bộ giải riêng.</p></div>';
 }
 function initLibrary(app){
@@ -285,7 +321,7 @@ function detail(c){
 }
 function todo(id){
  var name=PAGES.filter(function(p){return p[0]===id})[0][1];
- return '<h1>'+name+'</h1><div class="card"><span class="badge wip">Giai đoạn '+PHASE[id]+'/7</span><p class="lead" style="margin:10px 0 0">Trang này chưa được xây dựng. Tính năng sẽ xuất hiện khi giai đoạn này hoàn thành và được kiểm tra.</p></div><p><a class="btn" href="#thu-vien">Xem Thư viện Rubik</a></p>';
+ return '<h1>'+name+'</h1><div class="card"><p class="lead" style="margin:10px 0 0">Mục này hiện chưa khả dụng. Bạn có thể khám phá thư viện Rubik hoặc quay lại sau.</p></div><p><a class="btn" href="#thu-vien">Xem Thư viện Rubik</a></p>';
 }
 function settings(){
  var cur=document.documentElement.getAttribute("data-theme")||"auto";
