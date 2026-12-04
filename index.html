@@ -259,6 +259,26 @@ function library(){
  var cards=items.map(function(c){return '<a class="puzzle-showcase-card '+(c.id==="cube-3x3"?"featured":"")+'" data-name="'+c.key+'" data-status="'+c.status+'" href="#'+c.id+'"><div class="puzzle-art '+c.art+'"><span>'+c.emoji+'</span><i>'+c.tag+'</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">'+c.level+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><span class="'+(c.status==="ready"?"":"puzzle-coming")+'">'+(c.status==="ready"?"Mở mô phỏng & Camera Scan ↗":"ĐANG LÊN KẾ HOẠCH")+'</span></div><span class="puzzle-status '+(c.status==="ready"?"ready":"")+'">'+(c.status==="ready"?"ĐANG HỖ TRỢ":"SẮP RA MẮT")+'</span></a>'}).join("");
  return '<div class="puzzle-showcase"><div class="puzzle-showcase-heading"><div><span class="home-kicker">EXPLORE THE PUZZLES</span><h1>Thư viện Rubik</h1><p>Khám phá các khối Rubik từ cơ bản đến nâng cao. Chọn một khối để xem thông tin và tình trạng hỗ trợ trên CubeLab.</p></div><span class="puzzle-count">07 PUZZLES</span></div><div class="puzzle-library-tools"><label class="puzzle-search"><span>⌕</span><input id="puzzleSearch" type="search" placeholder="Tìm Rubik: 2×2, Pyraminx..." autocomplete="off" aria-label="Tìm loại Rubik"></label><div class="puzzle-filters"><button class="puzzle-filter active" data-filter="all" aria-pressed="true">Tất cả</button><button class="puzzle-filter" data-filter="ready" aria-pressed="false">Đang hỗ trợ</button><button class="puzzle-filter" data-filter="soon" aria-pressed="false">Sắp ra mắt</button></div></div><p class="puzzle-empty" id="puzzleEmpty" hidden>Không tìm thấy loại Rubik phù hợp.</p><div class="puzzle-showcase-grid">'+cards+'</div><p class="note">Hiện tại CubeLab hỗ trợ mô phỏng 3D và Camera Scan cho Rubik 3×3. Các biến thể khác đang được giới thiệu trong thư viện, chưa có bộ giải riêng.</p></div>';
 }
+function initLibrary(app){
+ var search=app.querySelector("#puzzleSearch"),filters=app.querySelectorAll("[data-filter]"),cards=app.querySelectorAll(".puzzle-showcase-card"),empty=app.querySelector("#puzzleEmpty"),active="all";
+ function apply(){
+  var q=(search.value||"").toLowerCase().trim(),shown=0;
+  cards.forEach(function(card){
+   var okName=(card.getAttribute("data-name")||"").toLowerCase().indexOf(q)>=0;
+   var okStatus=active==="all"||card.getAttribute("data-status")===active;
+   card.hidden=!(okName&&okStatus);if(!card.hidden)shown++;
+  });
+  empty.hidden=shown>0;
+  filters.forEach(function(btn){var on=btn.getAttribute("data-filter")===active;btn.classList.toggle("active",on);btn.setAttribute("aria-pressed",on?"true":"false")});
+ }
+ function onInput(){apply()}
+ function onClick(e){var b=e.target.closest("[data-filter]");if(!b)return;active=b.getAttribute("data-filter");apply()}
+ if(search)search.addEventListener("input",onInput);
+ app.addEventListener("click",onClick);
+ apply();
+ return function(){if(search)search.removeEventListener("input",onInput);app.removeEventListener("click",onClick)};
+}
+
 function detail(c){
  return '<p><a href="#thu-vien" class="btn">← Thư viện</a></p><div class="hero"><div class="card art" style="margin:0">'+art(c)+'</div><div><h1>'+c.n+'</h1><p><span class="badge">Độ khó: '+c.lv+'</span><span class="badge '+(c.id==="cube-3x3"?'ok">Hỗ trợ giải':'wip">Chưa hỗ trợ giải')+'</span></p><p class="lead">'+c.d+'</p>'+
  '<p class="note">'+(c.id==="cube-3x3"?"Phòng 3D, Camera Scan và Auto Solver đã sẵn sàng cho loại này.":"Hiện chưa có mô phỏng hay bộ giải cho loại này. Trang này chỉ là phần giới thiệu.")+'</p></div></div>';
@@ -599,7 +619,7 @@ function route(){
  if(id==="home")h=home();else if(id==="thu-vien")h=library();else if(c)h=detail(c);
  else if(id==="phong-3d"||id==="speed-timer"||id==="camera-scan"||id==="hoc-rubik")h="";else if(PHASE[id])h=todo(id);else if(id==="cai-dat")h=settings();else{id="home";h=home()}
  app.innerHTML=h;
- if(id==='phong-3d')cleanup=room3d(app);else if(id==='speed-timer')cleanup=timer(app);else if(id==='camera-scan')cleanup=scan(app);else if(id==='hoc-rubik')cleanup=learn(app);
+ if(id==='thu-vien')cleanup=initLibrary(app);else if(id==='phong-3d')cleanup=room3d(app);else if(id==='speed-timer')cleanup=timer(app);else if(id==='camera-scan')cleanup=scan(app);else if(id==='hoc-rubik')cleanup=learn(app);
  var on=c?"thu-vien":id;
  [].forEach.call(document.querySelectorAll("#nav a,#drawer a"),function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+on)});
  closeMenu();window.scrollTo(0,0);document.title=(c?c.n:(PAGES.filter(function(p){return p[0]===id})[0]||["","CubeLab"])[1])+" – CubeLab";
