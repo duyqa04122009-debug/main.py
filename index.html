@@ -254,7 +254,12 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 #langBtn{font-weight:850;font-size:11px;min-width:38px}
 :root[data-theme="dark"] .solution-stage{background:radial-gradient(circle,#344966,#17243b)}
 @media(max-width:520px){.solution-faces{grid-template-columns:repeat(2,minmax(0,1fr))}.solution-stage{height:240px}.scan-select{align-items:stretch;flex-direction:column;gap:8px}}
-\n</style>
+
+
+.scan-face.active{box-shadow:0 0 0 2px #7dd3fc,0 0 24px #38bdf899,inset 0 0 0 1px #ffffff80}
+.scan-camera-card .cam .ov{transition:grid-template-columns .25s ease,grid-template-rows .25s ease}
+.scan-cube .scan-face{transition:box-shadow .25s ease,filter .25s ease}
+</style>
 </head>
 <body>
 <header>
@@ -376,7 +381,7 @@ function library(){
  {id:"megaminx",name:"Megaminx",key:"megaminx mega 12 mat",status:"soon",level:"THỬ THÁCH LỚN",desc:"Khối đa diện 12 mặt, dành cho người thích thử thách dài hơi.",art:"art-mega",emoji:"⬡",tag:"MEGA"},
  {id:"mirror-cube",name:"Mirror Cube",key:"mirror cube",status:"soon",level:"BIẾN THỂ HÌNH DẠNG",desc:"Khối Rubik cùng màu kim loại, giải dựa trên hình dạng các mảnh.",art:"art-mirror",emoji:"🔷",tag:"MIRROR"}
  ];
- var cards=items.map(function(c){var model=CUBES.filter(function(x){return x.id===c.id})[0];return '<a class="puzzle-showcase-card '+(c.id==="cube-3x3"?"featured":"")+'" data-name="'+c.key+'" data-status="'+c.status+'" href="#'+c.id+'"><div class="puzzle-art '+c.art+'">'+(model?art(model):'')+'<i>'+c.tag+'</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">'+c.level+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><span class="'+(c.status==="ready"?"":"puzzle-coming")+'">'+(c.status==="ready"?"Mở mô phỏng & Camera Scan ↗":"ĐANG LÊN KẾ HOẠCH")+'</span></div><span class="puzzle-status '+(c.status==="ready"?"ready":"")+'">'+(c.status==="ready"?"ĐANG HỖ TRỢ":"SẮP RA MẮT")+'</span></a>'}).join("");
+ var cards=items.map(function(c){var model=CUBES.filter(function(x){return x.id===c.id})[0];return '<a class="puzzle-showcase-card '+((c.id==="cube-3x3"||c.id==="cube-2x2")?"featured":"")+'" data-name="'+c.key+'" data-status="'+c.status+'" href="#'+c.id+'"><div class="puzzle-art '+c.art+'">'+(model?art(model):'')+'<i>'+c.tag+'</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">'+c.level+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><span class="'+(c.status==="ready"?"":"puzzle-coming")+'">'+(c.status==="ready"?"Mở mô phỏng & Camera Scan ↗":"ĐANG LÊN KẾ HOẠCH")+'</span></div><span class="puzzle-status '+(c.status==="ready"?"ready":"")+'">'+(c.status==="ready"?"ĐANG HỖ TRỢ":"SẮP RA MẮT")+'</span></a>'}).join("");
  return '<div class="puzzle-showcase"><div class="puzzle-showcase-heading"><div><span class="home-kicker">EXPLORE THE PUZZLES</span><h1>Thư viện Rubik</h1><p>Khám phá các khối Rubik từ cơ bản đến nâng cao. Chọn một khối để xem thông tin và tình trạng hỗ trợ trên CubeLab.</p></div><span class="puzzle-count">07 PUZZLES</span></div><div class="puzzle-library-tools"><label class="puzzle-search"><span>⌕</span><input id="puzzleSearch" type="search" placeholder="Tìm Rubik: 2×2, Pyraminx..." autocomplete="off" aria-label="Tìm loại Rubik"></label><div class="puzzle-filters"><button class="puzzle-filter active" data-filter="all" aria-pressed="true">Tất cả</button><button class="puzzle-filter" data-filter="ready" aria-pressed="false">Đang hỗ trợ</button><button class="puzzle-filter" data-filter="soon" aria-pressed="false">Sắp ra mắt</button></div></div><p class="puzzle-empty" id="puzzleEmpty" hidden>Không tìm thấy loại Rubik phù hợp.</p><div class="puzzle-showcase-grid">'+cards+'</div><p class="note">Hiện tại CubeLab hỗ trợ mô phỏng 3D và Camera Scan cho Rubik 3×3. Các biến thể khác đang được giới thiệu trong thư viện, chưa có bộ giải riêng.</p></div>';
 }
 function initLibrary(app){
@@ -612,7 +617,8 @@ function scan(app){
   app.querySelector("#pal").innerHTML=CN.map(function(n,i){return '<button data-b="'+i+'" class="'+(i===brush?"on":"")+'" style="background:'+CH[i]+'" aria-label="'+n+'" title="'+n+'"></button>'}).join("");
   app.querySelector("#net").innerHTML=FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b> <small style="color:var(--muted)">('+faceName[f]+')</small><div class="fc" style="grid-template-columns:repeat('+size+',1fr)">'+grid[f].map(function(c,i){return '<button data-c="'+f+'" data-i="'+i+'" style="background:'+(c<0?"#64748b":CH[c])+'" aria-label="'+(c<0?"unscanned":CN[c])+'"></button>'}).join("")+'</div></div>'}).join("");
   var faceClass={F:"front",B:"back",R:"right",L:"left",U:"top",D:"bottom"},cube=app.querySelector("#scanCube");
-  cube.innerHTML=SCAN.map(function(f){return '<div class="scan-face '+faceClass[f]+'" style="grid-template-columns:repeat('+size+',1fr)">'+grid[f].map(function(c){return '<i style="background:'+(c<0?"linear-gradient(135deg,#64748b,#334155)":CH[c])+'"></i>'}).join("")+'</div>'}).join("");\n  var ov=app.querySelector(".ov");ov.innerHTML=Array(size*size).fill("<i></i>").join("");ov.style.gridTemplateColumns="repeat("+size+",1fr)";ov.style.gridTemplateRows="repeat("+size+",1fr)";
+  cube.innerHTML=SCAN.map(function(f){return '<div class="scan-face '+faceClass[f]+'" style="grid-template-columns:repeat('+size+',1fr)">'+grid[f].map(function(c){return '<i style="background:'+(c<0?"linear-gradient(135deg,#64748b,#334155)":CH[c])+'"></i>'}).join("")+'</div>'}).join("");
+  var ov=app.querySelector(".ov");ov.innerHTML=Array(size*size).fill("<i></i>").join("");ov.style.gridTemplateColumns="repeat("+size+",1fr)";ov.style.gridTemplateRows="repeat("+size+",1fr)";
  }
  function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
  function startCam(){
@@ -687,7 +693,7 @@ function scan(app){
  function solve(){
   stopAuto();var r=check();if(r.e){msg(r.e,"err");return}
   if(!window.Cube||!Cube.initSolver){msg(EN?"Solver library unavailable. Check your internet connection.":"Không tải được thư viện giải. Hãy kiểm tra kết nối internet.","err");return}
-  fs=r.f;msg(inited?(EN?"Finding solution...":"Đang tìm lời giải..."):(EN?"Preparing solver...":"Đang chuẩn bị bộ giải..."));
+  fs=r.f;dispose3d();visualStep=0;app.querySelector("#out").innerHTML="";msg(inited?(EN?"Finding solution...":"Đang tìm lời giải..."):(EN?"Preparing solver...":"Đang chuẩn bị bộ giải..."));
   setTimeout(function(){try{if(!inited){Cube.initSolver();inited=true}var sol=(Cube.fromString(fs).solve()||"").trim();moves=sol?sol.split(/\s+/):[];step=0;msg((EN?"Solution found: ":"Đã tìm được lời giải: ")+moves.length+(EN?" moves.":" nước."),"ok");show()}catch(e){msg(EN?"Could not solve this state. Check sticker colors and orientation.":"Không giải được trạng thái này. Hãy kiểm tra lại màu và hướng các mặt.","err")}},30)
  }
  function onClick(e){
@@ -695,7 +701,7 @@ function scan(app){
   var a=b.getAttribute("data-a"),f=b.getAttribute("data-f"),bb=b.getAttribute("data-b"),c=b.getAttribute("data-c");
   if(f!==null){cur=+f;render()}else if(bb!==null){brush=+bb;render()}else if(c!==null){grid[c][+b.getAttribute("data-i")]=brush;render()}
   else if(a==="cam")startCam();else if(a==="flip"){facing=facing==="environment"?"user":"environment";startCam()}else if(a==="shot")shot();else if(a==="solve")solve();
-  else if(a==="clear"){stopAuto();dispose3d();resetGrid();cur=0;moves=[];step=0;app.querySelector("#out").innerHTML='<h3>03 / '+labels.solution+'</h3><span style="color:var(--muted)">'+labels.ready+'</span>';msg("");render()}
+  else if(a==="clear"){stopAuto();dispose3d();resetGrid();cur=0;moves=[];step=0;visualStep=0;app.querySelector("#out").innerHTML='<h3>03 / '+labels.solution+'</h3><span style="color:var(--muted)">'+labels.ready+'</span>';msg("");render()}
   else if(a==="first"){stopAuto();step=0;show()}else if(a==="prev"){stopAuto();if(step>0)step--;show()}else if(a==="next"){stopAuto();if(step<moves.length)step++;show()}
   else if(a==="auto"){if(timer){stopAuto()}else{if(step>=moves.length)step=0;timer=setInterval(function(){if(step<moves.length)step++;if(step>=moves.length)stopAuto();show()},1300)}show()}
  }
