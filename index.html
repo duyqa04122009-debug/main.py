@@ -1028,13 +1028,13 @@ function classify(r,g,b){
  if(sa<.28&&v>.4)return 0;
  if(h<14||h>=345)return 3;if(h<40)return 2;if(h<75)return 1;if(h<170)return 4;if(h<270)return 5;return 3}
 function scan(app){
- var size=3,grid={},cur=0,brush=0,stream=null,facing="environment",moves=[],step=0,visualStep=0,fs="",timer=0,inited=false,cof={},solution3d=null;
- function resetGrid(){grid={};SCAN.forEach(function(f){grid[f]=Array(size*size).fill(-1)})}resetGrid();
+ var size=3,grid={},cur=0,brush=0,stream=null,facing="environment",moves=[],step=0,visualStep=0,fs="",timer=0,inited=false,cof={},solution3d=null,skewbMode=false,skewbModel=null,skewbTM=window.TwistyModel,skewbInitial=null,skewbTableReady=false;
+ function resetGrid(){grid={};SCAN.forEach(function(f){grid[f]=Array(skewbMode?5:size*size).fill(-1)})}resetGrid();
  var EN=SITE_LANG==="en",labels=EN?{title:"Camera Scan & Solver",lead:"Choose a cube. The 3D preview highlights the face to scan; turn your real cube to match, then capture each face.",cube:"Cube type",cube3:"3×3 Cube",cube2:"2×2 Pocket Cube",scan:"Scan faces",camera:"Start camera",flip:"Flip camera",shot:"Capture face",editor:"Color editor",hint:"Choose a color, then tap a sticker to correct it.",solve:"Solve cube",clear:"Clear scan",solution:"Solution",ready:"Ready",back:"Back to start",prev:"Previous",next:"Next",auto:"Auto play",stop:"Pause",done:"Solved!",orient:"Follow the 3D cube. Turn your real cube to match the highlighted move, then continue.",manual:"Camera unavailable. You can still enter colors manually."}:{title:"Camera Scan & Giải Rubik",lead:"Chọn loại Rubik. Mô hình 3D đánh dấu mặt cần chụp; xoay khối thật theo hướng dẫn rồi chụp lần lượt các mặt.",cube:"Chọn loại Rubik",cube3:"Rubik 3×3",cube2:"Rubik 2×2",scan:"Quét từng mặt",camera:"Bật camera",flip:"Đổi camera",shot:"Chụp mặt này",editor:"Chỉnh sửa màu",hint:"Chọn màu rồi chạm vào ô cần sửa nếu camera nhận diện sai.",solve:"Giải Rubik",clear:"Xóa dữ liệu",solution:"Lời giải",ready:"Sẵn sàng",back:"Về đầu",prev:"Lùi",next:"Tiếp",auto:"Tự chạy",stop:"Tạm dừng",done:"Đã giải xong!",orient:"Quan sát mô phỏng 3D, xoay khối Rubik thật theo hướng dẫn rồi chuyển sang bước tiếp.",manual:"Không dùng được camera. Bạn vẫn có thể nhập màu thủ công."};
  var faceName=EN?{U:"top",D:"bottom",F:"front",B:"back",R:"right",L:"left"}:FV;
  function dispose3d(){if(solution3d){solution3d.dispose();solution3d=null}}
- app.innerHTML='<div class="scan-card-title"><div><span class="scan-kicker">CUBELAB · SMART SCANNER</span><h1>'+labels.title+'</h1></div><span class="scan-pill">3D · 2×2 / 3×3</span></div><p class="lead">'+labels.lead+'</p>'+
- '<div class="scan-glass scan-select"><label for="cubeType">'+labels.cube+'</label><select id="cubeType"><option value="3">'+labels.cube3+'</option><option value="2">'+labels.cube2+'</option></select></div>'+
+ app.innerHTML='<div class="scan-card-title"><div><span class="scan-kicker">CUBELAB · SMART SCANNER</span><h1>'+labels.title+'</h1></div><span class="scan-pill">3D · 2×2 / 3×3 / Skewb</span></div><p class="lead">'+labels.lead+'</p>'+
+ '<div class="scan-glass scan-select"><label for="cubeType">'+labels.cube+'</label><select id="cubeType"><option value="3">'+labels.cube3+'</option><option value="2">'+labels.cube2+'</option><option value="skewb">Skewb</option></select></div>'+
  '<div class="scan-hero"><div class="scan-preview scan-glass"><span class="scan-preview-label">LIVE 3D PREVIEW</span><div class="scan-cube" id="scanCube"></div></div>'+
  '<div class="scan-camera-card scan-glass"><div class="scan-card-title"><div><span class="scan-kicker">01 / CAMERA</span><h3>'+labels.scan+'</h3></div><span class="scan-pill" id="scanCount">0 / 6</span></div><div class="scan-progress" id="chips"></div><p id="tip" class="scan-hint"></p>'+
  '<div class="cam"><video id="vid" playsinline muted autoplay></video><div class="ov"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'+
@@ -1045,19 +1045,33 @@ function scan(app){
  var vid=app.querySelector("#vid"),M=app.querySelector("#msg");
  function msg(t,k){M.textContent=t||"";M.className="msg"+(k?" "+k:"")}
  function colorCount(){var n=0;SCAN.forEach(function(f){grid[f].forEach(function(c){if(c>=0)n++})});return n}
+ function skewbFace(face){return skewbModel.faces.filter(function(x){return x.id===face})[0]}
+ function skewbGeom(face){var f=skewbFace(face),ids=f.stickers,pts=[];ids.forEach(function(id){skewbModel.stickers[id].net.forEach(function(p){pts.push(p)})});var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);return{ids:ids,x0:x0,x1:x1,y0:y0,y1:y1,w:x1-x0,h:y1-y0}}
+ function skewbPoly(face,index){var g=skewbGeom(face),id=g.ids[index];return skewbModel.stickers[id].net.map(function(p){return[((p[0]-g.x0)/g.w*100).toFixed(2),((p[1]-g.y0)/g.h*100).toFixed(2)]})}
+ function skewbSvg(face,interactive){var g=skewbGeom(face);return '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+g.ids.map(function(id,i){var pts=skewbPoly(face,i).map(function(p){return p.join(",")}).join(" "),c=grid[face][i];return '<polygon '+(interactive?'data-c="'+face+'" data-i="'+i+'"':'')+' points="'+pts+'" fill="'+(c<0?"#64748b":CH[c])+'" stroke="#172033" stroke-width="1.8" stroke-linejoin="round" '+(interactive?'style="cursor:pointer"':'')+'/>'}).join("")+'</svg>'}
  function render(){
   var done=SCAN.filter(function(f){return grid[f].every(function(c){return c>=0})}).length;
   app.querySelector("#scanCount").textContent=done+" / 6";
   app.querySelector("#chips").innerHTML=SCAN.map(function(f,i){var d=grid[f].every(function(c){return c>=0});return '<button class="'+(i===cur?"on ":"")+(d?"done":"")+'" data-f="'+i+'">'+f+'<span>'+(d?(EN?"Done":"Hoàn tất"):(EN?"Face ":"Mặt ")+(i+1))+'</span></button>'}).join("");
   var tip=TIP[SCAN[cur]];
   if(EN){var trans={F:"Front face: point this side toward the camera, with U on top.",R:"Right face: rotate the whole cube so its right side faces the camera; keep U on top.",B:"Back face: rotate the cube further until its back faces the camera; keep U on top.",L:"Left face: rotate until its left side faces the camera; keep U on top.",U:"Top face: tilt the top toward the camera while keeping the front edge at the bottom.",D:"Bottom face: tilt the bottom toward the camera while keeping the front edge at the top."};tip=trans[SCAN[cur]]}
-  if(size===2)tip+=(EN?" Use the standard color scheme: white top, green front, red right.":" Với 2×2, giữ quy ước màu chuẩn: trắng trên, lục trước, đỏ phải.");
+  if(skewbMode)tip=EN?"Skewb: turn the puzzle so the highlighted face is square to the camera. Each face has one diamond and four corner triangles.":"Skewb: xoay khối để mặt được tô sáng hướng thẳng vào camera. Mỗi mặt có 1 hình thoi ở giữa và 4 miếng tam giác ở góc.";
+  else if(size===2)tip+=(EN?" Use the standard color scheme: white top, green front, red right.":" Với 2×2, giữ quy ước màu chuẩn: trắng trên, lục trước, đỏ phải.");
   app.querySelector("#tip").textContent=tip;
   app.querySelector("#pal").innerHTML=CN.map(function(n,i){return '<button data-b="'+i+'" class="'+(i===brush?"on":"")+'" style="background:'+CH[i]+'" aria-label="'+n+'" title="'+n+'"></button>'}).join("");
-  app.querySelector("#net").innerHTML=FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b> <small style="color:var(--muted)">('+faceName[f]+')</small><div class="fc" style="grid-template-columns:repeat('+size+',1fr)">'+grid[f].map(function(c,i){return '<button data-c="'+f+'" data-i="'+i+'" style="background:'+(c<0?"#64748b":CH[c])+'" aria-label="'+(c<0?"unscanned":CN[c])+'"></button>'}).join("")+'</div></div>'}).join("");
-  var faceClass={F:"front",B:"back",R:"right",L:"left",U:"top",D:"bottom"},cube=app.querySelector("#scanCube");
-  cube.innerHTML=SCAN.map(function(f){return '<div class="scan-face '+faceClass[f]+(f===SCAN[cur]?" active":"")+'" style="grid-template-columns:repeat('+size+',1fr);grid-template-rows:repeat('+size+',1fr)">'+grid[f].map(function(c){return '<i style="background:'+(c<0?"linear-gradient(135deg,#64748b,#334155)":CH[c])+'"></i>'}).join("")+'</div>'}).join("");
-  var ov=app.querySelector(".ov");ov.innerHTML=Array(size*size).fill("<i></i>").join("");ov.style.gridTemplateColumns="repeat("+size+",1fr)";ov.style.gridTemplateRows="repeat("+size+",1fr)";
+  var net=app.querySelector("#net");
+  if(skewbMode){
+   net.innerHTML=SCAN.map(function(f){return '<div class="skewb-scan-face"><b>'+f+'</b><small style="color:var(--muted)"> ('+(EN?({U:"top",R:"right",F:"front",D:"bottom",L:"left",B:"back"})[f]:FV[f])+')</small>'+skewbSvg(f,true)+'</div>'}).join("");net.classList.add("skewb-scan-net");
+   var fc={F:"front",B:"back",R:"right",L:"left",U:"top",D:"bottom"},cube=app.querySelector("#scanCube");
+   cube.innerHTML=SCAN.map(function(f){return '<div class="scan-face '+fc[f]+(f===SCAN[cur]?" active":"")+'">'+skewbSvg(f,false)+'</div>'}).join("");
+   var ov=app.querySelector(".ov");ov.classList.add("skewb-overlay");ov.innerHTML=skewbSvg(SCAN[cur],false);
+  }else{
+   net.classList.remove("skewb-scan-net");
+   net.innerHTML=FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b> <small style="color:var(--muted)">('+faceName[f]+')</small><div class="fc" style="grid-template-columns:repeat('+size+',1fr);grid-template-rows:repeat('+size+',1fr)">'+grid[f].map(function(c,i){return '<button data-c="'+f+'" data-i="'+i+'" style="background:'+(c<0?"#64748b":CH[c])+'" aria-label="'+(c<0?"unscanned":CN[c])+'"></button>'}).join("")+'</div></div>'}).join("");
+   var faceClass={F:"front",B:"back",R:"right",L:"left",U:"top",D:"bottom"},cube=app.querySelector("#scanCube");
+   cube.innerHTML=SCAN.map(function(f){return '<div class="scan-face '+faceClass[f]+(f===SCAN[cur]?" active":"")+'" style="grid-template-columns:repeat('+size+',1fr);grid-template-rows:repeat('+size+',1fr)">'+grid[f].map(function(c){return '<i style="background:'+(c<0?"linear-gradient(135deg,#64748b,#334155)":CH[c])+'"></i>'}).join("")+'</div>'}).join("");
+   var ov=app.querySelector(".ov");ov.classList.remove("skewb-overlay");ov.innerHTML=Array(size*size).fill("<i></i>").join("");ov.style.gridTemplateColumns="repeat("+size+",1fr)";ov.style.gridTemplateRows="repeat("+size+",1fr)";
+  }
  }
  function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
  function startCam(){
@@ -1066,13 +1080,11 @@ function scan(app){
   navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false}).then(function(st){stream=st;vid.srcObject=st;var pp=vid.play();if(pp&&pp.catch)pp.catch(function(){});msg("")}).catch(function(e){var n=e&&e.name;msg(n==="NotAllowedError"?(EN?"Camera permission denied. Allow camera access or enter colors manually.":"Bạn đã từ chối quyền camera. Hãy cấp quyền hoặc tô màu thủ công."):n==="NotFoundError"?(EN?"No camera found. You can enter colors manually.":"Không tìm thấy camera. Bạn có thể tô màu thủ công."):(EN?"Could not start camera.":"Không mở được camera."),"err")})}
  function shot(){
   if(!stream||!vid.videoWidth){msg(EN?"Start the camera before capturing.":"Hãy bật camera trước khi chụp.","err");return}
-  var vw=vid.videoWidth,vh=vid.videoHeight,side=Math.min(vw,vh),g=side*.66,ox=(vw-g)/2,oy=(vh-g)/2,cv=document.createElement("canvas");
-  cv.width=vw;cv.height=vh;var cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(vid,0,0,vw,vh);
-  var cell=g/size,sz=Math.max(2,Math.floor(cell*.3)),res=[],r,c,k;
-  for(r=0;r<size;r++)for(c=0;c<size;c++){var d=cx.getImageData(Math.floor(ox+c*cell+cell*.35),Math.floor(oy+r*cell+cell*.35),sz,sz).data,R=0,G=0,B=0,n=d.length/4;for(k=0;k<d.length;k+=4){R+=d[k];G+=d[k+1];B+=d[k+2]}res.push(classify(R/n,G/n,B/n))}
-  grid[SCAN[cur]]=res;
-  for(k=1;k<=6;k++){var j=(cur+k)%6;if(grid[SCAN[j]].some(function(x){return x<0})){cur=j;break}}
-  render();msg((EN?"Captured face ":"Đã quét mặt ")+SCAN[(cur+5)%6]+". "+(EN?"Review the colors before solving.":"Kiểm tra màu trước khi giải."),"ok")}
+  var vw=vid.videoWidth,vh=vid.videoHeight,side=Math.min(vw,vh),g=side*.66,ox=(vw-g)/2,oy=(vh-g)/2,cv=document.createElement("canvas");cv.width=vw;cv.height=vh;var cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(vid,0,0,vw,vh);var res=[],k;
+  if(skewbMode){skewbGeom(SCAN[cur]).ids.forEach(function(id,i){var p=skewbPoly(SCAN[cur],i),x=p.reduce(function(a,v){return a+Number(v[0])},0)/p.length/100,y=p.reduce(function(a,v){return a+Number(v[1])},0)/p.length/100,cell=g*.12,px=Math.max(0,Math.min(vw-cell,ox+x*g-cell/2)),py=Math.max(0,Math.min(vh-cell,oy+y*g-cell/2)),d=cx.getImageData(Math.floor(px),Math.floor(py),Math.max(2,Math.floor(cell)),Math.max(2,Math.floor(cell))).data,R=0,G=0,B=0,n=d.length/4;for(var q=0;q<d.length;q+=4){R+=d[q];G+=d[q+1];B+=d[q+2]}res.push(classify(R/n,G/n,B/n))})}
+  else{var cell=g/size,sz=Math.max(2,Math.floor(cell*.3));for(var r=0;r<size;r++)for(var c=0;c<size;c++){var d=cx.getImageData(Math.floor(ox+c*cell+cell*.35),Math.floor(oy+r*cell+cell*.35),sz,sz).data,R=0,G=0,B=0,n=d.length/4;for(k=0;k<d.length;k+=4){R+=d[k];G+=d[k+1];B+=d[k+2]}res.push(classify(R/n,G/n,B/n))}}
+  grid[SCAN[cur]]=res;for(k=1;k<=6;k++){var j=(cur+k)%6;if(grid[SCAN[j]].some(function(x){return x<0})){cur=j;break}}render();msg((EN?"Captured face ":"Đã quét mặt ")+SCAN[(cur+5)%6]+". "+(EN?"Review the colors before solving.":"Kiểm tra màu trước khi giải."),"ok")
+ }
  function make2x2Facelets(){
   var colors={U:0,R:3,F:4,D:1,L:2,B:5},letters={},f,i,j;
   for(f in colors)letters[colors[f]]=f;
