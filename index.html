@@ -192,6 +192,56 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 .puzzle-art.art-mirror svg{filter:drop-shadow(0 12px 9px rgba(20,35,55,.24))}
 @media(prefers-reduced-motion:reduce){.puzzle-art svg,.puzzle-showcase-card{transition:none}}
 
+
+/* Cube Scanner: 3D preview, glass panels and smooth motion */
+.scan-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.95fr);gap:18px;align-items:center;margin:18px 0 22px}
+.scan-glass{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(239,244,252,.76));border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 45px rgba(39,61,99,.12),inset 0 1px rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:22px}
+.scan-preview{min-height:260px;display:grid;place-items:center;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 42%,#fff 0,#edf3fc 62%,#e5edf8 100%)}
+.scan-preview:before{content:"";position:absolute;width:210px;height:34px;bottom:25px;border-radius:50%;background:#243b5c22;filter:blur(13px)}
+.scan-cube{--cube:144px;width:var(--cube);height:var(--cube);position:relative;transform-style:preserve-3d;animation:scanFloat 5s ease-in-out infinite,scanTurn 22s linear infinite}
+.scan-face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:5px;padding:7px;border:2px solid #17202d;border-radius:9px;background:#101827;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff35}
+.scan-face i{display:block;border-radius:4px;border:1px solid #11182788;box-shadow:inset 0 1px 3px #ffffff55,0 2px 3px #0002}
+.scan-face.front{transform:translateZ(calc(var(--cube)/2))}
+.scan-face.back{transform:rotateY(180deg) translateZ(calc(var(--cube)/2))}
+.scan-face.right{transform:rotateY(90deg) translateZ(calc(var(--cube)/2))}
+.scan-face.left{transform:rotateY(-90deg) translateZ(calc(var(--cube)/2))}
+.scan-face.top{transform:rotateX(90deg) translateZ(calc(var(--cube)/2))}
+.scan-face.bottom{transform:rotateX(-90deg) translateZ(calc(var(--cube)/2))}
+@keyframes scanTurn{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
+@keyframes scanFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
+.scan-preview-label{position:absolute;top:14px;left:16px;color:#60738f;font-size:10px;font-weight:850;letter-spacing:.14em}
+.scan-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:14px 0}
+.scan-progress button{min-width:0;border:1px solid #e0e8f2;background:#f8faff;border-radius:12px;padding:9px 3px;color:#718098;font-size:11px;font-weight:850;transition:transform .22s,background .22s,border-color .22s,box-shadow .22s}
+.scan-progress button.done{background:#eaf5ef;color:#24764f;border-color:#b7dfc8}
+.scan-progress button.on{background:#eaf0fc;color:#315c9f;border-color:#9db6df;box-shadow:0 5px 14px #4269b01c;transform:translateY(-2px)}
+.scan-progress button span{display:block;font-size:9px;font-weight:650;opacity:.75;margin-top:2px}
+.scan-camera-card{padding:18px}
+.scan-camera-card .cam{max-width:100%;aspect-ratio:1.12;margin:12px auto;border-radius:18px;box-shadow:0 14px 35px #0b173333}
+.scan-camera-card .cam:after{content:"";position:absolute;inset:13%;border:1px solid #8edcffaa;border-radius:13px;pointer-events:none;box-shadow:0 0 22px #38bdf855,inset 0 0 20px #38bdf822}
+.scan-camera-card .cam .ov{left:18%;top:18%;width:64%;height:64%;border:2px solid #bcecff;box-shadow:0 0 16px #38bdf899;border-radius:5px}
+.scan-camera-card .cam .ov i{border-color:#d9f5ff99}
+.scan-actions{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}
+.scan-actions .btn{padding:0 12px;min-height:46px}
+.scan-editor{margin-top:16px;padding:20px}
+.scan-editor .fc button{border-radius:9px;box-shadow:inset 0 1px 3px #fff8,0 2px 5px #14213a12;transition:transform .18s,box-shadow .18s}
+.scan-editor .fc button:hover{transform:translateY(-2px);box-shadow:0 5px 12px #14213a20}
+.scan-editor .pal button{border-radius:14px;box-shadow:0 4px 10px #14213a18;transition:transform .2s}
+.scan-editor .pal button.on{transform:translateY(-3px);outline-color:#5475b6}
+.scan-editor .faces>div{padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.scan-hint{color:#718098;font-size:13px;margin:8px 0 12px}
+.scan-kicker{font-size:10px;font-weight:850;letter-spacing:.15em;color:#7890b5}
+.scan-card-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scan-card-title h3{margin:3px 0}
+.scan-pill{border:1px solid #dce6f2;background:#f6f9ff;border-radius:99px;padding:6px 10px;color:#5d7291;font-size:10px;font-weight:850}
+:root[data-theme="dark"] .scan-glass{background:linear-gradient(145deg,#1b2a43ed,#17243be8);border-color:#344663}
+:root[data-theme="dark"] .scan-preview{background:radial-gradient(circle at 50% 42%,#334966,#17243b 70%)}
+:root[data-theme="dark"] .scan-progress button{background:#1d2c43;border-color:#3a4d68;color:#c3d0e2}
+:root[data-theme="dark"] .scan-progress button.done{background:#183b32;color:#8ce0b8;border-color:#286b52}
+:root[data-theme="dark"] .scan-progress button.on{background:#29436b;color:#d9e8ff;border-color:#648bc3}
+:root[data-theme="dark"] .scan-pill{background:#263a57;color:#d2e2f8;border-color:#405879}
+@media(max-width:720px){.scan-hero{grid-template-columns:1fr}.scan-preview{min-height:230px}.scan-cube{--cube:126px}.scan-actions{grid-template-columns:1fr 1fr}.scan-actions [data-a="shot"]{grid-column:1/-1}.scan-progress{gap:4px}.scan-progress button{font-size:10px;padding:8px 1px}}
+@media(prefers-reduced-motion:reduce){.scan-cube{animation:none}.scan-progress button,.scan-editor .fc button,.scan-editor .pal button{transition:none}}
+
 </style>
 </head>
 <body>
@@ -522,20 +572,26 @@ function classify(r,g,b){
 function scan(app){
  var grid={},cur=0,brush=0,stream=null,facing="environment",moves=[],step=0,fs="",timer=0,inited=false,cof={};
  SCAN.forEach(function(f){grid[f]=[-1,-1,-1,-1,-1,-1,-1,-1,-1]});
- app.innerHTML='<h1>Camera Scan và Auto Solver</h1><p class="lead">Quét 6 mặt bằng camera, sửa màu nếu nhận sai, rồi nhấn Giải. Mọi xử lý diễn ra ngay trên máy bạn.</p>'+
- '<div class="card"><h3>1. Quét từng mặt</h3><div class="seg" id="chips"></div><p id="tip" style="color:var(--muted)"></p>'+
+ app.innerHTML='<div class="scan-card-title"><div><span class="scan-kicker">CUBELAB · SMART SCANNER</span><h1>Camera Scan</h1></div><span class="scan-pill">3D · 6 MẶT</span></div><p class="lead">Quét từng mặt Rubik, xem mô hình 3D cập nhật theo màu và chỉnh sửa mọi ô trước khi giải.</p>'+
+ '<div class="scan-hero"><div class="scan-preview scan-glass"><span class="scan-preview-label">LIVE 3D PREVIEW</span><div class="scan-cube" id="scanCube"></div></div>'+
+ '<div class="scan-camera-card scan-glass"><div class="scan-card-title"><div><span class="scan-kicker">01 / CAMERA</span><h3>Quét từng mặt</h3></div><span class="scan-pill" id="scanCount">0 / 6</span></div><div class="scan-progress" id="chips"></div><p id="tip" class="scan-hint"></p>'+
  '<div class="cam"><video id="vid" playsinline muted autoplay></video><div class="ov"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'+
- '<div class="row"><button class="btn" data-a="cam">Bật camera</button><button class="btn" data-a="flip">Đổi camera</button><button class="btn pri" data-a="shot">Chụp mặt này</button></div></div>'+
- '<div class="card" style="margin-top:14px"><h3>2. Kiểm tra và sửa màu</h3><p style="color:var(--muted);margin:0">Chọn một màu rồi chạm vào ô cần sửa. Bạn cũng có thể tô thủ công toàn bộ nếu không dùng camera.</p><div class="pal" id="pal"></div><div class="faces" id="net"></div>'+
- '<div class="row" style="margin-top:14px"><button class="btn pri" data-a="solve">Kiểm tra và giải</button><button class="btn" data-a="clear">Xóa hết</button></div><div class="msg" id="msg"></div></div>'+
- '<div class="card" style="margin-top:14px" id="out"><h3>3. Lời giải</h3><span style="color:var(--muted)">Chưa có lời giải.</span></div>';
+ '<div class="scan-actions"><button class="btn" data-a="cam">Bật camera</button><button class="btn" data-a="flip">Đổi camera</button><button class="btn pri" data-a="shot">Chụp mặt này</button></div></div></div>'+
+ '<div class="scan-editor scan-glass"><div class="scan-card-title"><div><span class="scan-kicker">02 / COLOR EDITOR</span><h3>Kiểm tra và sửa màu</h3></div><span class="scan-pill">CHẠM ĐỂ SỬA</span></div><p class="scan-hint">Chọn màu bên dưới rồi chạm vào ô cần sửa. Mô hình 3D sẽ cập nhật ngay lập tức.</p><div class="pal" id="pal"></div><div class="faces" id="net"></div>'+
+ '<div class="row" style="margin-top:16px"><button class="btn pri" data-a="solve">Kiểm tra và giải</button><button class="btn" data-a="clear">Xóa hết</button></div><div class="msg" id="msg"></div></div>'+
+ '<div class="card scan-glass" style="margin-top:16px;padding:20px" id="out"><h3>03 / Lời giải</h3><span style="color:var(--muted)">Chưa có lời giải.</span></div>';
  var vid=app.querySelector("#vid"),M=app.querySelector("#msg");
  function msg(t,k){M.textContent=t||"";M.className="msg"+(k?" "+k:"")}
  function render(){
-  app.querySelector("#chips").innerHTML=SCAN.map(function(f,i){var d=grid[f].every(function(c){return c>=0});return '<button class="'+(i===cur?"on":"")+'" data-f="'+i+'">'+f+(d?" ✓":"")+'</button>'}).join("");
+  var done=SCAN.filter(function(f){return grid[f].every(function(c){return c>=0})}).length;
+  app.querySelector("#scanCount").textContent=done+" / 6";
+  app.querySelector("#chips").innerHTML=SCAN.map(function(f,i){var d=grid[f].every(function(c){return c>=0});return '<button class="'+(i===cur?"on ":"")+(d?"done":"")+'" data-f="'+i+'">'+f+'<span>'+(d?"Hoàn tất":"Mặt "+(i+1))+'</span></button>'}).join("");
   app.querySelector("#tip").textContent=TIP[SCAN[cur]];
-  app.querySelector("#pal").innerHTML=CN.map(function(n,i){return '<button data-b="'+i+'" class="'+(i===brush?"on":"")+'" style="background:'+CH[i]+'" aria-label="'+n+'"></button>'}).join("");
-  app.querySelector("#net").innerHTML=FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b> <small style="color:var(--muted)">(mặt '+FV[f]+')</small><div class="fc">'+grid[f].map(function(c,i){return '<button data-c="'+f+'" data-i="'+i+'" style="background:'+(c<0?"#64748b":CH[c])+'" aria-label="'+(c<0?"chưa quét":CN[c])+'"></button>'}).join("")+'</div></div>'}).join("")}
+  app.querySelector("#pal").innerHTML=CN.map(function(n,i){return '<button data-b="'+i+'" class="'+(i===brush?"on":"")+'" style="background:'+CH[i]+'" aria-label="'+n+'" title="'+n+'"></button>'}).join("");
+  app.querySelector("#net").innerHTML=FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b> <small style="color:var(--muted)">(mặt '+FV[f]+')</small><div class="fc">'+grid[f].map(function(c,i){return '<button data-c="'+f+'" data-i="'+i+'" style="background:'+(c<0?"#64748b":CH[c])+'" aria-label="'+(c<0?"chưa quét":CN[c])+'"></button>'}).join("")+'</div></div>'}).join("");
+  var faceClass={F:"front",B:"back",R:"right",L:"left",U:"top",D:"bottom"},cube=app.querySelector("#scanCube");
+  cube.innerHTML=SCAN.map(function(f){var vals=grid[f];return '<div class="scan-face '+faceClass[f]+'">'+vals.map(function(c){return '<i style="background:'+(c<0?"linear-gradient(135deg,#64748b,#334155)":CH[c])+'"></i>'}).join("")+'</div>'}).join("");
+ }
  function stopCam(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
  function startCam(){
   stopCam();
