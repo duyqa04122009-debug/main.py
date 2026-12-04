@@ -812,7 +812,7 @@ function feat(t,d,r){return '<a class="card" href="#'+r+'"><h3>'+t+'</h3><p styl
 function library(){
  var items=[
  {id:"cube-3x3",name:"Rubik 3×3",key:"rubik 3x3",status:"ready",level:"CƠ BẢN · PHỔ BIẾN",desc:"Khối lập phương kinh điển, có mô phỏng 3D và Camera Scan.",art:"art-333",emoji:"🧊",tag:"3×3"},
- {id:"cube-2x2",name:"Pocket Cube 2×2",key:"pocket cube 2x2",status:"soon",level:"NHẬP MÔN",desc:"Phiên bản gọn nhẹ, tập trung vào cách sắp xếp các góc.",art:"art-222",emoji:"◻️",tag:"2×2"},
+ {id:"cube-2x2",name:"Pocket Cube 2×2",key:"pocket cube 2x2",status:"ready",level:"NHẬP MÔN",desc:"Khối 2×2 có bộ giải riêng, mô phỏng đúng 8 góc và quét màu tự động.",art:"art-222",emoji:"◻️",tag:"2×2"},
  {id:"cube-4x4",name:"Rubik 4×4",key:"rubik 4x4",status:"soon",level:"NÂNG CAO",desc:"Nhiều lớp hơn, có các bước ghép tâm và ghép cạnh.",art:"art-444",emoji:"🧩",tag:"4×4"},
  {id:"pyraminx",name:"Pyraminx",key:"pyraminx pyra tam giac",status:"ready",level:"BIẾN THỂ TAM GIÁC",desc:"Khối chóp tứ diện 4 mặt, có bộ giải và mô phỏng xoay riêng.",art:"art-pyr",emoji:"🔺",tag:"PYRA"},
  {id:"skewb",name:"Skewb",key:"skewb",status:"soon",level:"BIẾN THỂ GÓC XOAY",desc:"Thử thách xoay theo các góc chéo độc đáo.",art:"art-skewb",emoji:"💠",tag:"SKEWB"},
@@ -874,7 +874,7 @@ function room3d(app){
  var R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));stage.appendChild(R.domElement);
  var sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);
  sc.add(new T.AmbientLight(0xffffff,.75));var dl=new T.DirectionalLight(0xffffff,.55);dl.position.set(4,7,6);sc.add(dl);
- var geo=new T.BoxGeometry(dim===2?.48:.96,dim===2?.48:.96,dim===2?.48:.96),eg=new T.EdgesGeometry(geo),em=new T.LineBasicMaterial({color:0x05070f});
+ var geo=new T.BoxGeometry(.96,.96,.96),eg=new T.EdgesGeometry(geo),em=new T.LineBasicMaterial({color:0x05070f});
  var FC=[0xdc2626,0xf97316,0xf8fafc,0xfacc15,0x22c55e,0x3b82f6];
  var FA={R:["x",1],L:["x",-1],U:["y",1],D:["y",-1],F:["z",1],B:["z",-1]};
  var cube,cubies,th=.8,ph=1.1,rad=9,raf=0,anim=0,busy=false,queue=[],hist=[],redo=[],scr="";
