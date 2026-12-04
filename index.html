@@ -260,6 +260,16 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 .scan-camera-card .cam .ov{transition:grid-template-columns .25s ease,grid-template-rows .25s ease}
 .scan-cube .scan-face{transition:box-shadow .25s ease,filter .25s ease}
 .pyr-card{padding:20px;margin:14px 0}.pyr-palette{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 18px}.pyr-color{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface);color:var(--text);cursor:pointer}.pyr-color i{width:19px;height:19px;border-radius:50%;background:var(--pc);border:1px solid #17203355}.pyr-color.on{outline:2px solid var(--violet);outline-offset:2px}.pyr-net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.skewb-net{grid-template-columns:repeat(3,minmax(0,1fr))}.skewb-net .pyr-face svg{max-width:150px}.pyr-face{min-width:0;text-align:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}.pyr-face svg{display:block;width:100%;max-width:190px;margin:8px auto 0;overflow:visible}.pyr-stage{height:340px;touch-action:none}.pyr-stage canvas{width:100%;height:100%;display:block}.pyr-step{font-weight:650;margin:12px 0}@media(max-width:650px){.pyr-net{grid-template-columns:repeat(2,minmax(0,1fr))}.pyr-stage{height:280px}}
+
+/* Scanner face guides: make every sticker boundary clearly visible */
+.cam .ov{border:2px solid rgba(255,255,255,.98);box-shadow:0 0 0 1px rgba(12,24,42,.55),0 0 18px rgba(255,255,255,.18)}
+.cam .ov i{border:2px solid rgba(255,255,255,.92);background:rgba(255,255,255,.025)}
+.scan-face{gap:4px;padding:7px;border:2px solid #172033;background:#172033}
+.scan-face i{border:2px solid #172033;box-shadow:inset 0 1px 3px #ffffff55,0 1px 2px #0003}
+.scan-face svg{position:absolute;inset:7px;width:calc(100% - 14px);height:calc(100% - 14px);background:#172033;border:1px solid #172033;border-radius:3px}
+.cam .ov.skewb-overlay{box-shadow:none;background:transparent}
+.cam .ov.skewb-overlay svg{overflow:visible}
+.skewb-scan-face svg{background:#172033;border:2px solid #172033}
 </style>
 </head>
 <body>
@@ -1048,7 +1058,7 @@ function scan(app){
  function skewbFace(face){return skewbModel.faces.filter(function(x){return x.id===face})[0]}
  function skewbGeom(face){var f=skewbFace(face),ids=f.stickers,pts=[];ids.forEach(function(id){skewbModel.stickers[id].net.forEach(function(p){pts.push(p)})});var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);return{ids:ids,x0:x0,x1:x1,y0:y0,y1:y1,w:x1-x0,h:y1-y0}}
  function skewbPoly(face,index){var g=skewbGeom(face),id=g.ids[index];return skewbModel.stickers[id].net.map(function(p){return[((p[0]-g.x0)/g.w*100).toFixed(2),((p[1]-g.y0)/g.h*100).toFixed(2)]})}
- function skewbSvg(face,interactive,overlay){var g=skewbGeom(face);return '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+g.ids.map(function(id,i){var pts=skewbPoly(face,i).map(function(p){return p.join(",")}).join(" "),c=grid[face][i];return '<polygon '+(interactive?'data-c="'+face+'" data-i="'+i+'"':'')+' points="'+pts+'" fill="'+(overlay?'rgba(255,255,255,.10)':(c<0?"#64748b":CH[c]))+'" stroke="'+(overlay?"#fff":"#172033")+'" stroke-width="'+(overlay?"2.2":"1.8")+'" stroke-linejoin="round" '+(interactive?'style="cursor:pointer"':'')+'/>'}).join("")+'</svg>'}
+ function skewbSvg(face,interactive,overlay){var g=skewbGeom(face);return '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+g.ids.map(function(id,i){var pts=skewbPoly(face,i).map(function(p){return p.join(",")}).join(" "),c=grid[face][i];return '<polygon '+(interactive?'data-c="'+face+'" data-i="'+i+'"':'')+' points="'+pts+'" fill="'+(overlay?'rgba(255,255,255,.10)':(c<0?"#64748b":CH[c]))+'" stroke="'+(overlay?"#fff":"#172033")+'" stroke-width="'+(overlay?"3.2":"3.0")+'" stroke-linejoin="round" '+(interactive?'style="cursor:pointer"':'')+'/>'}).join("")+'</svg>'}
  function render(){
   var done=SCAN.filter(function(f){return grid[f].every(function(c){return c>=0})}).length;
   app.querySelector("#scanCount").textContent=done+" / 6";
