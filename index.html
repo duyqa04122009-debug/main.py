@@ -1048,7 +1048,7 @@ function scan(app){
  function skewbFace(face){return skewbModel.faces.filter(function(x){return x.id===face})[0]}
  function skewbGeom(face){var f=skewbFace(face),ids=f.stickers,pts=[];ids.forEach(function(id){skewbModel.stickers[id].net.forEach(function(p){pts.push(p)})});var xs=pts.map(function(p){return p[0]}),ys=pts.map(function(p){return p[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);return{ids:ids,x0:x0,x1:x1,y0:y0,y1:y1,w:x1-x0,h:y1-y0}}
  function skewbPoly(face,index){var g=skewbGeom(face),id=g.ids[index];return skewbModel.stickers[id].net.map(function(p){return[((p[0]-g.x0)/g.w*100).toFixed(2),((p[1]-g.y0)/g.h*100).toFixed(2)]})}
- function skewbSvg(face,interactive){var g=skewbGeom(face);return '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+g.ids.map(function(id,i){var pts=skewbPoly(face,i).map(function(p){return p.join(",")}).join(" "),c=grid[face][i];return '<polygon '+(interactive?'data-c="'+face+'" data-i="'+i+'"':'')+' points="'+pts+'" fill="'+(c<0?"#64748b":CH[c])+'" stroke="#172033" stroke-width="1.8" stroke-linejoin="round" '+(interactive?'style="cursor:pointer"':'')+'/>'}).join("")+'</svg>'}
+ function skewbSvg(face,interactive,overlay){var g=skewbGeom(face);return '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+g.ids.map(function(id,i){var pts=skewbPoly(face,i).map(function(p){return p.join(",")}).join(" "),c=grid[face][i];return '<polygon '+(interactive?'data-c="'+face+'" data-i="'+i+'"':'')+' points="'+pts+'" fill="'+(overlay?'rgba(255,255,255,.10)':(c<0?"#64748b":CH[c]))+'" stroke="'+(overlay?"#fff":"#172033")+'" stroke-width="'+(overlay?"2.2":"1.8")+'" stroke-linejoin="round" '+(interactive?'style="cursor:pointer"':'')+'/>'}).join("")+'</svg>'}
  function render(){
   var done=SCAN.filter(function(f){return grid[f].every(function(c){return c>=0})}).length;
   app.querySelector("#scanCount").textContent=done+" / 6";
@@ -1064,7 +1064,7 @@ function scan(app){
    net.innerHTML=SCAN.map(function(f){return '<div class="skewb-scan-face"><b>'+f+'</b><small style="color:var(--muted)"> ('+(EN?({U:"top",R:"right",F:"front",D:"bottom",L:"left",B:"back"})[f]:FV[f])+')</small>'+skewbSvg(f,true)+'</div>'}).join("");net.classList.add("skewb-scan-net");
    var fc={F:"front",B:"back",R:"right",L:"left",U:"top",D:"bottom"},cube=app.querySelector("#scanCube");
    cube.innerHTML=SCAN.map(function(f){return '<div class="scan-face '+fc[f]+(f===SCAN[cur]?" active":"")+'">'+skewbSvg(f,false)+'</div>'}).join("");
-   var ov=app.querySelector(".ov");ov.classList.add("skewb-overlay");ov.innerHTML=skewbSvg(SCAN[cur],false);
+   var ov=app.querySelector(".ov");ov.classList.add("skewb-overlay");ov.innerHTML=skewbSvg(SCAN[cur],false,true);
   }else{
    net.classList.remove("skewb-scan-net");
    net.innerHTML=FACEORDER.split("").map(function(f){return '<div><b>'+f+'</b> <small style="color:var(--muted)">('+faceName[f]+')</small><div class="fc" style="grid-template-columns:repeat('+size+',1fr);grid-template-rows:repeat('+size+',1fr)">'+grid[f].map(function(c,i){return '<button data-c="'+f+'" data-i="'+i+'" style="background:'+(c<0?"#64748b":CH[c])+'" aria-label="'+(c<0?"unscanned":CN[c])+'"></button>'}).join("")+'</div></div>'}).join("");
