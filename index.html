@@ -183,6 +183,15 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 :root[data-theme="dark"] .puzzle-count{background:#202c3c;border-color:#354255;color:#c4cedb}
 @media(max-width:650px){.puzzle-showcase-grid{grid-template-columns:1fr}.puzzle-showcase-card{grid-template-columns:112px minmax(0,1fr);gap:13px;padding:12px}.puzzle-art{height:112px}.puzzle-showcase-heading{align-items:flex-start}.puzzle-count{margin-top:5px}.hero{padding-top:10px}}
 
+
+/* More dimensional puzzle renders */
+.puzzle-art{perspective:700px;background:radial-gradient(ellipse at 50% 35%,#fff 0,#e9eff8 78%)}
+.puzzle-art svg{width:100%;height:100%;padding:0;overflow:visible;filter:drop-shadow(0 12px 9px rgba(20,35,55,.22));transform:translateY(-2px);transition:transform .3s ease}
+.puzzle-showcase-card:hover .puzzle-art svg{transform:translateY(-5px) rotate(-2deg) scale(1.035)}
+.puzzle-art.art-pyr svg,.puzzle-art.art-skewb svg,.puzzle-art.art-mega svg{filter:drop-shadow(0 11px 8px rgba(20,35,55,.2))}
+.puzzle-art.art-mirror svg{filter:drop-shadow(0 12px 9px rgba(20,35,55,.24))}
+@media(prefers-reduced-motion:reduce){.puzzle-art svg,.puzzle-showcase-card{transition:none}}
+
 </style>
 </head>
 <body>
@@ -227,16 +236,27 @@ var S=34,U=[S*.866,S*.5],V=[-S*.866,S*.5],W=[0,S];
 function pt(o,a,i,b,j){return (o[0]+a[0]*i+b[0]*j).toFixed(1)+","+(o[1]+a[1]*i+b[1]*j).toFixed(1)}
 function face(o,a,b,n,col,sz){var h="",i,j,c;for(i=0;i<n;i++)for(j=0;j<n;j++){var p=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(function(q){return pt(o,a,q[0]*sz,b,q[1]*sz)}).join(" ");c=col(i,j);h+='<polygon points="'+p+'" fill="'+c+'" stroke="#0f1a3a" stroke-width="1.4" stroke-linejoin="round"/>'}return h}
 function isoCube(n,mode){
- var sz=1/n*n/n*1, o=[100,24],h="";
- var s=3/ n; if(n===3)s=1;
- var k=3/n*(n/3)*1; var m=n;
- function sc(a){return [a[0]*3/m,a[1]*3/m]}
- var u=sc(U),v=sc(V),w=sc(W);
- function pal(f){return function(i,j){if(mode==="mirror")return (i+j)%2?"#cbd5e1":"#fbbf24";return COL[(i*3+j*2+f*2)%6===f%6?(f+1)%6:(i*3+j*2+f*2)%6]}}
- h+=face(o,u,v,m,function(i,j){return mode==="mirror"?((i+j)%2?"#cbd5e1":"#fbbf24"):COL[(i+j*2+0)%6]},1);
- h+=face([o[0]+v[0],o[1]+v[1]],u,w,m,function(i,j){return mode==="mirror"?((i+j)%2?"#94a3b8":"#e2e8f0"):COL[(i*2+j+3)%6]},1);
- h+=face([o[0]+u[0],o[1]+u[1]],v,w,m,function(i,j){return mode==="mirror"?((i+j)%2?"#fcd34d":"#cbd5e1"):COL[(i+j+1)%6]},1);
- return '<svg viewBox="0 0 200 200" role="img" aria-hidden="true">'+h+'</svg>';
+ var A=[120,24],B=[207,72],C=[120,122],D=[33,72],E=[33,169],F=[120,219],G=[207,169],h="";
+ var colors=["#f0444e","#f7c948","#28a86b","#397fe5","#f7f8fb","#f28b35"];
+ function mix(p,q,t){return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]}
+ function point(p,q,r,t,u){return mix(mix(p,q,t),mix(r,[q[0]+r[0]-p[0],q[1]+r[1]-p[1]],t),u)}
+ function face(p,q,r,base,faceIndex){
+  var out="",i,j;
+  for(i=0;i<n;i++)for(j=0;j<n;j++){
+   var p1=point(p,q,r,i/n,j/n),p2=point(p,q,r,(i+1)/n,j/n),p3=point(p,q,r,(i+1)/n,(j+1)/n),p4=point(p,q,r,i/n,(j+1)/n);
+   var pts=[p1,p2,p3,p4],cx=pts.reduce(function(v,x){return v+x[0]},0)/4,cy=pts.reduce(function(v,x){return v+x[1]},0)/4;
+   pts=pts.map(function(x){return [cx+(x[0]-cx)*.88,cy+(x[1]-cy)*.88]});
+   var color=mode==="mirror"?["#e9edf3","#9ba9bb","#f8fafc"][(i+j+faceIndex)%3]:colors[(i*2+j+base)%6];
+   out+='<polygon points="'+pts.map(function(x){return x.map(function(v){return v.toFixed(1)}).join(",")}).join(" ")+'" fill="'+color+'" stroke="'+(mode==="mirror"?"#64748b":"#17202d")+'" stroke-width="2.4" stroke-linejoin="round"/>';
+  }
+  return out;
+ }
+ h+='<defs><linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="cubeSide" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><filter id="cubeShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>';
+ h+='<ellipse cx="120" cy="211" rx="87" ry="9" fill="#1b293b" opacity=".16" filter="url(#cubeShadow)"/>';
+ h+='<polygon points="'+[D,C,F,E].join(" ")+'" fill="#202a38"/><polygon points="'+[C,B,G,F].join(" ")+'" fill="#202a38"/><polygon points="'+[A,B,C,D].join(" ")+'" fill="#202a38"/>';
+ h+=face(A,B,D,0,0)+face(D,C,E,2,1)+face(C,B,F,3,2);
+ h+='<polygon points="'+[A,B,C,D].join(" ")+'" fill="url(#cubeTop)" pointer-events="none"/><polygon points="'+[D,C,F,E].join(" ")+'" fill="url(#cubeSide)" pointer-events="none"/><polygon points="'+[C,B,G,F].join(" ")+'" fill="url(#cubeSide)" pointer-events="none"/>';
+ return '<svg viewBox="0 0 240 230" role="img" aria-hidden="true">'+h+'</svg>';
 }
 function tri(a,b,c,fill){return '<polygon points="'+a+" "+b+" "+c+'" fill="'+fill+'" stroke="#0f1a3a" stroke-width="1.4" stroke-linejoin="round"/>'}
 function pyra(){var A=[100,20],B=[20,170],C=[180,170],h="";
