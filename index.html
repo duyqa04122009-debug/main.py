@@ -112,6 +112,41 @@ button,.btn,a.card{touch-action:manipulation;-webkit-tap-highlight-color:transpa
 .fc button{width:40px;height:40px}.fc{grid-template-columns:repeat(3,40px)}
 .net4 .fc{grid-template-columns:repeat(3,20px)}
 .stage{max-height:62vh;max-height:62dvh}
+/* Classic CubeLab colors and illustrated Rubik library */
+:root{--bg:#f7f8fa;--surface:#fff;--text:#17202d;--muted:#748092;--line:#e7ebf0;--navy:#263d69;--cyan:#7896d2;--violet:#5475b6;--shadow:0 8px 30px rgba(28,43,58,.08);--hdr:rgba(255,255,255,.93)}
+.grad,.logo b{background:linear-gradient(90deg,#7896d2,#4269b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.pri,.seg button.on,.steps li::before{background:linear-gradient(135deg,#7896d2,#4269b0)}
+.note{border-left-color:#7896d2}.hi{color:#4269b0}
+.puzzle-library-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 16px}
+.puzzle-search{display:flex;align-items:center;gap:9px;width:min(360px,100%);padding:0 12px;border:1px solid #e2e7ed;border-radius:10px;background:#fff;color:#8490a0}
+.puzzle-search input{border:0!important;box-shadow:none!important;background:transparent!important;padding:11px 0!important;color:#243247}
+.puzzle-filters{display:flex;gap:6px;flex-wrap:wrap}.puzzle-filter{border:1px solid #e2e7ed;border-radius:9px;background:#fff;color:#687588;padding:9px 12px;font-size:11px;font-weight:750}
+.puzzle-filter.active{background:#edf2fc;border-color:#b6c8e8;color:#315ba7}
+.puzzle-showcase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.puzzle-showcase-card{position:relative;display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;min-width:0;padding:13px;border:1px solid #e5eaf1;border-radius:15px;background:#fff;transition:transform .25s,border-color .25s,box-shadow .25s;color:var(--text)}
+.puzzle-showcase-card:hover{transform:translateY(-3px);border-color:#b6c8e8;box-shadow:0 13px 28px #26354a12}
+.puzzle-showcase-card.featured{border-color:#b7c9eb;background:linear-gradient(125deg,#fff,#f4f7ff)}
+.puzzle-art{height:112px;border-radius:11px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff,#eaf0fa)}
+.puzzle-art:before{content:"";position:absolute;width:66px;height:66px;border-radius:15px;background:linear-gradient(135deg,#f6d74c 0 33%,#e84c5b 33% 66%,#4288db 66%);transform:rotate(-12deg);box-shadow:0 10px 20px #1c2b3a25}
+.puzzle-art span{position:relative;z-index:1;font-size:43px;filter:drop-shadow(0 5px 5px #17202d25)}
+.puzzle-art i{position:absolute;right:7px;bottom:7px;padding:4px 6px;border-radius:6px;background:#ffffffdf;color:#34445d;font:850 9px ui-monospace,monospace;font-style:normal}
+.art-222:before{width:56px;height:56px;border-radius:12px}
+.art-444:before{width:76px;height:76px;border-radius:9px;background:repeating-linear-gradient(90deg,#f4d24b 0 17px,#e94b5b 17px 34px,#4288db 34px 51px)}
+.art-pyr:before{width:0;height:0;border-radius:0;background:transparent;border-left:39px solid transparent;border-right:39px solid transparent;border-bottom:70px solid #f2c94c;filter:drop-shadow(0 7px 5px #17202d25)}
+.art-skewb:before{transform:rotate(45deg);border-radius:12px;background:linear-gradient(135deg,#38a879 0 33%,#f1d04c 33% 66%,#477fe0 66%)}
+.art-mega:before{width:70px;height:70px;border-radius:22px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:conic-gradient(#f4d34b 0 16%,#e94b5b 16% 33%,#427fda 33% 50%,#42a87b 50% 66%,#9671cf 66% 83%,#f4a34b 83%)}
+.art-mirror:before{background:linear-gradient(135deg,#e2e8f0,#94a3b8 45%,#f8fafc 60%,#64748b)}
+.puzzle-showcase-copy{min-width:0;padding:2px 0}.puzzle-level{font-size:8px;font-weight:850;letter-spacing:.11em;color:#8295b7}
+.puzzle-showcase-copy h3{font-size:15px;margin:6px 0}.puzzle-showcase-copy p{font-size:10px;line-height:1.55;color:#8490a0;margin:0 0 8px}
+.puzzle-showcase-copy a,.puzzle-coming{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:850;color:#4269b0;text-decoration:none}.puzzle-coming{color:#8994a4}
+.puzzle-status{position:absolute;right:9px;top:9px;font-size:7px;font-weight:850;letter-spacing:.06em;color:#8792a2;background:#f0f3f7;border-radius:20px;padding:5px 7px}
+.puzzle-status.ready{color:#237653;background:#e9f5ef}.puzzle-empty{padding:20px;text-align:center;color:#8591a2;font-size:12px}
+.puzzle-showcase-card[hidden]{display:none!important}
+@media(max-width:650px){.puzzle-showcase-grid{grid-template-columns:1fr}.puzzle-library-tools{align-items:stretch;flex-direction:column}.puzzle-search{width:100%}.puzzle-filters{display:grid;grid-template-columns:repeat(3,1fr)}.puzzle-filter{padding:9px 5px}}
+:root[data-theme="dark"] .puzzle-showcase-card{background:#202c3c;border-color:#354255}
+:root[data-theme="dark"] .puzzle-showcase-card.featured{background:linear-gradient(125deg,#202c3c,#26364b)}
+:root[data-theme="dark"] .puzzle-search,:root[data-theme="dark"] .puzzle-filter{background:#1b2533;border-color:#354255;color:#c4cedb}
+:root[data-theme="dark"] .puzzle-filter.active{background:#5475b6;color:#fff}
 </style>
 </head>
 <body>
@@ -212,8 +247,17 @@ function home(){
 }
 function feat(t,d,r){return '<a class="card" href="#'+r+'"><h3>'+t+'</h3><p style="color:var(--muted);margin:0 0 10px">'+d+'</p><span class="badge ok">Sẵn sàng</span></a>'}
 function library(){
- return '<h1>Thư viện Rubik</h1><p class="lead">7 loại Rubik. Trạng thái hỗ trợ được ghi đúng với thực tế hiện tại.</p><div class="grid">'+
- CUBES.map(function(c){return '<a class="card" href="#'+c.id+'"><div class="art">'+art(c)+'</div><h3>'+c.n+'</h3><span class="badge">Độ khó: '+c.lv+'</span><span class="badge '+(c.id==="cube-3x3"?'ok">Hỗ trợ giải':'wip">Chưa hỗ trợ giải')+'</span></a>'}).join("")+'</div>';
+ var items=[
+ {id:"cube-3x3",name:"Rubik 3×3",key:"rubik 3x3",status:"ready",level:"CƠ BẢN · PHỔ BIẾN",desc:"Khối lập phương kinh điển, có mô phỏng 3D và Camera Scan.",art:"art-333",emoji:"🧊",tag:"3×3"},
+ {id:"cube-2x2",name:"Pocket Cube 2×2",key:"pocket cube 2x2",status:"soon",level:"NHẬP MÔN",desc:"Phiên bản gọn nhẹ, tập trung vào cách sắp xếp các góc.",art:"art-222",emoji:"◻️",tag:"2×2"},
+ {id:"cube-4x4",name:"Rubik 4×4",key:"rubik 4x4",status:"soon",level:"NÂNG CAO",desc:"Nhiều lớp hơn, có các bước ghép tâm và ghép cạnh.",art:"art-444",emoji:"🧩",tag:"4×4"},
+ {id:"pyraminx",name:"Pyraminx",key:"pyraminx pyra tam giac",status:"soon",level:"BIẾN THỂ TAM GIÁC",desc:"Khối chóp tam giác với cách xoay khác Rubik lập phương.",art:"art-pyr",emoji:"🔺",tag:"PYRA"},
+ {id:"skewb",name:"Skewb",key:"skewb",status:"soon",level:"BIẾN THỂ GÓC XOAY",desc:"Thử thách xoay theo các góc chéo độc đáo.",art:"art-skewb",emoji:"💠",tag:"SKEWB"},
+ {id:"megaminx",name:"Megaminx",key:"megaminx mega 12 mat",status:"soon",level:"THỬ THÁCH LỚN",desc:"Khối đa diện 12 mặt, dành cho người thích thử thách dài hơi.",art:"art-mega",emoji:"⬡",tag:"MEGA"},
+ {id:"mirror-cube",name:"Mirror Cube",key:"mirror cube",status:"soon",level:"BIẾN THỂ HÌNH DẠNG",desc:"Khối Rubik cùng màu kim loại, giải dựa trên hình dạng các mảnh.",art:"art-mirror",emoji:"🔷",tag:"MIRROR"}
+ ];
+ var cards=items.map(function(c){return '<a class="puzzle-showcase-card '+(c.id==="cube-3x3"?"featured":"")+'" data-name="'+c.key+'" data-status="'+c.status+'" href="#'+c.id+'"><div class="puzzle-art '+c.art+'"><span>'+c.emoji+'</span><i>'+c.tag+'</i></div><div class="puzzle-showcase-copy"><span class="puzzle-level">'+c.level+'</span><h3>'+c.name+'</h3><p>'+c.desc+'</p><span class="'+(c.status==="ready"?"":"puzzle-coming")+'">'+(c.status==="ready"?"Mở mô phỏng & Camera Scan ↗":"ĐANG LÊN KẾ HOẠCH")+'</span></div><span class="puzzle-status '+(c.status==="ready"?"ready":"")+'">'+(c.status==="ready"?"ĐANG HỖ TRỢ":"SẮP RA MẮT")+'</span></a>'}).join("");
+ return '<div class="puzzle-showcase"><div class="puzzle-showcase-heading"><div><span class="home-kicker">EXPLORE THE PUZZLES</span><h1>Thư viện Rubik</h1><p>Khám phá các khối Rubik từ cơ bản đến nâng cao. Chọn một khối để xem thông tin và tình trạng hỗ trợ trên CubeLab.</p></div><span class="puzzle-count">07 PUZZLES</span></div><div class="puzzle-library-tools"><label class="puzzle-search"><span>⌕</span><input id="puzzleSearch" type="search" placeholder="Tìm Rubik: 2×2, Pyraminx..." autocomplete="off" aria-label="Tìm loại Rubik"></label><div class="puzzle-filters"><button class="puzzle-filter active" data-filter="all" aria-pressed="true">Tất cả</button><button class="puzzle-filter" data-filter="ready" aria-pressed="false">Đang hỗ trợ</button><button class="puzzle-filter" data-filter="soon" aria-pressed="false">Sắp ra mắt</button></div></div><p class="puzzle-empty" id="puzzleEmpty" hidden>Không tìm thấy loại Rubik phù hợp.</p><div class="puzzle-showcase-grid">'+cards+'</div><p class="note">Hiện tại CubeLab hỗ trợ mô phỏng 3D và Camera Scan cho Rubik 3×3. Các biến thể khác đang được giới thiệu trong thư viện, chưa có bộ giải riêng.</p></div>';
 }
 function detail(c){
  return '<p><a href="#thu-vien" class="btn">← Thư viện</a></p><div class="hero"><div class="card art" style="margin:0">'+art(c)+'</div><div><h1>'+c.n+'</h1><p><span class="badge">Độ khó: '+c.lv+'</span><span class="badge '+(c.id==="cube-3x3"?'ok">Hỗ trợ giải':'wip">Chưa hỗ trợ giải')+'</span></p><p class="lead">'+c.d+'</p>'+
