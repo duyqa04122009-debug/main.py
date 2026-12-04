@@ -200,7 +200,7 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 .scan-preview:before{content:"";position:absolute;width:210px;height:34px;bottom:25px;border-radius:50%;background:#243b5c22;filter:blur(13px)}
 .scan-cube{--cube:144px;width:var(--cube);height:var(--cube);position:relative;transform-style:preserve-3d;animation:scanFloat 5s ease-in-out infinite,scanTurn 22s linear infinite}
 .scan-face{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:5px;padding:7px;border:2px solid #17202d;border-radius:9px;background:#101827;backface-visibility:hidden;box-shadow:inset 0 0 0 1px #ffffff35}
-.scan-face i{display:block;border-radius:4px;border:1px solid #11182788;box-shadow:inset 0 1px 3px #ffffff55,0 2px 3px #0002}
+.scan-face i{display:block;border-radius:4px;border:1px solid #11182788;box-shadow:inset 0 1px 3px #ffffff55,0 2px 3px #0002}.scan-face svg{width:100%;height:100%;display:block}.skewb-scan-net{grid-template-columns:repeat(3,minmax(0,1fr))!important}.skewb-scan-face{min-width:0;text-align:center}.skewb-scan-face svg{display:block;width:100%;max-width:150px;margin:6px auto;background:#101827;border-radius:10px;border:1px solid #172033}.cam .ov.skewb-overlay{display:block;border:0;grid-template:none}.cam .ov.skewb-overlay svg{width:100%;height:100%;display:block}
 .scan-face.front{transform:translateZ(calc(var(--cube)/2))}
 .scan-face.back{transform:rotateY(180deg) translateZ(calc(var(--cube)/2))}
 .scan-face.right{transform:rotateY(90deg) translateZ(calc(var(--cube)/2))}
@@ -919,7 +919,7 @@ function room3d(app){
   for(var i=0;i<20;i++){var f;do{f=fs[Math.floor(Math.random()*6)]}while(f===last);last=f;var m=Math.random()<.5?f:f+P;out.push(m);queue.push({m:m,fast:true})}
   scr=out.join(" ");ui();run()}
  function reset(){cancelAnimationFrame(anim);busy=false;queue=[];hist=[];redo=[];scr="";build();ui()}
- function onClick(e){var b=e.target.closest("button");if(!b||!app.contains(b))return;var m=b.getAttribute("data-m"),a=b.getAttribute("data-a");
+ function onClick(e){var b=e.target.closest("button,[data-c]");if(!b||!app.contains(b))return;var m=b.getAttribute("data-m"),a=b.getAttribute("data-a");
   if(m)userMove(m);else if(a==="scr")scramble();else if(a==="undo")undo();else if(a==="redo")redoM();else if(a==="reset")reset()}
  function onKey(e){
   if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA/.test((e.target.tagName||"")))return;
@@ -1101,6 +1101,11 @@ function scan(app){
  }
  function check(){
   var cnt={},f,i,need=size*size*6;
+  if(skewbMode){
+   var letters=["W","Y","O","R","G","B"],st=skewbModel.solvedState();
+   SCAN.forEach(function(face){var ids=skewbFace(face).stickers;ids.forEach(function(id,j){st[id]=letters[grid[face][j]]||""})});
+   var valid=skewbTM.validate(skewbModel,st);return valid.ok?{skState:st}:{e:EN?"This Skewb color arrangement is invalid. Check the five pieces on each face.":"Màu Skewb chưa hợp lệ. Hãy kiểm tra lại 5 miếng trên mỗi mặt."};
+  }
   if(colorCount()<need)return{e:(EN?"Missing ":"Chưa đủ ")+(need-colorCount())+(EN?" stickers.":" ô màu.")};
   if(size===2){
    SCAN.forEach(function(face){grid[face].forEach(function(c){cnt[c]=(cnt[c]||0)+1})});
@@ -1117,7 +1122,22 @@ function scan(app){
  }
  function ex(m){var f=m[0],sf=m[1]||"",d=sf==="2"?"180°":sf==="'"?"90° ngược chiều kim đồng hồ":"90° theo chiều kim đồng hồ";return (EN?"Turn the ":"Xoay mặt ")+(EN?faceName[f]:FV[f])+(EN?" face ":" (tâm "+CN[cof[f]].toLowerCase()+") ")+d+"."}
  function inverseMoves(list){return list.slice().reverse().map(function(m){return m[1]==="'"?m[0]:m[1]==="2"?m:m[0]+"'"})}
+ function showSkewb(){
+  var o=app.querySelector("#out"),n=moves.length;
+  if(!o.querySelector("#solutionStage")){
+   o.innerHTML='<h3>03 / '+labels.solution+' ('+n+' moves)</h3><p class="alg" id="solutionAlg"></p><p class="scan-hint">'+(EN?"Drag the 3D Skewb to rotate it. Step through the solution below.":"Kéo mô hình Skewb 3D để xoay. Dùng các nút bên dưới để xem từng bước.")+'</p><div id="solutionStage" class="stage solution-stage pyr-stage"></div><p id="solutionInfo"></p><div class="row" id="solutionControls"><button class="btn" data-a="first">'+labels.back+'</button><button class="btn" data-a="prev">‹ '+labels.prev+'</button><button class="btn" data-a="next">'+labels.next+' ›</button><button class="btn pri" id="solutionAuto" data-a="auto">'+(timer?labels.stop:labels.auto)+'</button></div>';
+   solution3d=pyraminx3d(app.querySelector("#solutionStage"),skewbModel,skewbInitial);visualStep=0;
+  }else if(solution3d&&step!==visualStep){
+   if(step>visualStep)moves.slice(visualStep,step).forEach(function(m){solution3d.play(m)});
+   else moves.slice(step,visualStep).reverse().forEach(function(m){solution3d.undo(m)});
+   visualStep=step;
+  }
+  app.querySelector("#solutionAlg").innerHTML=moves.map(function(m,i){return i===step?'<span class="hi">'+m+'</span>':m}).join(" ");
+  app.querySelector("#solutionInfo").innerHTML=step<n?'<b>'+(EN?"Next move ":"Nước tiếp theo ")+(step+1)+"/"+n+": "+moves[step]+'</b>':'<b>'+labels.done+'</b>';
+  app.querySelector("#solutionAuto").textContent=timer?labels.stop:labels.auto;
+ }
  function show(){
+  if(skewbMode){showSkewb();return}
   var o=app.querySelector("#out"),n=moves.length,c=Cube.fromString(fs);if(step)c.move(moves.slice(0,step).join(" "));
   var st=c.asString(),indices=size===2?[1,3,7,9]:[0,1,2,3,4,5,6,7,8];
   function nf(off){var h="";indices.forEach(function(ix){h+='<i style="background:'+CH[cof[st[off+ix]]]+'"></i>'});return '<div class="fc" style="grid-template-columns:repeat('+size+',1fr)">'+h+'</div>'}
@@ -1143,6 +1163,10 @@ function scan(app){
  function stopAuto(){if(timer){clearInterval(timer);timer=0}}
  function solve(){
   stopAuto();var r=check();if(r.e){msg(r.e,"err");return}
+  if(skewbMode){
+   fs="";dispose3d();visualStep=0;skewbInitial=r.skState.slice();msg(EN?"Preparing Skewb solver...":"Đang chuẩn bị bộ giải Skewb...");
+   setTimeout(function(){try{if(!skewbTableReady){skewbTM.buildTable(skewbModel);skewbTableReady=true}var sol=skewbTM.solve(skewbModel,skewbInitial);moves=sol.moves.slice();step=0;msg((EN?"Solution found: ":"Đã tìm được lời giải: ")+moves.length+(EN?" moves.":" nước."),"ok");show()}catch(e){msg((EN?"Could not solve Skewb: ":"Không giải được Skewb: ")+e.message,"err")}},30);return;
+  }
   if(!window.Cube||!Cube.initSolver){msg(EN?"Solver library unavailable. Check your internet connection.":"Không tải được thư viện giải. Hãy kiểm tra kết nối internet.","err");return}
   fs=r.f;dispose3d();visualStep=0;app.querySelector("#out").innerHTML="";msg(inited?(EN?"Finding solution...":"Đang tìm lời giải..."):(EN?"Preparing solver...":"Đang chuẩn bị bộ giải..."));
   setTimeout(function(){try{if(!inited){Cube.initSolver();inited=true}var sol=(Cube.fromString(fs).solve()||"").trim();moves=sol?sol.split(/\s+/):[];step=0;msg((EN?"Solution found: ":"Đã tìm được lời giải: ")+moves.length+(EN?" moves.":" nước."),"ok");show()}catch(e){msg(EN?"Could not solve this state. Check sticker colors and orientation.":"Không giải được trạng thái này. Hãy kiểm tra lại màu và hướng các mặt.","err")}},30)
@@ -1156,7 +1180,7 @@ function scan(app){
   else if(a==="first"){stopAuto();step=0;show()}else if(a==="prev"){stopAuto();if(step>0)step--;show()}else if(a==="next"){stopAuto();if(step<moves.length)step++;show()}
   else if(a==="auto"){if(timer){stopAuto()}else{if(step>=moves.length)step=0;timer=setInterval(function(){if(step<moves.length)step++;if(step>=moves.length)stopAuto();show()},1300)}show()}
  }
- app.querySelector("#cubeType").addEventListener("change",function(){size=+this.value;stopAuto();dispose3d();resetGrid();cur=0;moves=[];step=0;app.querySelector("#out").innerHTML='<h3>03 / '+labels.solution+'</h3><span style="color:var(--muted)">'+labels.ready+'</span>';msg("");render()});
+ app.querySelector("#cubeType").addEventListener("change",function(){skewbMode=this.value==="skewb";if(skewbMode){if(!skewbTM){msg(EN?"Skewb solver library unavailable.":"Không tải được thư viện Skewb.","err");return}skewbModel=skewbTM.get("skewb")}else size=+this.value;stopAuto();dispose3d();resetGrid();cur=0;moves=[];step=0;skewbInitial=null;app.querySelector("#out").innerHTML='<h3>03 / '+labels.solution+'</h3><span style="color:var(--muted)">'+labels.ready+'</span>';msg("");render()});
  app.addEventListener("click",onClick);render();
  return function(){stopAuto();dispose3d();stopCam();app.removeEventListener("click",onClick)}
 }
