@@ -259,7 +259,7 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 .scan-face.active{box-shadow:0 0 0 2px #7dd3fc,0 0 24px #38bdf899,inset 0 0 0 1px #ffffff80}
 .scan-camera-card .cam .ov{transition:grid-template-columns .25s ease,grid-template-rows .25s ease}
 .scan-cube .scan-face{transition:box-shadow .25s ease,filter .25s ease}
-.pyr-card{padding:20px;margin:14px 0}.pyr-palette{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 18px}.pyr-color{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface);color:var(--text);cursor:pointer}.pyr-color i{width:19px;height:19px;border-radius:50%;background:var(--pc);border:1px solid #17203355}.pyr-color.on{outline:2px solid var(--violet);outline-offset:2px}.pyr-net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.pyr-face{min-width:0;text-align:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}.pyr-face svg{display:block;width:100%;max-width:190px;margin:8px auto 0;overflow:visible}.pyr-stage{height:340px;touch-action:none}.pyr-stage canvas{width:100%;height:100%;display:block}.pyr-step{font-weight:650;margin:12px 0}@media(max-width:650px){.pyr-net{grid-template-columns:repeat(2,minmax(0,1fr))}.pyr-stage{height:280px}}
+.pyr-card{padding:20px;margin:14px 0}.pyr-palette{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0 18px}.pyr-color{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface);color:var(--text);cursor:pointer}.pyr-color i{width:19px;height:19px;border-radius:50%;background:var(--pc);border:1px solid #17203355}.pyr-color.on{outline:2px solid var(--violet);outline-offset:2px}.pyr-net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.skewb-net{grid-template-columns:repeat(3,minmax(0,1fr))}.skewb-net .pyr-face svg{max-width:150px}.pyr-face{min-width:0;text-align:center;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}.pyr-face svg{display:block;width:100%;max-width:190px;margin:8px auto 0;overflow:visible}.pyr-stage{height:340px;touch-action:none}.pyr-stage canvas{width:100%;height:100%;display:block}.pyr-step{font-weight:650;margin:12px 0}@media(max-width:650px){.pyr-net{grid-template-columns:repeat(2,minmax(0,1fr))}.pyr-stage{height:280px}}
 </style>
 </head>
 <body>
@@ -843,9 +843,9 @@ function initLibrary(app){
 }
 
 function detail(c){
- var supported=c.id==="cube-3x3"||c.id==="cube-2x2"||c.id==="pyraminx";
+ var supported=c.id==="cube-3x3"||c.id==="cube-2x2"||c.id==="pyraminx"||c.id==="skewb";
  var note=c.id==="pyraminx"?'Bộ giải Pyraminx riêng, nhập màu trên 4 mặt tam giác và xem mô phỏng tứ diện 3D.':(supported?'Camera Scan và lời giải tự động đã sẵn sàng cho loại này.':'Hiện chưa có bộ giải cho loại này. Trang này chỉ là phần giới thiệu.');
- return '<p><a href="#thu-vien" class="btn">← Thư viện</a></p><div class="hero"><div class="card art" style="margin:0">'+art(c)+'</div><div><h1>'+c.n+'</h1><p><span class="badge">Độ khó: '+c.lv+'</span><span class="badge '+(supported?'ok">Hỗ trợ giải':'wip">Chưa hỗ trợ giải')+'</span></p><p class="lead">'+c.d+'</p><p class="note">'+note+'</p>'+(c.id==="pyraminx"?'<p><a class="btn pri" href="#pyraminx-solver">Mở bộ giải Pyraminx ↗</a></p>':'')+'</div></div>';
+ return '<p><a href="#thu-vien" class="btn">← Thư viện</a></p><div class="hero"><div class="card art" style="margin:0">'+art(c)+'</div><div><h1>'+c.n+'</h1><p><span class="badge">Độ khó: '+c.lv+'</span><span class="badge '+(supported?'ok">Hỗ trợ giải':'wip">Chưa hỗ trợ giải')+'</span></p><p class="lead">'+c.d+'</p><p class="note">'+note+'</p>'+(c.id==="pyraminx"?'<p><a class="btn pri" href="#pyraminx-solver">Mở bộ giải Pyraminx ↗</a></p>':(c.id==="skewb"?'<p><a class="btn pri" href="#skewb-solver">Mở bộ giải Skewb ↗</a></p>':''))+'</div></div>';
 }
 function todo(id){
  var name=PAGES.filter(function(p){return p[0]===id})[0][1];
@@ -1327,13 +1327,76 @@ function pyraminxSolver(app){
  app.addEventListener("click",click);draw();palette();
  return function(){stop();clearStage();app.removeEventListener("click",click);};
 }
+
+function skewbSolver(app){
+ var TM=window.TwistyModel;
+ if(!TM){app.innerHTML='<h1>Giải Skewb</h1><p class="note">Không tải được bộ giải. Hãy tải lại trang.</p>';return null;}
+ var M=TM.get("skewb"),hex={W:"#f8fafc",Y:"#facc15",G:"#22c55e",B:"#3b82f6",R:"#ef4444",O:"#f97316"};
+ var names={W:"Trắng",Y:"Vàng",G:"Xanh lá",B:"Xanh dương",R:"Đỏ",O:"Cam"},brush="W",state=M.solvedState(),moves=[],step=0,auto=0,stage3d=null,tableReady=false,EN=SITE_LANG==="en";
+ if(EN)names={W:"White",Y:"Yellow",G:"Green",B:"Blue",R:"Red",O:"Orange"};
+ var t=EN?{title:"Skewb Solver",lead:"Paint the six faces to match your Skewb. The solver validates the colors and animates the solution on a 3D model.",paint:"Choose a color, then tap each sticker.",solve:"Solve Skewb",demo:"Load demo state",clear:"Reset colors",ready:"Ready to enter colors.",valid:"Checking Skewb state...",building:"Preparing solver table...",found:"Solution found: ",unit:" moves",bad:"This is not a legal Skewb state. Check the sticker colors.",first:"Start",prev:"Previous",next:"Next",auto:"Auto play",pause:"Pause",done:"Solved!",sol:"Solution"}:{title:"Giải Rubik Skewb",lead:"Tô màu 6 mặt theo đúng khối Skewb của bạn. Bộ giải kiểm tra trạng thái rồi phát lời giải trên mô hình 3D có thể xoay.",paint:"Chọn màu rồi chạm vào từng miếng để tô.",solve:"Giải Skewb",demo:"Tạo trạng thái thử",clear:"Đặt lại màu",ready:"Sẵn sàng nhập màu.",valid:"Đang kiểm tra trạng thái Skewb...",building:"Đang chuẩn bị bảng giải...",found:"Đã tìm được lời giải: ",unit:" bước",bad:"Trạng thái Skewb không hợp lệ. Hãy kiểm tra lại màu các miếng.",first:"Về đầu",prev:"Lùi",next:"Tiếp",auto:"Tự chạy",pause:"Tạm dừng",done:"Đã giải xong!",sol:"Lời giải"};
+ var faceNames=EN?{U:"Top",R:"Right",F:"Front",D:"Bottom",L:"Left",B:"Back"}:{U:"Trên",R:"Phải",F:"Trước",D:"Dưới",L:"Trái",B:"Sau"};
+ app.innerHTML='<h1>'+t.title+'</h1><p class="lead">'+t.lead+'</p><div class="card pyr-card"><h3>'+t.paint+'</h3><div class="pyr-palette">'+Object.keys(hex).map(function(c){return '<button class="pyr-color '+(c===brush?'on':'')+'" data-sk-color="'+c+'" style="--pc:'+hex[c]+'"><i></i>'+names[c]+'</button>';}).join("")+'</div><div class="pyr-net skewb-net" id="skewbNet"></div><div class="row"><button class="btn pri" data-sk="solve">'+t.solve+'</button><button class="btn" data-sk="demo">'+t.demo+'</button><button class="btn" data-sk="clear">'+t.clear+'</button></div><p class="msg" id="skMsg">'+t.ready+'</p></div><div class="card pyr-card" id="skOut"><h3>02 / '+t.sol+'</h3>'+t.ready+'</div><p><a class="btn" href="#skewb">← Skewb</a></p>';
+ var net=app.querySelector("#skewbNet"),msgEl=app.querySelector("#skMsg"),out=app.querySelector("#skOut");
+ function say(v,k){msgEl.textContent=v;msgEl.className="msg"+(k?" "+k:"");}
+ function stop(){if(auto){clearInterval(auto);auto=0;}}
+ function clearStage(){if(stage3d){stage3d.dispose();stage3d=null;}}
+ function draw(){
+  net.innerHTML=M.faces.map(function(face){
+   var pts=[];face.stickers.forEach(function(id){M.stickers[id].net.forEach(function(p){pts.push(p);});});
+   var xs=pts.map(function(p){return p[0];}),ys=pts.map(function(p){return p[1];}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+   var polys=face.stickers.map(function(id){var p=M.stickers[id].net.map(function(v){return v[0].toFixed(4)+","+v[1].toFixed(4);}).join(" ");return '<polygon data-sk-sticker="'+id+'" points="'+p+'" fill="'+(hex[state[id]]||"#64748b")+'" stroke="#172033" stroke-width=".035" style="cursor:pointer"/>';}).join("");
+   return '<div class="pyr-face"><b>'+faceNames[face.id]+'</b><svg viewBox="'+(x0-.03)+' '+(y0-.03)+' '+(x1-x0+.06)+' '+(y1-y0+.06)+'">'+polys+'</svg></div>';
+  }).join("");
+  [].forEach.call(app.querySelectorAll("[data-sk-color]"),function(b){b.classList.toggle("on",b.getAttribute("data-sk-color")===brush);});
+ }
+ function resetOutput(){stop();clearStage();moves=[];step=0;out.innerHTML='<h3>02 / '+t.sol+'</h3>'+t.ready;}
+ function progress(){
+  var info=out.querySelector("#skStep"),alg=out.querySelector("#skAlg"),ab=out.querySelector("[data-sk=auto]");
+  if(info)info.textContent=step<moves.length?(EN?"Next move ":"Nước tiếp theo ")+(step+1)+"/"+moves.length+": "+moves[step]:t.done;
+  if(alg)alg.innerHTML=moves.map(function(m,i){return i===step&&step<moves.length?'<span class="hi">'+m+'</span>':m;}).join(" ");
+  if(ab)ab.textContent=auto?t.pause:t.auto;
+ }
+ function makeStage(){var el=out.querySelector("#skStage");if(!el)return;clearStage();stage3d=pyraminx3d(el,M,state);}
+ function show(){
+  out.innerHTML='<h3>02 / '+t.sol+' ('+moves.length+t.unit+')</h3><p class="alg" id="skAlg"></p><div id="skStage" class="stage pyr-stage"></div><p id="skStep" class="pyr-step"></p><div class="row"><button class="btn" data-sk="first">'+t.first+'</button><button class="btn" data-sk="prev">‹ '+t.prev+'</button><button class="btn" data-sk="next">'+t.next+' ›</button><button class="btn pri" data-sk="auto">'+t.auto+'</button></div>';
+  makeStage();progress();
+ }
+ function next(){if(step>=moves.length)return;if(stage3d)stage3d.play(moves[step]);state=M.apply(state,[moves[step]]);step++;progress();}
+ function prev(){if(step<=0)return;if(stage3d)stage3d.undo(moves[step-1]);state=M.apply(state,[M.moves[moves[step-1]].inverse]);step--;progress();}
+ function first(){stop();state=initial.slice();step=0;makeStage();progress();}
+ function solve(){
+  stop();var v=TM.validate(M,state);if(!v.ok){say(t.bad,"err");return;}
+  initial=state.slice();say(t.valid);
+  setTimeout(function(){try{if(!tableReady){say(t.building);TM.buildTable(M);tableReady=true;}var r=TM.solve(M,initial);moves=r.moves.slice();state=initial.slice();step=0;say(t.found+moves.length+t.unit,"ok");show();}catch(e){say(t.bad+" ("+e.message+")","err");}},30);
+ }
+ function demo(){
+  resetOutput();state=TM.randomState(M);draw();say(EN?"A valid random Skewb state is ready.":"Đã tạo trạng thái Skewb ngẫu nhiên hợp lệ.","ok");
+ }
+ function click(e){
+  var b=e.target.closest("button,[data-sk-sticker]");if(!b||!app.contains(b))return;
+  var c=b.getAttribute("data-sk-color"),id=b.getAttribute("data-sk-sticker"),a=b.getAttribute("data-sk");
+  if(c){brush=c;draw();}
+  else if(id!==null){resetOutput();state[+id]=brush;draw();}
+  else if(a==="solve")solve();
+  else if(a==="demo")demo();
+  else if(a==="clear"){resetOutput();state=M.solvedState();draw();say(t.ready);}
+  else if(a==="next"){stop();next();}
+  else if(a==="prev"){stop();prev();}
+  else if(a==="first")first();
+  else if(a==="auto"){if(auto)stop();else{if(step>=moves.length)first();auto=setInterval(function(){if(step<moves.length)next();if(step>=moves.length)stop();progress();},850);}progress();}
+ }
+ app.addEventListener("click",click);draw();
+ return function(){stop();clearStage();app.removeEventListener("click",click);};
+}
+
 function pyraminx3d(stage,M,state){
  var T=window.THREE;if(!T){stage.innerHTML='<p class="note">Three.js is loading. Reload to view the 3D model.</p>';return null;}
  var renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));stage.appendChild(renderer.domElement);
  var scene=new T.Scene(),camera=new T.PerspectiveCamera(38,1,.1,100);
  scene.add(new T.AmbientLight(0xffffff,.82));var light=new T.DirectionalLight(0xffffff,.7);light.position.set(5,7,8);scene.add(light);
  var root=new T.Group();root.rotation.y=.25;scene.add(root);
- var colors={G:0x22c55e,R:0xef4444,B:0x3b82f6,Y:0xfacc15},byPiece={};
+ var colors={G:0x22c55e,R:0xef4444,B:0x3b82f6,Y:0xfacc15,W:0xf8fafc,O:0xf97316},byPiece={};
  M.stickers.forEach(function(st,i){
   var p=st.poly,c=[0,0,0];p.forEach(function(v){for(var q=0;q<3;q++)c[q]+=v[q]/p.length;});
   var pts=p.map(function(v){return [c[0]+(v[0]-c[0])*.93,c[1]+(v[1]-c[1])*.93,c[2]+(v[2]-c[2])*.93];});
@@ -1369,9 +1432,9 @@ function route(){
  if(cleanup){cleanup();cleanup=null}
  var id=(location.hash||"#home").slice(1),app=document.getElementById("app"),c=CUBES.filter(function(x){return x.id===id})[0],h;
  if(id==="home")h=home();else if(id==="thu-vien")h=library();else if(c)h=detail(c);
- else if(id==="phong-3d"||id==="speed-timer"||id==="camera-scan"||id==="hoc-rubik"||id==="pyraminx-solver")h="";else if(PHASE[id])h=todo(id);else if(id==="cai-dat")h=settings();else{id="home";h=home()}
+ else if(id==="phong-3d"||id==="speed-timer"||id==="camera-scan"||id==="hoc-rubik"||id==="pyraminx-solver"||id==="skewb-solver")h="";else if(PHASE[id])h=todo(id);else if(id==="cai-dat")h=settings();else{id="home";h=home()}
  app.innerHTML=h;localizeTree(app);
- if(id==='thu-vien')cleanup=initLibrary(app);else if(id==='phong-3d')cleanup=room3d(app);else if(id==='speed-timer')cleanup=timer(app);else if(id==='camera-scan')cleanup=scan(app);else if(id==='hoc-rubik')cleanup=learn(app);else if(id==='pyraminx-solver')cleanup=pyraminxSolver(app);
+ if(id==='thu-vien')cleanup=initLibrary(app);else if(id==='phong-3d')cleanup=room3d(app);else if(id==='speed-timer')cleanup=timer(app);else if(id==='camera-scan')cleanup=scan(app);else if(id==='hoc-rubik')cleanup=learn(app);else if(id==='pyraminx-solver')cleanup=pyraminxSolver(app);else if(id==='skewb-solver')cleanup=skewbSolver(app);
  var on=c?"thu-vien":id;
  [].forEach.call(document.querySelectorAll("#nav a,#drawer a"),function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+on)});
  closeMenu();window.scrollTo(0,0);document.title=(c?c.n:(PAGES.filter(function(p){return p[0]===id})[0]||["","CubeLab"])[SITE_LANG==="en"?0:1])+" – CubeLab";
