@@ -1150,7 +1150,7 @@ function scan(app){
 }
 
 function cube3d(stage,dimension){
- var dim=dimension===2?2:3;
+ var dim=Number(dimension)===2?2:3;
  var T=window.THREE;if(!T){stage.innerHTML='<p class="note" style="margin:12px">'+(document.readyState!=="complete"?"Đang tải thư viện 3D...":"Không tải được Three.js.")+'</p>';return null}
  var R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));stage.appendChild(R.domElement);
  var sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);
@@ -1268,8 +1268,9 @@ function localizeTree(root){
 function pyraminxSolver(app){
  var TM=window.TwistyModel;
  if(!TM){app.innerHTML='<h1>Giải Pyraminx</h1><p class="note">Không tải được bộ giải. Hãy tải lại trang.</p>';return null;}
- var M=TM.get("pyraminx"),palette=[{c:"G",h:"#22c55e",n:"Xanh lá"},{c:"R",h:"#ef4444",n:"Đỏ"},{c:"B",h:"#3b82f6",n:"Xanh dương"},{c:"Y",h:"#facc15",n:"Vàng"}];
+ var M=TM.get("pyraminx");
  var hex={G:"#22c55e",R:"#ef4444",B:"#3b82f6",Y:"#facc15"},brush="G",state=M.solvedState(),initial=null,moves=[],step=0,auto=0,stage3d=null,tableReady=false,EN=SITE_LANG==="en";
+ var palette=[{c:"G",h:hex.G,n:EN?"Green":"Xanh lá"},{c:"R",h:hex.R,n:EN?"Red":"Đỏ"},{c:"B",h:hex.B,n:EN?"Blue":"Xanh dương"},{c:"Y",h:hex.Y,n:EN?"Yellow":"Vàng"}],faceNames=EN?{F:"Front · Green",L:"Left · Red",R:"Right · Blue",D:"Bottom · Yellow"}:{F:"Trước · Xanh lá",L:"Trái · Đỏ",R:"Phải · Xanh dương",D:"Dưới · Vàng"};
  var t=EN?{title:"Pyraminx Solver",lead:"Paint the four triangular faces to match your puzzle. The solver checks the state and plays the solution on a true tetrahedral 3D model.",paint:"Choose a color, then tap each triangular sticker.",solve:"Solve Pyraminx",demo:"Load demo scramble",clear:"Reset colors",sol:"Solution",ready:"Ready to enter colors.",valid:"Checking the Pyraminx state...",building:"Preparing the solver...",found:"Solution found: ",moves:" moves",bad:"This is not a legal Pyraminx state. Check the sticker colors and orientation.",first:"Start",prev:"Previous",next:"Next",auto:"Auto play",pause:"Pause",done:"Solved!",face:"Face"}:{title:"Giải Rubik tam giác Pyraminx",lead:"Tô màu 4 mặt tam giác theo đúng khối Pyraminx của bạn. Bộ giải kiểm tra trạng thái rồi phát lời giải trên mô hình tứ diện 3D đúng hình dạng.",paint:"Chọn màu rồi chạm vào từng miếng tam giác để tô.",solve:"Giải Pyraminx",demo:"Tạo trạng thái thử",clear:"Đặt lại màu",sol:"Lời giải",ready:"Sẵn sàng nhập màu.",valid:"Đang kiểm tra trạng thái Pyraminx...",building:"Đang chuẩn bị bộ giải...",found:"Đã tìm được lời giải: ",moves:" bước",bad:"Trạng thái này không hợp lệ. Hãy kiểm tra màu các miếng và hướng cầm khối.",first:"Về đầu",prev:"Lùi",next:"Tiếp",auto:"Tự chạy",pause:"Tạm dừng",done:"Đã giải xong!",face:"Mặt"};
  app.innerHTML='<h1>'+t.title+'</h1><p class="lead">'+t.lead+'</p><div class="card pyr-card"><h3>'+t.paint+'</h3><div class="pyr-palette">'+palette.map(function(p){return '<button class="pyr-color '+(p.c===brush?'on':'')+'" data-pyr-color="'+p.c+'" style="--pc:'+p.h+'"><i></i>'+p.n+'</button>'}).join("")+'</div><div class="pyr-net" id="pyrNet"></div><div class="row"><button class="btn pri" data-pyr="solve">'+t.solve+'</button><button class="btn" data-pyr="demo">'+t.demo+'</button><button class="btn" data-pyr="clear">'+t.clear+'</button></div><p class="msg" id="pyrMsg">'+t.ready+'</p></div><div class="card pyr-card" id="pyrOut"><h3>02 / '+t.sol+'</h3>'+t.ready+'</div><p><a class="btn" href="#pyraminx">← Pyraminx</a></p>';
  var net=app.querySelector("#pyrNet"),msgEl=app.querySelector("#pyrMsg"),out=app.querySelector("#pyrOut");
@@ -1281,7 +1282,7 @@ function pyraminxSolver(app){
    var pts=[];face.stickers.forEach(function(id){M.stickers[id].net.forEach(function(p){pts.push(p);});});
    var xs=pts.map(function(p){return p[0];}),ys=pts.map(function(p){return p[1];}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
    var polys=face.stickers.map(function(id){var p=M.stickers[id].net.map(function(v){return v[0].toFixed(4)+","+v[1].toFixed(4);}).join(" ");return '<polygon data-sticker="'+id+'" points="'+p+'" fill="'+hex[state[id]]+'" stroke="#172033" stroke-width=".035" style="cursor:pointer"/>';}).join("");
-   return '<div class="pyr-face"><b>'+t.face+' '+face.id+'</b><svg viewBox="'+(x0-.03)+' '+(y0-.03)+' '+(x1-x0+.06)+' '+(y1-y0+.06)+'">'+polys+'</svg></div>';
+   return '<div class="pyr-face"><b>'+faceNames[face.id]+'</b><svg viewBox="'+(x0-.03)+' '+(y0-.03)+' '+(x1-x0+.06)+' '+(y1-y0+.06)+'">'+polys+'</svg></div>';
   }).join("");
  }
  function palette(){[].forEach.call(app.querySelectorAll("[data-pyr-color]"),function(b){b.classList.toggle("on",b.getAttribute("data-pyr-color")===brush);});}
@@ -1338,8 +1339,8 @@ function pyraminx3d(stage,M,state){
   var pts=p.map(function(v){return [c[0]+(v[0]-c[0])*.93,c[1]+(v[1]-c[1])*.93,c[2]+(v[2]-c[2])*.93];});
   var g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pts.reduce(function(a,v){return a.concat(v);},[]),3));g.computeVertexNormals();
   var mesh=new T.Mesh(g,new T.MeshLambertMaterial({color:colors[state[i]]||0xffffff,side:T.DoubleSide}));root.add(mesh);
-  var eg=new T.BufferGeometry().setFromPoints(pts.map(function(v){return new T.Vector3(v[0],v[1],v[2]);}));root.add(new T.LineLoop(eg,new T.LineBasicMaterial({color:0x172033})));
-  (byPiece[st.piece]=byPiece[st.piece]||[]).push(mesh);
+  var eg=new T.BufferGeometry().setFromPoints(pts.map(function(v){return new T.Vector3(v[0],v[1],v[2]);}));var edge=new T.LineLoop(eg,new T.LineBasicMaterial({color:0x172033}));root.add(edge);
+  (byPiece[st.piece]=byPiece[st.piece]||[]).push(mesh,edge);
  });
  var theta=.8,phi=1.05,raf=0,anim=0,drag=null,queue=[],busy=false;
  function place(){camera.position.set(7*Math.sin(phi)*Math.sin(theta),7*Math.cos(phi),7*Math.sin(phi)*Math.cos(theta));camera.lookAt(0,0,0);}
