@@ -263,6 +263,7 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
       <a class="logo" href="#home" aria-label="CubeLab – Trang chủ"><i></i><span>Cube<b>Lab</b></span></a>
       <nav class="links" id="nav"></nav>
       <div class="tools">
+        <button class="ib" id="langBtn" aria-label="Chọn ngôn ngữ" title="Language">VI</button>
         <button class="ib" id="themeBtn" aria-label="Đổi giao diện sáng/tối">◐</button>
         <button class="ib burger" id="burger" aria-label="Mở menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
       </div>
@@ -279,6 +280,7 @@ footer .fl{justify-content:center;color:var(--muted);padding:22px 0}
 <script>
 (function(){
 "use strict";
+var SITE_LANG="vi";try{SITE_LANG=localStorage.getItem("cubelab-lang")||"vi"}catch(e){}
 var PAGES=[
  ["home","Trang chủ"],["thu-vien","Thư viện Rubik"],["phong-3d","Phòng 3D"],
  ["camera-scan","Camera Scan"],["speed-timer","Speed Timer"],["hoc-rubik","Học Rubik"],["cai-dat","Cài đặt"]
@@ -455,7 +457,7 @@ function room3d(app){
   if(busy||!queue.length)return;
   var q=queue.shift(),m=q.m,ax=FA[m[0]][0],sg=FA[m[0]][1],pr=m.length>1;
   var ang=-sg*(pr?-1:1)*Math.PI/2,pv=new T.Group();cube.add(pv);
-  var sel=cubies.filter(function(c){return dim===2?c.position[ax]*sg>0.1:Math.round(c.position[ax])===sg});
+  var sel=cubies.filter(function(c){return Math.round(c.position[ax])===sg});
   sel.forEach(function(c){pv.attach(c)});
   var dur=q.fast?110:[0,700,450,300,170,80][+spd.value],t0=performance.now();busy=true;
   function step(now){
@@ -690,7 +692,8 @@ function scan(app){
  return function(){stopAuto();dispose3d();stopCam();app.removeEventListener("click",onClick)}
 }
 
-function cube3d(stage){
+function cube3d(stage,dimension){
+ var dim=dimension===2?2:3;
  var T=window.THREE;if(!T){stage.innerHTML='<p class="note" style="margin:12px">'+(document.readyState!=="complete"?"Đang tải thư viện 3D...":"Không tải được Three.js.")+'</p>';return null}
  var R=new T.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));stage.appendChild(R.domElement);
  var sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);
@@ -699,8 +702,8 @@ function cube3d(stage){
  var FC=[0xdc2626,0xf97316,0xf8fafc,0xfacc15,0x22c55e,0x3b82f6],FA={R:["x",1],L:["x",-1],U:["y",1],D:["y",-1],F:["z",1],B:["z",-1]};
  var cube,cubies,th=.8,ph=1.1,raf=0,anim=0,busy=false,queue=[],drag=null;
  function build(){if(cube)sc.remove(cube);cube=new T.Group();cubies=[];
-  for(var x=-1;x<=1;x++)for(var y=-1;y<=1;y++)for(var z=-1;z<=1;z++){var co=[x,x,y,y,z,z],sg=[1,-1,1,-1,1,-1],mt=[];
-   for(var i=0;i<6;i++)mt.push(new T.MeshLambertMaterial({color:co[i]===sg[i]?FC[i]:0x0b0f1e}));
+  var coords=dim===2?[-.5,.5]:[-1,0,1];for(var xi=0;xi<coords.length;xi++)for(var yi=0;yi<coords.length;yi++)for(var zi=0;zi<coords.length;zi++){var x=coords[xi],y=coords[yi],z=coords[zi],co=[x,x,y,y,z,z],sg=[1,-1,1,-1,1,-1],mt=[];
+   for(var i=0;i<6;i++)mt.push(new T.MeshLambertMaterial({color:Math.sign(co[i])===sg[i]?FC[i]:0x0b0f1e}));
    var m=new T.Mesh(geo,mt);m.add(new T.LineSegments(eg,em));m.position.set(x,y,z);cube.add(m);cubies.push(m)}
   sc.add(cube)}
  function place(){cam.position.set(9*Math.sin(ph)*Math.sin(th),9*Math.cos(ph),9*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0)}
@@ -708,7 +711,7 @@ function cube3d(stage){
  function snap(c){var unit=dim===2?.5:1;c.position.set(Math.round(c.position.x/unit)*unit,Math.round(c.position.y/unit)*unit,Math.round(c.position.z/unit)*unit);var mt=new T.Matrix4().makeRotationFromQuaternion(c.quaternion);for(var i=0;i<16;i++)mt.elements[i]=Math.round(mt.elements[i]);c.quaternion.setFromRotationMatrix(mt)}
  function run(){
   if(busy||!queue.length)return;var m=queue.shift(),ax=FA[m[0]][0],sg=FA[m[0]][1],ang=-sg*(m.length>1?-1:1)*Math.PI/2,pv=new T.Group();cube.add(pv);
-  var sel=cubies.filter(function(c){return Math.round(c.position[ax])===sg});sel.forEach(function(c){pv.attach(c)});
+  var sel=cubies.filter(function(c){return dim===2?c.position[ax]*sg>0.1:Math.round(c.position[ax])===sg});sel.forEach(function(c){pv.attach(c)});
   var t0=performance.now();busy=true;
   function step(now){var k=Math.min(1,(now-t0)/380);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pv.rotation[ax]=ang*k;
    if(k<1){anim=requestAnimationFrame(step);return}
