@@ -779,12 +779,58 @@ function learn(app){
  app.addEventListener("click",onClick);
  return function(){close();app.removeEventListener("click",onClick)}
 }
+
+var EN_TEXT={
+"Trang chủ":"Home","Thư viện Rubik":"Rubik Library","Phòng 3D":"3D Room","Camera Scan":"Camera Scan","Speed Timer":"Speed Timer","Học Rubik":"Learn Rubik","Cài đặt":"Settings",
+"Học, luyện tập và ":"Learn, practice and ","giải Rubik":"solve Rubik's cubes","ngay trên trình duyệt":"right in your browser",
+"Khám phá thế giới Rubik, luyện tập kỹ thuật xoay và cải thiện tốc độ giải ngay trên trình duyệt.":"Explore the world of Rubik's cubes, practice turning techniques, and improve your solving speed right in your browser.",
+"Bắt đầu khám phá":"Start exploring","Hướng dẫn người mới":"Beginner's guide","Loại Rubik trong thư viện":"Puzzle types in the library","Trang chức năng":"Feature pages","Chế độ sáng / tối":"Light / dark modes",
+"Tính năng sẽ có":"Features","Phòng Rubik 3D":"3D Rubik Room","Mô phỏng Three.js với trạng thái khối nhất quán, xoay bằng nút, cảm ứng và bàn phím.":"A Three.js simulation with consistent cube states. Turn using buttons, touch, or your keyboard.",
+"Inspection 15 giây, DNF, +2, Best, Ao3 và lịch sử lưu trên máy.":"15-second inspection, DNF, +2, best, Ao3, and locally saved history.",
+"Quét từng mặt, sửa màu thủ công và kiểm tra trạng thái hợp lệ.":"Scan each face, edit colors manually, and validate the cube state.",
+"Lời giải thật từ thư viện giải Rubik, giải thích từng bước bằng tiếng Việt.":"Solutions powered by a Rubik's cube solver library, with step-by-step explanations.",
+"Người mới nên bắt đầu thế nào?":"How should beginners get started?","Chọn loại Rubik.":"Choose a puzzle.","Nên bắt đầu với 3×3 hoặc 2×2 trong Thư viện.":"Start with a 3×3 or 2×2 in the Library.",
+"Học ký hiệu R, L, U, D, F, B.":"Learn the notation R, L, U, D, F, B.","Mỗi chữ là một mặt: Right, Left, Up, Down, Front, Back.":"Each letter represents a face: Right, Left, Up, Down, Front, Back.",
+"Luyện trong phòng 3D, rồi bấm giờ.":"Practice in the 3D Room, then time your solves.","Cả hai trang này đã sẵn sàng.":"Both pages are ready to use.",
+"Độ khó: ":"Difficulty: ","Hỗ trợ giải":"Solver supported","Chưa hỗ trợ giải":"Solver not supported",
+"Phòng 3D, Camera Scan và Auto Solver đã sẵn sàng cho loại này.":"The 3D Room, Camera Scan, and Auto Solver are ready for this puzzle.",
+"Hiện chưa có mô phỏng hay bộ giải cho loại này. Trang này chỉ là phần giới thiệu.":"A simulator or solver is not available for this puzzle yet. This page is an introduction only.",
+"← Thư viện":"← Library","Giao diện":"Appearance","Theo thiết bị":"System","Sáng":"Light","Tối":"Dark",
+"Kéo trên khối để xoay camera. Dùng nút bên dưới hoặc phím R L U D F B (giữ Shift để xoay ngược).":"Drag the cube to rotate the camera. Use the buttons below or press R L U D F B (hold Shift to turn in reverse).",
+"Tốc độ animation:":"Animation speed:","Số nước đi:":"Move count:","Lịch sử nước đi:":"Move history:","Hoàn tác lần giải gần nhất":"Undo last solve","Đặt lại":"Reset","Xóa toàn bộ lịch sử":"Clear all history","Lịch sử":"History",
+"Học Rubik 3×3":"Learn 3×3","Phương pháp từng lớp cho người mới. Mỗi bài có mô phỏng 3D để xem thuật toán chạy trên khối. Mô phỏng bắt đầu từ khối đã giải để bạn nhìn rõ tác dụng của từng thuật toán.":"A layer-by-layer method for beginners. Each lesson includes a 3D simulation so you can see the algorithm in action. The simulation starts with a solved cube so each algorithm's effect is clear.",
+"Xem mô phỏng 3D":"View 3D simulation","Hoàn tác":"Undo","Chạy: ":"Run: ","Đang tải thư viện 3D...":"Loading 3D library...","Không tải được Three.js. Cần kết nối internet để tải từ cdnjs.":"Could not load Three.js. An internet connection is required to load it from cdnjs.",
+"Mục này hiện chưa khả dụng. Bạn có thể khám phá thư viện Rubik hoặc quay lại sau.":"This section is not available yet. You can explore the Rubik Library or come back later.",
+"Xem Thư viện Rubik":"View Rubik Library","Khối lập phương kinh điển, có mô phỏng 3D và Camera Scan.":"The classic cube, with 3D simulation and Camera Scan.",
+"Phiên bản gọn nhẹ, tập trung vào cách sắp xếp các góc.":"A compact version focused on arranging the corners.",
+"Nhiều lớp hơn, có các bước ghép tâm và ghép cạnh.":"More layers, with center and edge pairing steps.",
+"Khối chóp tam giác với cách xoay khác Rubik lập phương.":"A triangular pyramid with turning moves unlike a standard cube.",
+"Thử thách xoay theo các góc chéo độc đáo.":"A unique challenge with diagonal corner turns.",
+"Khối đa diện 12 mặt, dành cho người thích thử thách dài hơi.":"A 12-sided puzzle for those who enjoy a longer challenge.",
+"Khối Rubik cùng màu kim loại, giải dựa trên hình dạng các mảnh.":"A metallic-colored cube solved by recognizing piece shapes.",
+"CƠ BẢN · PHỔ BIẾN":"BEGINNER · POPULAR","NHẬP MÔN":"INTRODUCTION","NÂNG CAO":"ADVANCED","BIẾN THỂ TAM GIÁC":"PYRAMID VARIANT","BIẾN THỂ GÓC XOAY":"CORNER-TURNING VARIANT","THỬ THÁCH LỚN":"BIG CHALLENGE","BIẾN THỂ HÌNH DẠNG":"SHAPE VARIANT",
+"CubeLab cần bật JavaScript để hoạt động.":"CubeLab requires JavaScript to be enabled."
+};
+function localizeTree(root){
+ if(!root||SITE_LANG!=="en")return;
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[],n;
+ while((n=walker.nextNode()))nodes.push(n);
+ nodes.forEach(function(node){
+  var raw=node.nodeValue,trim=raw.trim(),translated=EN_TEXT[trim];
+  if(!translated){translated=trim;Object.keys(EN_TEXT).sort(function(a,b){return b.length-a.length}).forEach(function(k){if(translated.indexOf(k)>=0)translated=translated.split(k).join(EN_TEXT[k])});}
+  if(translated!==trim)node.nodeValue=raw.replace(trim,translated);
+ });
+ [].forEach.call(root.querySelectorAll("[placeholder],[title],[aria-label]"),function(el){
+  ["placeholder","title","aria-label"].forEach(function(a){var v=el.getAttribute(a);if(v&&EN_TEXT[v])el.setAttribute(a,EN_TEXT[v]);});
+ });
+}
+
 function route(){
  if(cleanup){cleanup();cleanup=null}
  var id=(location.hash||"#home").slice(1),app=document.getElementById("app"),c=CUBES.filter(function(x){return x.id===id})[0],h;
  if(id==="home")h=home();else if(id==="thu-vien")h=library();else if(c)h=detail(c);
  else if(id==="phong-3d"||id==="speed-timer"||id==="camera-scan"||id==="hoc-rubik")h="";else if(PHASE[id])h=todo(id);else if(id==="cai-dat")h=settings();else{id="home";h=home()}
- app.innerHTML=h;
+ app.innerHTML=h;localizeTree(app);
  if(id==='thu-vien')cleanup=initLibrary(app);else if(id==='phong-3d')cleanup=room3d(app);else if(id==='speed-timer')cleanup=timer(app);else if(id==='camera-scan')cleanup=scan(app);else if(id==='hoc-rubik')cleanup=learn(app);
  var on=c?"thu-vien":id;
  [].forEach.call(document.querySelectorAll("#nav a,#drawer a"),function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+on)});
@@ -801,7 +847,8 @@ function renderNav(){
  var ft=document.getElementById("footerCopy");if(ft)ft.innerHTML=en?"<b>CubeLab</b> – learn, simulate and solve Rubik's cubes online.":"<b>CubeLab</b> – học, mô phỏng và giải Rubik trực tuyến.";
 }
 renderNav();
-document.getElementById("langBtn").addEventListener("click",function(){SITE_LANG=SITE_LANG==="vi"?"en":"vi";try{localStorage.setItem("cubelab-lang",SITE_LANG)}catch(e){}renderNav();route()});
+var langObserver=new MutationObserver(function(){if(SITE_LANG==="en")localizeTree(document.getElementById("app"));});langObserver.observe(document.getElementById("app"),{childList:true,subtree:true,characterData:true});
+document.getElementById("langBtn").addEventListener("click",function(){SITE_LANG=SITE_LANG==="vi"?"en":"vi";try{localStorage.setItem("cubelab-lang",SITE_LANG)}catch(e){}renderNav();route();localizeTree(document.getElementById("app"));});
 document.getElementById("themeBtn").addEventListener("click",function(){
  var d=document.documentElement.getAttribute("data-theme");
  var dark=d?d==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
